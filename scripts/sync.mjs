@@ -52,7 +52,8 @@ const ATTRIBUTE_FIELDS = {
 const TAG_ALIASES = { 'New launches': 'New launch', Yes: 'Livestream', 'Walk up only': 'Walk-up only' };
 
 const clean = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
-const baseCode = (code) => code.replace(/-R\d*$/, '');
+// Repeats (-R, -R1), simulcasts (-SC1), overflow rooms (-OF1) and per-day services (-D1) share one session's content.
+const baseCode = (code) => code.replace(/(-(R\d*|SC\d+|OF\d+|D\d+))+$/, '');
 const uniq = (xs) => [...new Set(xs)];
 
 function attributes(item) {
