@@ -1,0 +1,52 @@
+const KEY = 'reinvent2026:v1';
+
+// Status is one enum per session, so "want" and "watched" can never both be set.
+// Each button toggles its own state off, and otherwise moves the session into it.
+const NEXT = {
+  want: { none: 'want', want: 'none', watched: 'want' },
+  watched: { none: 'watched', want: 'watched', watched: 'none' },
+};
+
+export const STATUS = {
+  want: { label: '想看', done: '已加入想看' },
+  watched: { label: '已看', done: '已看完' },
+};
+
+function load() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY));
+    if (v && typeof v === 'object') return { progress: v.progress ?? {}, profile: v.profile ?? null };
+  } catch { /* corrupt or blocked storage falls back to empty state */ }
+  return { progress: {}, profile: null };
+}
+
+const state = load();
+const listeners = new Set();
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: keep in memory */ }
+}
+
+export const store = {
+  status: (id) => state.progress[id] ?? 'none',
+  act(id, action) {
+    const next = NEXT[action][store.status(id)];
+    if (next === 'none') delete state.progress[id];
+    else state.progress[id] = next;
+    save();
+    listeners.forEach((fn) => fn({ kind: 'progress', id }));
+  },
+  entries: () => Object.entries(state.progress),
+  clearProgress() {
+    state.progress = {};
+    save();
+    listeners.forEach((fn) => fn({ kind: 'progress' }));
+  },
+  get profile() { return state.profile; },
+  setProfile(p) {
+    state.profile = p;
+    save();
+    listeners.forEach((fn) => fn({ kind: 'profile' }));
+  },
+  subscribe: (fn) => listeners.add(fn),
+};

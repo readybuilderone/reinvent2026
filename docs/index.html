@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="AWS re:Invent 2026 场次导览: 主题全景、个性化推荐、由浅入深的学习路径。">
+  <title>re:Invent 2026 导览</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%231b64be%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2214%22 font-family=%22sans-serif%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3Ere%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="modulepreload" href="js/app.js">
+  <link rel="preload" href="data/sessions.json" as="fetch" crossorigin>
+</head>
+<body>
+  <a class="skip" href="#view">跳到主要内容</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">re</span><span>re:Invent 2026 <b>导览</b></span></a>
+      <nav id="nav" aria-label="主导航"></nav>
+    </div>
+  </header>
+  <main id="view" tabindex="-1">
+    <div class="loading" role="status"><span class="spinner" aria-hidden="true"></span> 正在载入 2261 条场次数据…</div>
+  </main>
+  <footer class="foot">
+    <p id="data-note"></p>
+    <p>非官方工具。「通常有录像」等标注依据往年 AWS 在 YouTube 发布录像的惯例推断，不代表 2026 年的实际情况。YouTube 链接均为搜索页。</p>
+  </footer>
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <div id="dlg-content"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -54,6 +54,8 @@ const TAG_ALIASES = { 'New launches': 'New launch', Yes: 'Livestream', 'Walk up 
 const clean = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
 // Repeats (-R, -R1), simulcasts (-SC1), overflow rooms (-OF1) and per-day services (-D1) share one session's content.
 const baseCode = (code) => code.replace(/(-(R\d*|SC\d+|OF\d+|D\d+))+$/, '');
+// Simulcast and overflow rows carry the room but often lack topics, services and level.
+const isRoomCopy = (code) => /-(SC|OF)\d+$/.test(code);
 const uniq = (xs) => [...new Set(xs)];
 
 function attributes(item) {
@@ -94,7 +96,8 @@ function normalize(items) {
   const groups = Map.groupBy(items, (it) => baseCode(it.code));
   const sessions = [];
   for (const [id, rows] of groups) {
-    const newest = rows.toSorted((a, b) => b.modified.localeCompare(a.modified))[0];
+    const originals = rows.filter((r) => !isRoomCopy(r.code));
+    const newest = (originals.length ? originals : rows).toSorted((a, b) => b.modified.localeCompare(a.modified))[0];
     const attrs = attributes(newest);
     const speakerList = uniq(rows.flatMap(speakers).map((s) => JSON.stringify(s))).map((s) => JSON.parse(s));
     sessions.push({
