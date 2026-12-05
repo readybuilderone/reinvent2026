@@ -92,6 +92,9 @@ const param = async (k) => evaluate(`new URLSearchParams(location.search).get(${
 const activeCue = () => evaluate(`Number(document.querySelector('#full .cue.on')?.dataset.i ?? -1)`);
 const inBox = (i) => evaluate(`(() => { const el = document.querySelector('#full .cue[data-i="${i}"]'); const box = document.querySelector('#box'); const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1; })()`);
 const getJson = async (path) => { const r = await fetch(BASE + path); return r.ok ? r.json() : null; };
+const fmt = (t) => { const s = Math.floor(t), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), p = (n) => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}`; };
+const rect = (sel) => evaluate(`(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r && { top: r.top, bottom: r.bottom, left: r.left, width: r.width, height: r.height }; })()`);
+const stored = () => evaluate(`JSON.parse(localStorage.getItem('reinvent2026:v1') ?? '{}')`);
 
 async function talkChecks() {
   const index = await getJson('data/talks.json');
@@ -127,6 +130,7 @@ async function talkChecks() {
     const n = Number(await text('#talks-body .count strong'));
     check(n === hitCount(term), `cross-talk ${lang} search counts every matching cue`, `${term}: ${n} shown, ${hitCount(term)} expected`);
     check(await evaluate(`[...document.querySelectorAll('#hits .cue')].slice(0, 5).every(c => c.querySelector('mark'))`), `${lang} hits highlight the match`);
+    check(await evaluate(`!document.querySelector('#hits a[href*="youtube.com"]')`), `${lang} hit rows carry no YouTube link`);
     if (lang === 'English') await shot('desktop-11-talks-search');
     const first = await evaluate(`(() => { const a = document.querySelector('#hits .cue-a'); return { href: a.getAttribute('href'), talk: a.querySelector('.cue-talk').textContent }; })()`);
     await click('#hits .cue-a');
@@ -155,7 +159,20 @@ async function talkChecks() {
   check(await evaluate(`document.querySelectorAll('.launches li').length`) === big.launches.length, 'launch panel lists every launch');
   check(await evaluate(`document.querySelectorAll('[data-kw]').length`) === big.keywords.length, 'keyword panel lists every keyword');
   check((await text('.chaps li strong')) === big.chapters[0].title, 'chapter shows its Chinese title', await text('.chaps li strong'));
-  check(await evaluate(`document.querySelector('#full .cue[data-i="7"] .cue-yt').href`) === `https://www.youtube.com/watch?v=${big.video}&t=${Math.floor(big.cues[7].t)}s`, 'each cue links to YouTube at its second');
+  check(await evaluate(`!document.querySelector('#full a[href*="youtube.com"]') && document.querySelector('.talk-head a[href^="https://www.youtube.com/watch"]')?.textContent === '在 YouTube 打开'`), 'cue rows carry no YouTube link; the header keeps one');
+  check(await evaluate(`document.querySelectorAll('.tl-seg').length`) === big.chapters.length && await evaluate(`document.querySelectorAll('.tl-dot').length`) === big.launches.length,
+    'timeline shows one segment per chapter and one dot per launch', `${await evaluate(`document.querySelectorAll('.tl-seg').length`)} / ${await evaluate(`document.querySelectorAll('.tl-dot').length`)}`);
+  check((await evaluate(`document.querySelectorAll('.tl-seg')[1]?.title`)) === `${fmt(big.cues[big.chapters[1].cue].t)} ${big.chapters[1].title}`, 'a timeline segment is titled with its chapter time and name', await evaluate(`document.querySelectorAll('.tl-seg')[1]?.title`));
+  const segW = await evaluate(`[...document.querySelectorAll('.tl-seg')].map(a => a.getBoundingClientRect().width)`);
+  const tlW = (await rect('.tl')).width;
+  const spanW = (k) => (tlW * ((big.chapters[k + 1] ? big.cues[big.chapters[k + 1].cue].t : big.duration) - big.cues[big.chapters[k].cue].t)) / big.duration;
+  check(segW.every((w, k) => Math.abs(w - spanW(k)) < 1.5), 'segment widths follow chapter durations', segW.slice(0, 4).map((w) => w.toFixed(0)).join(','));
+  const ovItems = await evaluate(`document.querySelectorAll('.overview li').length`);
+  check(Array.isArray(big.overview) && ovItems === big.overview.length && (await text('.overview li span:last-child')) === big.overview[0].zh, '这场讲了什么 lists every overview takeaway', `${ovItems} shown, ${big.overview?.length ?? 'no overview in data'}`);
+  check(await evaluate(`document.querySelector('.overview').open`), 'a first visit opens 这场讲了什么');
+  const pl = await rect('#player');
+  console.log(`  desktop talk layout: player top ${pl.top.toFixed(0)} px, bottom ${pl.bottom.toFixed(0)} px of 900`);
+  check(pl.bottom <= 900, 'on a 1440x900 desktop the whole player is above the fold', `bottom ${pl.bottom.toFixed(0)}`);
   check(await evaluate(`document.querySelector('#full .cue[data-i="7"] .en').textContent`) === big.cues[7].en, 'cue text is escaped, not parsed as HTML', big.cues[7].en);
 
   const vis = (sel) => evaluate(`!!document.querySelector(${JSON.stringify(sel)})?.checkVisibility()`);
@@ -188,16 +205,66 @@ async function talkChecks() {
 
   const stubId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     window.__yt = { time: 0, seeks: [], playing: false };
-    window.YT = { Player: class { constructor(el, o) { this.o = o; setTimeout(() => o.events.onReady({ target: this }), 50); }
+    window.YT = { Player: class { constructor(el, o) { __yt.opts = o; setTimeout(() => o.events.onReady({ target: this }), 50); }
       seekTo(t) { __yt.time = t; __yt.seeks.push(t); } playVideo() { __yt.playing = true; } getCurrentTime() { return __yt.time; } destroy() {} } };` })).identifier;
   await go(`?view=talk&v=${big.video}`, '#player[data-state="ready"]');
   const setTime = async (t) => { await evaluate(`__yt.time = ${t}`); await sleep(600); };
   const target = Math.floor(big.cues.length / 3);
   await setTime(big.cues[target].t + 0.5);
   check((await activeCue()) === cueAtT(big.cues[target].t + 0.5) && await inBox(target), 'playback time drives the active cue and keeps it in view', `active ${await activeCue()} expected ${target}`);
-  check(await evaluate(`Number(document.querySelector('.chaps li.on')?.dataset.ch)`) === chapterOf(target), 'current chapter is highlighted');
+  check(await evaluate(`Number(document.querySelector('.chaps li.on')?.dataset.ch)`) === chapterOf(target) && await evaluate(`Number(document.querySelector('.tl-seg.on')?.dataset.ch)`) === chapterOf(target), 'current chapter is highlighted in the panel and on the timeline');
   await click(`#full .cue[data-i="${target + 5}"] .cue-a`);
   check(await evaluate(`__yt.seeks.at(-1) === ${big.cues[target + 5].t} && __yt.playing`), 'clicking a cue calls seekTo(cue.t) and playVideo');
+  const nowShown = () => evaluate(`document.querySelector('#now').innerText.replace(/\\s+/g, ' ').trim()`);
+  const tc = big.cues[target + 5];
+  const squash = (x) => x.replace(/\s+/g, ' ').trim();
+  check((await nowShown()) === squash(`${tc.zh} ${tc.en}`), 'the caption under the video shows the clicked cue in Chinese and English', await nowShown());
+  await click('[data-set-mode="zh"]');
+  check((await nowShown()) === squash(tc.zh), '只看中文 leaves only Chinese in the caption under the video', await nowShown());
+  await click('[data-set-mode="en"]');
+  check((await nowShown()) === squash(tc.en), '只看英文 leaves only English in the caption under the video', await nowShown());
+  await click('[data-set-mode="both"]');
+
+  const gaps = big.launches.map((l, j) => Math.min(...big.launches.filter((_, k) => k !== j).map((o) => Math.abs(big.cues[o.cue].t - big.cues[l.cue].t)), Infinity));
+  const lone = big.launches[gaps.indexOf(Math.max(...gaps))];
+  await realClick(`.tl-dot[data-cue="${lone.cue}"]`);
+  await sleep(100);
+  const dotX = await evaluate(`(() => { const r = document.querySelector('.tl-dot[data-cue="${lone.cue}"]').getBoundingClientRect(); return r.left + r.width / 2; })()`);
+  const headX = await evaluate(`(() => { const r = document.querySelector('#tl-head').getBoundingClientRect(); return r.left + r.width / 2; })()`);
+  check(await evaluate(`__yt.seeks.at(-1)`) === big.cues[lone.cue].t && Math.abs(dotX - headX) < 2, 'clicking a launch dot seeks to that launch and moves the playhead onto it', `${lone.name} at ${big.cues[lone.cue].t}, head ${headX.toFixed(0)} dot ${dotX.toFixed(0)}`);
+
+  await evaluate('scrollTo(0, 0)');
+  await realClick('#fs');
+  await waitFor(`document.fullscreenElement?.id === 'talk-stage'`, 'stage fullscreen', 3000).catch(() => {});
+  await sleep(300);
+  const fsPlayer = await rect('#player');
+  check(await evaluate(`document.fullscreenElement?.id === 'talk-stage' && document.querySelector('#now').checkVisibility()`) && (await nowShown()).length > 0 && (await text('#fs')) === '退出全屏' && fsPlayer.height > 0.6 * vp.height,
+    '全屏看 puts the player, timeline and bilingual caption in fullscreen', `fullscreen ${await evaluate(`document.fullscreenElement?.id`)}, player ${fsPlayer.height.toFixed(0)} px, caption "${(await nowShown()).slice(0, 30)}"`);
+  await shot('desktop-18-fullscreen');
+  await realClick('#fs');
+  await sleep(300);
+  check(await evaluate(`!document.fullscreenElement`) && (await text('#fs')) === '全屏看 (带双语字幕)', '退出全屏 leaves fullscreen and restores the label');
+
+  const fixed = big.cues.map((c, i) => (c.en0 ? i : -1)).filter((i) => i >= 0);
+  check(fixed.length > 0 && await evaluate(`document.querySelectorAll('#full .cue-fix').length`) === fixed.length, 'every corrected cue offers 已校正', `${fixed.length} cues with en0 in data`);
+  if (fixed.length) {
+    const f = fixed[0];
+    const before = { seeks: await evaluate('__yt.seeks.length'), t: await param('t') };
+    const rowText = () => evaluate(`document.querySelector('#full .cue[data-i="${f}"]').innerText`);
+    await realClick(`#full .cue[data-i="${f}"] .cue-fix`);
+    const opened = { text: await rowText(), expanded: await evaluate(`document.querySelector('#full .cue[data-i="${f}"] .cue-fix').getAttribute('aria-expanded')`) };
+    check(opened.text.includes(`原字幕：${big.cues[f].en0}`) && opened.expanded === 'true' && (await evaluate('__yt.seeks.length')) === before.seeks && (await param('t')) === before.t,
+      '已校正 reveals the original caption without seeking', big.cues[f].en0);
+    await realClick(`#full .cue[data-i="${f}"] .cue-fix`);
+    check(!(await rowText()).includes('原字幕') && (await evaluate('__yt.seeks.length')) === before.seeks, 'a second tap on 已校正 hides it again');
+  }
+  if (ovItems) {
+    await evaluate('scrollTo(0, 0)');
+    if (!(await evaluate(`document.querySelector('.overview').open`))) await realClick('.overview summary');
+    await realClick('.overview li:nth-child(2) a');
+    await sleep(100);
+    check(await evaluate(`__yt.seeks.at(-1)`) === big.cues[big.overview[1].cue].t, 'clicking an overview takeaway seeks to its moment');
+  }
   await sleep(800);
   await evaluate(`(() => { const box = document.querySelector('#box'); box.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -400 })); box.scrollTop = 0; })()`);
   const far = Math.floor((big.cues.length * 2) / 3);
@@ -240,6 +307,30 @@ async function talkChecks() {
   const clip = await evaluate(`navigator.clipboard.readText().catch(e => 'unreadable: ' + e.message)`);
   const shareUrl = new URL(`?view=talk&v=${big.video}&t=${big.cues[nowCue].t}`, BASE).href;
   check((clip === shareUrl || clip.startsWith('unreadable')) && (await evaluate('location.href')) === shareUrl, 'share copies a link to the current cue and puts it in the URL', clip);
+
+  const session = index.talks.find((t) => t.video === big.video).session;
+  const resumeT = big.cues[Math.floor(big.cues.length * 0.6)].t + 0.4;
+  await setTime(resumeT);
+  await click('.talk-head .eyebrow a');
+  await waitFor(`document.querySelector('.talk-card')`, 'talk list after leaving');
+  const resumeLink = await evaluate(`(() => { const a = [...document.querySelectorAll('.talk-card a')].find(a => a.textContent.startsWith('继续观看') && new URL(a.href).searchParams.get('v') === ${JSON.stringify(big.video)}); return a && { text: a.textContent, t: new URL(a.href).searchParams.get('t') }; })()`);
+  check(resumeLink?.text === `继续观看 ${fmt(resumeT)}` && Number(resumeLink.t) === Math.floor(resumeT), 'after leaving a talk its card offers 继续观看 at the last position', JSON.stringify(resumeLink));
+  await evaluate(`(() => { const v = JSON.parse(localStorage.getItem('reinvent2026:v1')); v.progress[${JSON.stringify(session)}] = 'want'; localStorage.setItem('reinvent2026:v1', JSON.stringify(v)); })()`);
+  await go(`?view=talk&v=${big.video}`, '#player[data-state="ready"]');
+  check(await evaluate(`__yt.opts.playerVars.start`) === Math.floor(resumeT) && (await text('#pmsg'))?.startsWith(`从上次看到的 ${fmt(resumeT)} 继续`) && (await activeCue()) === cueAtT(Math.floor(resumeT)),
+    'reopening the talk without t starts from the saved position and says so', `start ${await evaluate(`__yt.opts.playerVars.start`)}, "${await text('#pmsg')}"`);
+  await shot('desktop-19-talk-resumed');
+  await realClick('#pmsg [data-cue]');
+  check(await evaluate(`__yt.seeks.at(-1)`) === big.cues[0].t && await evaluate(`document.querySelector('#pmsg').hidden`), '从头播放 plays from the first cue and clears the note');
+  await setTime(big.duration * 0.9 + 1);
+  check((await stored()).progress?.[session] === 'watched' && (await text('#toast')) === '已在「我的清单」里把这场标为已看', 'reaching 90% marks the session 已看 and says so', JSON.stringify((await stored()).progress));
+  await setTime(big.duration * 0.95);
+  check((await stored()).progress?.[session] === 'watched', 'playing on past 90% does not toggle 已看 off again');
+  await setTime(big.duration - 5);
+  await click('.talk-head .eyebrow a');
+  await waitFor(`document.querySelector('.talk-card')`, 'talk list after finishing');
+  check(!(await stored()).positions?.[big.video] && !(await evaluate(`[...document.querySelectorAll('.talk-card a')].some(a => a.textContent.startsWith('继续观看') && new URL(a.href).searchParams.get('v') === ${JSON.stringify(big.video)})`)),
+    'finishing a talk forgets its position', JSON.stringify((await stored()).positions));
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: stubId });
 
   const blockedId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `
@@ -261,8 +352,8 @@ async function talkChecks() {
   await go(`?view=talk&v=${big.video}&t=${big.cues[deep].t}`, '#full .cue.on');
   await sleep(300);
   check((await activeCue()) === deep && await inBox(deep), 'opening ?t= highlights and shows that cue', `active ${await activeCue()} expected ${deep}`);
+  check(await evaluate(`!document.querySelector('.overview').open`), 'a link into a moment folds 这场讲了什么 so the player sits higher');
 
-  const session = index.talks.find((t) => t.video === big.video).session;
   await go(`?s=${session}`, '#dlg[open]');
   check((await text('#dlg .rec-note.rec-has strong')) === '已有录像' && (await text('#dlg .dlg-head .rec')) === '已有录像', 'a talk session dialog says 已有录像 instead of the guess');
   check((await text('#dlg .rec-note .btn.primary')) === '看录像 + 中英字幕' && (await evaluate(`new URL(document.querySelector('#dlg .rec-note .btn.primary').href).searchParams.get('v')`)) === big.video, 'dialog offers 看录像 + 中英字幕 to the talk page');
@@ -291,6 +382,16 @@ async function talkChecks() {
   await go(`?view=talk&v=${big.video}`, '#full .cue');
   check(await evaluate('document.documentElement.scrollWidth <= 390'), 'no horizontal overflow on talk page at 390px', String(await evaluate('document.documentElement.scrollWidth')));
   check(await vis('.tab-script') && await vis('#full'), 'mobile shows transcript as a tab');
+  check(!(await vis('#now')) && await vis('.tl') && await vis('#fs'), 'mobile keeps the caption out of the sticky header but shows the timeline and 全屏看');
+  console.log(`  mobile sticky header: ${(await rect('.talk-stick')).height.toFixed(0)} px (player ${(await rect('#player')).height.toFixed(0)} px)`);
+  await realClick('#fs');
+  await waitFor(`document.fullscreenElement?.id === 'talk-stage'`, 'mobile fullscreen', 3000).catch(() => {});
+  await sleep(300);
+  check(await evaluate(`document.fullscreenElement?.id === 'talk-stage'`) && await vis('#now') && (await evaluate(`document.querySelector('#now').innerText.trim().length`)) > 0, 'on a phone, 全屏看 shows the bilingual caption the sticky header hides');
+  await shot('mobile-13-fullscreen');
+  await evaluate('document.exitFullscreen()');
+  await sleep(300);
+  await evaluate('scrollTo(0, 0)');
   await shot('mobile-9-talk');
   await evaluate('scrollTo(0, 3000)');
   await sleep(200);

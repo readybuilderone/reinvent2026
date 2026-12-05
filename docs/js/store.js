@@ -15,9 +15,9 @@ export const STATUS = {
 function load() {
   try {
     const v = JSON.parse(localStorage.getItem(KEY));
-    if (v && typeof v === 'object') return { progress: v.progress ?? {}, profile: v.profile ?? null, talkMode: v.talkMode ?? null };
+    if (v && typeof v === 'object') return { progress: v.progress ?? {}, profile: v.profile ?? null, talkMode: v.talkMode ?? null, positions: v.positions ?? {} };
   } catch { /* corrupt or blocked storage falls back to empty state */ }
-  return { progress: {}, profile: null, talkMode: null };
+  return { progress: {}, profile: null, talkMode: null, positions: {} };
 }
 
 const state = load();
@@ -51,6 +51,12 @@ export const store = {
   get talkMode() { return state.talkMode; },
   setTalkMode(m) {
     state.talkMode = m;
+    save();
+  },
+  position: (video) => state.positions[video] ?? null,
+  setPosition(video, t) {
+    if (t == null) delete state.positions[video];
+    else state.positions[video] = Math.floor(t);
     save();
   },
   subscribe: (fn) => listeners.add(fn),
