@@ -241,6 +241,21 @@ async function talkChecks() {
   check((clip === shareUrl || clip.startsWith('unreadable')) && (await evaluate('location.href')) === shareUrl, 'share copies a link to the current cue and puts it in the URL', clip);
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: stubId });
 
+  const blockedId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.__opened = [];
+    window.open = (url, name) => { __opened.push({ url, name }); return null; };
+    window.YT = { Player: class { constructor(el, o) { setTimeout(() => o.events.onError({ data: 150 }), 50); } destroy() {} } };` })).identifier;
+  await go(`?view=talk&v=${big.video}`, '#player[data-state="error"]');
+  const pick = Math.floor(big.cues.length / 4);
+  await click(`#full .cue[data-i="${pick}"] .cue-a`);
+  await click(`#full .cue[data-i="${pick + 3}"] .cue-a`);
+  const opened = await evaluate('__opened');
+  const want = (i) => `https://www.youtube.com/watch?v=${big.video}&t=${Math.floor(big.cues[i].t)}s`;
+  check(opened.length === 2 && opened[0].url === want(pick) && opened[1].url === want(pick + 3) && opened[0].name && opened[0].name === opened[1].name,
+    'when YouTube refuses the embed, clicking a cue opens YouTube at that moment in one reused tab', JSON.stringify(opened));
+  check((await param('t')) === String(big.cues[pick + 3].t) && (await activeCue()) === pick + 3, 'the blocked-embed click still updates the URL and highlight');
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: blockedId });
+
   const deep = Math.floor(big.cues.length * 0.45);
   await go(`?view=talk&v=${big.video}&t=${big.cues[deep].t}`, '#full .cue.on');
   await sleep(300);
