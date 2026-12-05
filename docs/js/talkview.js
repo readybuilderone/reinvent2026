@@ -347,7 +347,7 @@ function mountTalk(root, catalog, nav, talk, start) {
   const MSG = {
     ready: '',
     blocked: '播放器没有载入 (可能被网络或浏览器拦截)。现在点任意一句，会在同一个 YouTube 标签页里从那一刻播放。',
-    error: 'YouTube 不允许在这里内嵌播放，常见原因是它要求登录验证，而内嵌播放器读不到你在 youtube.com 的登录状态。现在点任意一句，会在同一个 YouTube 标签页里从那一刻播放。',
+    error: 'YouTube 不允许在这里内嵌播放，常见原因是它要求登录验证。如果你刚在播放器里登录，刷新页面再试。在那之前，点任意一句会在同一个 YouTube 标签页里从那一刻播放。',
   };
   const player = createPlayer($('#yt', root), {
     video: talk.video, start, autoplay: start > 0 && navigator.userActivation?.hasBeenActive,

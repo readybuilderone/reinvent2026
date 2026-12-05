@@ -173,6 +173,7 @@ async function talkChecks() {
   const ytState = await evaluate(`document.querySelector('#player').dataset.state`);
   const iframeSrc = await evaluate(`document.querySelector('#player iframe')?.src ?? ''`);
   console.log(`  YouTube player in headless Chrome: state=${ytState} iframe=${iframeSrc.slice(0, 80)}`);
+  check(!iframeSrc || iframeSrc.startsWith('https://www.youtube.com/embed/'), 'the player embeds from www.youtube.com, where the viewer is signed in', iframeSrc.slice(0, 60));
   await realClick('#full .cue[data-i="200"] .cue-x');
   await sleep(100);
   check(Number(await param('t')) === big.cues[200].t && (await activeCue()) === 200, 'clicking a cue updates URL t and highlights it', `t=${await param('t')}`);

@@ -39,7 +39,8 @@ export function createPlayer(el, { video, start = 0, autoplay = false, onState }
     if (dead) return;
     readyTimer = setTimeout(() => { if (!yt) set('blocked'); }, READY_TIMEOUT);
     instance = new YT.Player(el, {
-      host: 'https://www.youtube-nocookie.com',
+      // youtube-nocookie.com cannot see the viewer's youtube.com sign-in, which YouTube's bot check asks for.
+      host: 'https://www.youtube.com',
       videoId: video,
       width: '100%',
       height: '100%',
