@@ -207,7 +207,7 @@ export function renderMap(el, catalog, params, nav) {
   </section>
 
   <section aria-labelledby="key-h">
-    <div class="sec-head"><div><h2 id="key-h">先看主题演讲</h2><p class="muted">${keynotes.length} 场主题演讲最能概括今年的方向。${esc(REC.likely.label)}。</p></div></div>
+    <div class="sec-head"><div><h2 id="key-h">先看主题演讲</h2><p class="muted">${keynotes.length} 场主题演讲最能概括今年的方向。${keynotes.every((s) => s.talk) ? '都已有官方录像和中英字幕。' : `${esc(REC.likely.label)}。`}</p></div></div>
     <div class="keynotes">${keynotes.map((s) => card(s, { abstract: true })).join('')}</div>
   </section>
 

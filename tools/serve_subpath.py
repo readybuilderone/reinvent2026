@@ -1,10 +1,13 @@
-"""Serve the app under /reinvent2026/ like GitHub Pages does, to prove relative URLs hold."""
+"""Serve the app under /reinvent2026/ like GitHub Pages does, to prove relative URLs hold.
+
+Usage: python3 tools/serve_subpath.py [port] [root]   (root defaults to docs/)
+"""
 import functools
 import http.server
 import os
 import sys
 
-ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
+ROOT = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
 PREFIX = "/reinvent2026"
 
 

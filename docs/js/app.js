@@ -4,6 +4,8 @@ import { recommend, buildPath, pathMarkdown, listMarkdown, LEVEL_FIT, PRESETS } 
 import { store, STATUS } from './store.js';
 import { esc, href, anchorHref, card, detail, refreshStatus, pagedList, download, toast } from './ui.js';
 import { renderMap, anchorStats } from './map.js';
+import { loadIndex, attachTalks } from './talks.js';
+import { renderTalks, renderTalk } from './talkview.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Los_Angeles' }).format(new Date());
@@ -377,6 +379,8 @@ const VIEWS = {
   map: { label: '全景', render: renderMap },
   foryou: { label: '为你推荐', render: renderForYou },
   learn: { label: '学习路径', render: renderLearn },
+  talks: { label: '录像字幕', render: renderTalks, inNav: (c) => !!c.talks },
+  talk: { label: '录像字幕', render: renderTalk, navAs: 'talks' },
   list: { label: '我的清单', render: renderList },
   search: { label: '搜索', render: renderSearch },
 };
@@ -397,7 +401,7 @@ function boot(catalog) {
     replace(params) { history.replaceState(null, '', href(params)); lastSig = sigOf(location.search); },
   };
 
-  $('#nav').innerHTML = Object.entries(VIEWS).map(([k, v]) =>
+  $('#nav').innerHTML = Object.entries(VIEWS).filter(([, v]) => !v.navAs && (v.inNav?.(catalog) ?? true)).map(([k, v]) =>
     `<a href="${href({ view: k === 'map' ? null : k })}" data-view="${k}">${v.label}${k === 'list' ? ' <span class="badge" id="list-badge"></span>' : ''}</a>`).join('');
   const badge = () => { $('#list-badge').textContent = store.entries().length || ''; };
   badge();
@@ -424,7 +428,7 @@ function boot(catalog) {
       viewEl.replaceChildren(root);
       current = { key, hooks: VIEWS[key].render(root, catalog, params, nav) ?? {} };
       lastSig = sig;
-      for (const a of document.querySelectorAll('#nav a')) a.toggleAttribute('aria-current', a.dataset.view === key);
+      for (const a of document.querySelectorAll('#nav a')) a.toggleAttribute('aria-current', a.dataset.view === (VIEWS[key].navAs ?? key));
       document.title = `${VIEWS[key].label} · re:Invent 2026 导览`;
       if (changedView) scrollTo(0, 0);
     }
@@ -477,9 +481,10 @@ function boot(catalog) {
 
 async function main() {
   try {
-    const res = await fetch('data/sessions.json');
+    const [res, talks] = await Promise.all([fetch('data/sessions.json'), loadIndex()]);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const catalog = buildCatalog(await res.json());
+    attachTalks(catalog, talks);
     $('#data-note').textContent = `数据: ${catalog.rawCount} 条目录记录，合并为 ${catalog.sessions.length} 场 · 抓取于 ${catalog.generatedAt.slice(0, 10)}`;
     boot(catalog);
   } catch (err) {

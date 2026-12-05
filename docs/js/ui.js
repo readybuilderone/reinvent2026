@@ -1,5 +1,6 @@
 import { TYPES, REC, TAG_ZH, levelLabel, youtubeSearch, FACET, anchorKey, dayLabel } from './domain.js';
 import { store, STATUS } from './store.js';
+import { ytWatch } from './talks.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
@@ -28,7 +29,11 @@ export function refreshStatus(root, id) {
   }
 }
 
-export const recBadge = (s) => `<span class="rec rec-${s.rec}" title="依据往年 AWS 发布录像的惯例推断，并非官方信息">${REC[s.rec].label}</span>`;
+const talkHref = (s) => href({ view: 'talk', v: s.talk.video });
+
+export const recBadge = (s) => (s.talk
+  ? '<span class="rec rec-has" title="官方录像已发布，有中英对照字幕">已有录像</span>'
+  : `<span class="rec rec-${s.rec}" title="依据往年 AWS 发布录像的惯例推断，并非官方信息">${REC[s.rec].label}</span>`);
 
 export function metaLine(s) {
   return `<span class="code">${esc(s.id)}</span>
@@ -49,7 +54,7 @@ export function card(s, { reasons, rank, abstract = true, compact = false } = {}
       ${reasons?.length ? `<ul class="reasons" aria-label="推荐理由">${reasons.map((r) => `<li class="why why-${r.kind}">${esc(r.text)}</li>`).join('')}</ul>` : ''}
       <div class="card-foot">
         ${statusButtons(s.id)}
-        <a class="yt" href="${youtubeSearch(s.id)}" target="_blank" rel="noopener">在 YouTube 搜索录像</a>
+        ${s.talk ? `<a class="yt" href="${talkHref(s)}">看录像 + 中英字幕</a>` : `<a class="yt" href="${youtubeSearch(s.id)}" target="_blank" rel="noopener">在 YouTube 搜索录像</a>`}
       </div>
     </div>
   </article>`;
@@ -87,11 +92,15 @@ export function detail(s) {
     </header>
     <div class="dlg-body">
       <p class="abstract-full">${esc(s.abstract)}</p>
-      <section class="rec-note rec-${s.rec}">
+      ${s.talk ? `<section class="rec-note rec-has">
+        <strong>已有录像</strong>
+        <p>官方录像已发布。我们整理了 ${s.talk.cues.toLocaleString('zh-CN')} 句中英对照字幕，还有章节和发布清单，点任意一句就从那一刻开始播放。</p>
+        <div class="btns"><a class="btn primary" href="${talkHref(s)}">看录像 + 中英字幕</a><a class="btn ghost" href="${ytWatch(s.talk.video)}" target="_blank" rel="noopener">在 YouTube 打开</a></div>
+      </section>` : `<section class="rec-note rec-${s.rec}">
         <strong>${REC[s.rec].label}</strong>
         <p>这是依据往年 AWS 在 YouTube (AWS Events 频道) 发布录像的惯例做出的推断，不是官方信息。录像标题通常包含场次代码 ${esc(s.id)}。</p>
         <a class="btn" href="${youtubeSearch(s.id)}" target="_blank" rel="noopener">在 YouTube 搜索 ${esc(s.id)}</a>
-      </section>
+      </section>`}
       ${s.speakers.length ? `<h3>讲者</h3><ul class="speakers">${s.speakers.map((p) => `<li><strong>${esc(p.name)}</strong> <span>${esc([p.title, p.company].filter(Boolean).join(', '))}</span></li>`).join('')}</ul>` : '<p class="muted">未列出讲者。</p>'}
       <h3>场次 (拉斯维加斯时间)</h3>
       <ul class="slots">${s.slots.map((x) => slotRow(x, now, copyLabel(x.code))).join('')}</ul>

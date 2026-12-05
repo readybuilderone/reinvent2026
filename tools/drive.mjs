@@ -1,5 +1,6 @@
 // Drives the served app in headless Chrome over CDP, asserts behavior, and writes screenshots.
 // Usage: node tools/drive.mjs http://127.0.0.1:8743/reinvent2026/
+// Talk checks run when the served site has data/talks.json; otherwise the missing-index state is checked.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -23,13 +24,21 @@ await new Promise((r) => ws.addEventListener('open', r));
 let seq = 0;
 const pending = new Map();
 const problems = [];
+const THIRD_PARTY = /^https:\/\/([\w-]+\.)*(youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com|google\.com|doubleclick\.net|gstatic\.com|googleapis\.com)\//;
+const noise = [];
+let expected404 = ['data/talks.json'];
+const report = (textMsg, url = '') => {
+  if (THIRD_PARTY.test(url)) noise.push(`${textMsg} [${url}]`);
+  else if (expected404.some((path) => url.endsWith(path) && /404/.test(textMsg))) noise.push(`expected 404: ${url}`);
+  else problems.push(`${textMsg}${url ? ` [${url}]` : ''}`);
+};
 const loadWaiters = [];
 ws.addEventListener('message', (m) => {
   const msg = JSON.parse(m.data);
   if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); return; }
-  if (msg.method === 'Runtime.exceptionThrown') problems.push(`exception: ${msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text}`);
-  if (msg.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'assert'].includes(msg.params.type)) problems.push(`console.${msg.params.type}: ${msg.params.args.map((a) => a.value ?? a.description).join(' ')}`);
-  if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') problems.push(`log: ${msg.params.entry.text} ${msg.params.entry.url ?? ''}`);
+  if (msg.method === 'Runtime.exceptionThrown') { const d = msg.params.exceptionDetails; report(`exception: ${d.exception?.description ?? d.text}`, d.url ?? d.stackTrace?.callFrames[0]?.url); }
+  if (msg.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'assert'].includes(msg.params.type)) report(`console.${msg.params.type}: ${msg.params.args.map((a) => a.value ?? a.description).join(' ')}`, msg.params.stackTrace?.callFrames[0]?.url);
+  if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') report(`log: ${msg.params.entry.text}`, msg.params.entry.url);
   if (msg.method === 'Page.loadEventFired') loadWaiters.splice(0).forEach((r) => r());
 });
 const send = (method, params = {}) => new Promise((resolve, reject) => {
@@ -75,6 +84,213 @@ const typeInto = async (sel, value) => {
   await send('Input.insertText', { text: value });
 };
 const count = async () => Number((await text('#count strong')) ?? NaN);
+const realClick = async (sel) => {
+  const r = await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); el.scrollIntoView({ block: 'center' }); const b = el.getBoundingClientRect(); return { x: b.left + Math.min(b.width / 2, 40), y: b.top + b.height / 2 }; })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: r.x, y: r.y, button: 'left', clickCount: 1 });
+};
+const param = async (k) => evaluate(`new URLSearchParams(location.search).get(${JSON.stringify(k)})`);
+const activeCue = () => evaluate(`Number(document.querySelector('#full .cue.on')?.dataset.i ?? -1)`);
+const inBox = (i) => evaluate(`(() => { const el = document.querySelector('#full .cue[data-i="${i}"]'); const box = document.querySelector('#box'); const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1; })()`);
+const getJson = async (path) => { const r = await fetch(BASE + path); return r.ok ? r.json() : null; };
+
+async function talkChecks() {
+  const index = await getJson('data/talks.json');
+  if (!index) {
+    console.log('  no data/talks.json served: checking the missing-index state');
+    await go('', '.tile');
+    check(await evaluate(`!document.querySelector('#nav a[data-view="talks"]')`), 'nav hides 录像字幕 when there is no talk index');
+    await go('?view=talks', '.empty-state');
+    check((await text('.empty-state h2')) === '录像整理中', 'talks view shows 录像整理中 without an index');
+    return;
+  }
+  const files = Object.fromEntries(await Promise.all(index.talks.map(async (t) => [t.video, await getJson(`data/talks/${t.video}.json`)])));
+  const big = index.talks.map((t) => files[t.video]).sort((a, b) => b.cues.length - a.cues.length)[0];
+  const hitCount = (q) => Object.values(files).reduce((n, t) => n + t.cues.filter((c) => c.en.toLowerCase().includes(q.toLowerCase()) || c.zh.toLowerCase().includes(q.toLowerCase())).length, 0);
+  const enTerm = big.keywords.map((k) => k.en).find((en) => hitCount(en) > 0);
+  const zhTerm = big.cues[Math.floor(big.cues.length / 2)].zh.match(/[一-鿿]{2}/)[0];
+  const cueAtT = (t) => { let a = 0; for (let i = 0; i < big.cues.length; i++) if (big.cues[i].t <= t + 0.3) a = i; return a; };
+  const chapterOf = (i) => big.chapters.filter((c) => c.cue <= i).length - 1;
+  console.log(`  talk fixture: ${index.talks.length} talks, biggest ${big.session} with ${big.cues.length} cues; search terms "${enTerm}" / "${zhTerm}"`);
+
+  await viewport(1440, 900);
+  await scheme('light');
+  await go('?view=talks', '.talk-card');
+  check(await evaluate(`!!document.querySelector('#nav a[data-view="talks"][aria-current]')`), 'nav shows 录像字幕 and marks it current');
+  check(await evaluate(`document.querySelectorAll('.talk-card').length`) === index.talks.length, 'talk list renders one card per indexed talk');
+  check(await evaluate(`document.querySelectorAll('.kw-cloud .chip').length`) > 5, 'global keyword cloud renders', String(await evaluate(`document.querySelectorAll('.kw-cloud .chip').length`)));
+  await shot('desktop-10-talks');
+
+  for (const [lang, term] of [['English', enTerm], ['Chinese', zhTerm]]) {
+    await go('?view=talks', '#tq');
+    await typeInto('#tq', term);
+    await waitFor(`document.querySelector('#hits .cue')`, `${lang} search hits`);
+    const n = Number(await text('#talks-body .count strong'));
+    check(n === hitCount(term), `cross-talk ${lang} search counts every matching cue`, `${term}: ${n} shown, ${hitCount(term)} expected`);
+    check(await evaluate(`[...document.querySelectorAll('#hits .cue')].slice(0, 5).every(c => c.querySelector('mark'))`), `${lang} hits highlight the match`);
+    if (lang === 'English') await shot('desktop-11-talks-search');
+    const first = await evaluate(`(() => { const a = document.querySelector('#hits .cue-a'); return { href: a.getAttribute('href'), talk: a.querySelector('.cue-talk').textContent }; })()`);
+    await click('#hits .cue-a');
+    await waitFor(`document.querySelector('#full .cue')`, 'talk page from hit');
+    const v = await param('v'), t = Number(await param('t'));
+    const hitTalk = Object.values(files).find((x) => x.video === v);
+    check((await param('view')) === 'talk' && hitTalk?.session === first.talk && hitTalk.cues.some((c) => c.t === t), `clicking a ${lang} hit opens ?view=talk&v=..&t=.. at that cue`, first.href);
+  }
+
+  await go('?view=talks', '.kw-cloud .chip');
+  const kwEn = await evaluate(`new URL(document.querySelector('.kw-cloud .chip').href).searchParams.get('kw')`);
+  await click('.kw-cloud .chip');
+  await waitFor(`document.querySelector('#hits .cue')`, 'keyword mentions');
+  const kwExpected = Object.values(files).reduce((n, t) => n + (t.keywords.find((k) => k.en.toLowerCase() === kwEn.toLowerCase())?.cues.length ?? 0), 0);
+  const kwShown = Number(await text('#talks-body .count strong'));
+  check((await param('kw')) === kwEn && kwShown === kwExpected, 'keyword click lists every mention across talks', `${kwEn}: ${kwShown} / ${kwExpected}`);
+  await shot('desktop-12-keyword');
+
+  const t0 = Date.now();
+  await go(`?view=talk&v=${big.video}`, '#full .cue');
+  const loadMs = Date.now() - t0;
+  check(await evaluate(`document.querySelectorAll('#full .cue').length`) === big.cues.length, 'talk page renders every cue', `${big.cues.length} cues, navigation to ready ${loadMs} ms`);
+  const reRender = await evaluate(`(async () => { const t0 = performance.now(); history.pushState(null, '', '?view=talks'); dispatchEvent(new PopStateEvent('popstate')); history.pushState(null, '', '?view=talk&v=${big.video}'); dispatchEvent(new PopStateEvent('popstate')); while (document.querySelectorAll('#full .cue').length !== ${big.cues.length}) await new Promise(r => setTimeout(r)); return performance.now() - t0; })()`);
+  check(reRender < 400, 'rendering a cached talk stays under 400 ms', `${reRender.toFixed(0)} ms for ${big.cues.length} cues`);
+  check(await evaluate(`document.querySelectorAll('.chaps li').length`) === big.chapters.length, 'chapters panel lists every chapter');
+  check(await evaluate(`document.querySelectorAll('.launches li').length`) === big.launches.length, 'launch panel lists every launch');
+  check(await evaluate(`document.querySelectorAll('[data-kw]').length`) === big.keywords.length, 'keyword panel lists every keyword');
+  check((await text('.chaps li strong')) === big.chapters[0].title, 'chapter shows its Chinese title', await text('.chaps li strong'));
+  check(await evaluate(`document.querySelector('#full .cue[data-i="7"] .cue-yt').href`) === `https://www.youtube.com/watch?v=${big.video}&t=${Math.floor(big.cues[7].t)}s`, 'each cue links to YouTube at its second');
+  check(await evaluate(`document.querySelector('#full .cue[data-i="7"] .en').textContent`) === big.cues[7].en, 'cue text is escaped, not parsed as HTML', big.cues[7].en);
+
+  const vis = (sel) => evaluate(`!!document.querySelector(${JSON.stringify(sel)})?.checkVisibility()`);
+  await click('[data-set-mode="zh"]');
+  check(!(await vis('#full .cue .en')) && (await vis('#full .cue .zh')), '只看中文 hides English lines');
+  await go(`?view=talk&v=${big.video}`, '#full .cue');
+  check(!(await vis('#full .cue .en')) && (await evaluate(`document.querySelector('[data-set-mode="zh"]').getAttribute('aria-pressed')`)) === 'true', 'display mode persists across reload');
+  check(await evaluate(`(() => { const v = JSON.parse(localStorage.getItem('reinvent2026:v1')); return v.talkMode === 'zh' && typeof v.progress === 'object'; })()`), 'display mode stored beside existing progress in the same key');
+  await click('[data-set-mode="en"]');
+  check((await vis('#full .cue .en')) && !(await vis('#full .cue .zh')), '只看英文 hides Chinese lines');
+  await click('[data-set-mode="both"]');
+  check((await vis('#full .cue .en')) && (await vis('#full .cue .zh')), '中英对照 shows both');
+
+  await waitFor(`document.querySelector('#player').dataset.state !== 'loading'`, 'player settles', 25000).catch(() => {});
+  const ytState = await evaluate(`document.querySelector('#player').dataset.state`);
+  const iframeSrc = await evaluate(`document.querySelector('#player iframe')?.src ?? ''`);
+  console.log(`  YouTube player in headless Chrome: state=${ytState} iframe=${iframeSrc.slice(0, 80)}`);
+  await realClick('#full .cue[data-i="200"] .cue-x');
+  await sleep(100);
+  check(Number(await param('t')) === big.cues[200].t && (await activeCue()) === 200, 'clicking a cue updates URL t and highlights it', `t=${await param('t')}`);
+  if (ytState === 'ready') {
+    await sleep(2500);
+    const real = await evaluate(`(() => { const p = YT.get('yt'); return { time: p.getCurrentTime(), state: p.getPlayerState() }; })()`);
+    const a = await activeCue();
+    check(real.time >= big.cues[200].t - 1 && real.time < big.cues[200].t + 10 && a >= 200 && a <= cueAtT(real.time), 'real YouTube player seeked to the clicked cue and the highlight follows its clock', `player time ${real.time.toFixed(1)} state ${real.state}, cue t ${big.cues[200].t}, active ${a}`);
+  } else console.log(`  real player not ready (${ytState}): seek on the real player not verified`);
+  await evaluate('scrollTo(0, 0)');
+  await shot('desktop-13-talk');
+
+  const stubId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.__yt = { time: 0, seeks: [], playing: false };
+    window.YT = { Player: class { constructor(el, o) { this.o = o; setTimeout(() => o.events.onReady({ target: this }), 50); }
+      seekTo(t) { __yt.time = t; __yt.seeks.push(t); } playVideo() { __yt.playing = true; } getCurrentTime() { return __yt.time; } destroy() {} } };` })).identifier;
+  await go(`?view=talk&v=${big.video}`, '#player[data-state="ready"]');
+  const setTime = async (t) => { await evaluate(`__yt.time = ${t}`); await sleep(600); };
+  const target = Math.floor(big.cues.length / 3);
+  await setTime(big.cues[target].t + 0.5);
+  check((await activeCue()) === cueAtT(big.cues[target].t + 0.5) && await inBox(target), 'playback time drives the active cue and keeps it in view', `active ${await activeCue()} expected ${target}`);
+  check(await evaluate(`Number(document.querySelector('.chaps li.on')?.dataset.ch)`) === chapterOf(target), 'current chapter is highlighted');
+  await click(`#full .cue[data-i="${target + 5}"] .cue-a`);
+  check(await evaluate(`__yt.seeks.at(-1) === ${big.cues[target + 5].t} && __yt.playing`), 'clicking a cue calls seekTo(cue.t) and playVideo');
+  await sleep(800);
+  await evaluate(`(() => { const box = document.querySelector('#box'); box.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -400 })); box.scrollTop = 0; })()`);
+  const far = Math.floor((big.cues.length * 2) / 3);
+  await setTime(big.cues[far].t);
+  check((await activeCue()) === far && (await evaluate(`document.querySelector('#box').scrollTop`)) === 0 && (await vis('#follow')), 'manual scroll pauses follow and offers 回到当前', `scrollTop ${await evaluate(`document.querySelector('#box').scrollTop`)}`);
+  await click('#follow');
+  await sleep(700);
+  check(await inBox(far), '回到当前 scrolls back to the active cue');
+  const longTasks = await evaluate(`(async () => { const lt = []; const po = new PerformanceObserver((l) => lt.push(...l.getEntries().map(e => e.duration))); po.observe({ type: 'longtask' }); for (let k = 0; k < 24; k++) { __yt.time = ${big.cues[far].t} + k * 1.7; await new Promise(r => setTimeout(r, 130)); } po.disconnect(); return lt; })()`);
+  check(longTasks.every((d) => d < 50), 'following playback for 3 s causes no long task', longTasks.length ? longTasks.map((d) => d.toFixed(0)).join(',') : 'none');
+
+  await typeInto('#sq', enTerm);
+  await sleep(100);
+  const inTalk = big.cues.filter((c) => c.en.toLowerCase().includes(enTerm.toLowerCase()) || c.zh.toLowerCase().includes(enTerm.toLowerCase())).length;
+  check(await vis('#results') && !(await vis('#full')) && (await text('#fbar strong')) === String(inTalk), 'in-talk search filters the transcript', `${await text('#fbar strong')} / ${inTalk}`);
+  await click('#unfilter');
+  check(await vis('#full') && !(await vis('#results')), '返回完整字幕 restores the transcript');
+  await click('[data-tab-btn="keywords"]');
+  await click('[data-kw="0"]');
+  check((await text('#fbar strong')) === String(big.keywords[0].cues.length) && (await evaluate(`document.querySelectorAll('#results .cue').length`)) === Math.min(60, big.keywords[0].cues.length), 'keyword click filters the transcript to its mentions', big.keywords[0].en);
+  await shot('desktop-14-talk-keyword');
+  await click('[data-kw="0"]');
+  check(await vis('#full'), 'clicking the keyword again shows the whole transcript');
+  await click('[data-tab-btn="launches"]');
+  await shot('desktop-15-talk-launches');
+  const launchSession = await evaluate(`document.querySelector('.launches [data-open]')?.dataset.open ?? null`);
+  if (launchSession) {
+    await evaluate(`document.querySelector('#full').dataset.probe = 'same'`);
+    await click('.launches [data-open]');
+    await waitFor(`document.querySelector('#dlg').open`, 'launch session dialog');
+    check((await param('s')) === launchSession && (await param('view')) === 'talk', 'a launch links to a related session in the existing dialog', launchSession);
+    await evaluate(`document.querySelector('#dlg').close()`);
+    await sleep(200);
+    check((await param('view')) === 'talk' && !(await param('s')) && (await evaluate(`document.querySelector('#full')?.dataset.probe`)) === 'same', 'closing that dialog returns to the talk without re-rendering');
+  }
+  await send('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'], origin: new URL(BASE).origin }).catch(() => {});
+  const nowCue = await activeCue();
+  await click('#share');
+  await sleep(200);
+  const clip = await evaluate(`navigator.clipboard.readText().catch(e => 'unreadable: ' + e.message)`);
+  const shareUrl = new URL(`?view=talk&v=${big.video}&t=${big.cues[nowCue].t}`, BASE).href;
+  check((clip === shareUrl || clip.startsWith('unreadable')) && (await evaluate('location.href')) === shareUrl, 'share copies a link to the current cue and puts it in the URL', clip);
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: stubId });
+
+  const deep = Math.floor(big.cues.length * 0.45);
+  await go(`?view=talk&v=${big.video}&t=${big.cues[deep].t}`, '#full .cue.on');
+  await sleep(300);
+  check((await activeCue()) === deep && await inBox(deep), 'opening ?t= highlights and shows that cue', `active ${await activeCue()} expected ${deep}`);
+
+  const session = index.talks.find((t) => t.video === big.video).session;
+  await go(`?s=${session}`, '#dlg[open]');
+  check((await text('#dlg .rec-note.rec-has strong')) === '已有录像' && (await text('#dlg .dlg-head .rec')) === '已有录像', 'a talk session dialog says 已有录像 instead of the guess');
+  check((await text('#dlg .rec-note .btn.primary')) === '看录像 + 中英字幕' && (await evaluate(`new URL(document.querySelector('#dlg .rec-note .btn.primary').href).searchParams.get('v')`)) === big.video, 'dialog offers 看录像 + 中英字幕 to the talk page');
+  await shot('desktop-16-dialog-talk');
+  await click('#dlg .rec-note .btn.primary');
+  await waitFor(`document.querySelector('#full .cue')`, 'talk page from dialog');
+  check(!(await evaluate(`document.querySelector('#dlg').open`)) && (await param('view')) === 'talk', 'the dialog button opens the talk page and closes the dialog');
+
+  expected404 = ['data/talks/no-such-video.json'];
+  await go('?view=talk&v=no-such-video', '.empty-state');
+  check((await text('.empty-state h2')) === '这场录像的字幕暂时无法载入', 'a missing talk file shows an empty state');
+
+  await scheme('dark');
+  await go(`?view=talk&v=${big.video}&t=${big.cues[deep].t}`, '#full .cue.on');
+  await shot('desktop-17-talk-dark');
+  await scheme('light');
+
+  await viewport(390, 844, true);
+  await go('?view=talks', '.talk-card');
+  check(await evaluate(`(() => { const n = document.querySelector('#nav'); return n.scrollWidth <= n.clientWidth; })()`), 'every nav entry fits on a 390px phone, list badge included', `badge ${await text('#list-badge')}`);
+  check(await evaluate('document.documentElement.scrollWidth <= 390'), 'no horizontal overflow on talks view at 390px', String(await evaluate('document.documentElement.scrollWidth')));
+  await shot('mobile-7-talks');
+  await go(`?view=talks&q=${encodeURIComponent(zhTerm)}`, '#hits .cue');
+  check(await evaluate('document.documentElement.scrollWidth <= 390'), 'no horizontal overflow on talk search at 390px');
+  await shot('mobile-8-talks-search');
+  await go(`?view=talk&v=${big.video}`, '#full .cue');
+  check(await evaluate('document.documentElement.scrollWidth <= 390'), 'no horizontal overflow on talk page at 390px', String(await evaluate('document.documentElement.scrollWidth')));
+  check(await vis('.tab-script') && await vis('#full'), 'mobile shows transcript as a tab');
+  await shot('mobile-9-talk');
+  await evaluate('scrollTo(0, 3000)');
+  await sleep(200);
+  const stuck = await evaluate(`(() => { const p = document.querySelector('#player').getBoundingClientRect(); const h = document.querySelector('.top').getBoundingClientRect(); return Math.abs(p.top - h.bottom) < 2 && p.width >= 389; })()`);
+  check(stuck, 'mobile player stays stuck under the header while scrolling the transcript');
+  await shot('mobile-10-talk-scrolled');
+  await click('[data-tab-btn="chapters"]');
+  check(await vis('.p-chapters') && !(await vis('#full')) && await evaluate(`Math.abs(document.querySelector('.p-chapters').getBoundingClientRect().top - document.querySelector('.talk-stick').getBoundingClientRect().bottom) < 2`), 'mobile 章节 tab replaces the transcript and opens at its top');
+  await shot('mobile-11-talk-chapters');
+  await click('.chaps li:nth-child(3) a');
+  await sleep(300);
+  check(await vis('#full') && (await activeCue()) === big.chapters[2].cue, 'tapping a chapter on mobile jumps and returns to the transcript');
+  await click('[data-tab-btn="launches"]');
+  check(await evaluate('document.documentElement.scrollWidth <= 390'), 'no horizontal overflow on mobile launches tab');
+  await shot('mobile-12-talk-launches');
+}
 
 await send('Page.enable');
 await send('Runtime.enable');
@@ -225,10 +441,12 @@ try {
   await scheme('dark');
   await go('?view=foryou', '#rec-list .card');
   await shot('mobile-6-foryou-dark');
+  await talkChecks();
 } catch (e) {
   check(false, 'driver error', e.message);
 }
 
+if (noise.length) console.log(`  filtered (third-party or expected): ${noise.length}\n    ${[...new Set(noise)].join('\n    ')}`);
 check(problems.length === 0, 'no console errors or exceptions', problems.join(' || '));
 ws.close();
 chrome.kill();

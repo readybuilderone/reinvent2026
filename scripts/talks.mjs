@@ -324,14 +324,32 @@ function linkKeywords(keywords, cues) {
 
 const recRank = (s) => REC[TYPES[s.type]?.rec ?? 'unlikely'].rank;
 
+const GENERIC_WORDS = new Set(['amazon', 'aws', 'new', 'the', 'and', 'for', 'with', 'now', 'support', 'native', 'instances', 'instance', 'generation', 'service', 'services', 'powered', 'across', 'your', 'agent', 'agents', 'ai']);
+const words = (text) => new Set(text.toLowerCase().match(/[a-z0-9][a-z0-9.+-]*/g)?.filter((w) => w.length > 2 && !GENERIC_WORDS.has(w)) ?? []);
+const MIN_RELEVANCE = 3;
+
+// A shared broad service (EC2 appears in hundreds of sessions) says little, so services are
+// weighted by rarity and distinctive launch-name words carry most of the score.
 function launchSessions(launch, catalog, ownSession) {
+  const df = new Map();
+  for (const s of catalog) for (const x of s.services) df.set(x, (df.get(x) ?? 0) + 1);
   const name = launch.name.toLowerCase();
+  const nameWords = words(launch.name);
   const services = new Set(launch.services);
+  const score = (s) => {
+    const title = s.title.toLowerCase();
+    const titleWords = words(s.title);
+    const abstractWords = words(s.abstract);
+    let v = title.includes(name) ? 10 : 0;
+    for (const w of nameWords) v += titleWords.has(w) ? 3 : abstractWords.has(w) ? 1 : 0;
+    for (const x of s.services) if (services.has(x)) v += Math.log(catalog.length / df.get(x));
+    return s.tags.includes('Sponsored') ? v - 2 : v;
+  };
   return catalog
     .filter((s) => s.id !== ownSession)
-    .map((s) => ({ s, title: s.title.toLowerCase().includes(name) }))
-    .filter(({ s, title }) => title || s.services.some((x) => services.has(x)))
-    .toSorted((a, b) => b.title - a.title || recRank(a.s) - recRank(b.s) || (a.s.level ?? 999) - (b.s.level ?? 999) || a.s.id.localeCompare(b.s.id))
+    .map((s) => ({ s, v: score(s) }))
+    .filter(({ v }) => v >= MIN_RELEVANCE)
+    .toSorted((a, b) => b.v - a.v || recRank(a.s) - recRank(b.s) || (a.s.level ?? 999) - (b.s.level ?? 999) || a.s.id.localeCompare(b.s.id))
     .slice(0, MAX_LAUNCH_SESSIONS)
     .map(({ s }) => s.id);
 }
