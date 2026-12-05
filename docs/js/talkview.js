@@ -14,12 +14,19 @@ const SAVE_MS = 5000;
 const RESUME_MIN = 15;
 const RESUME_TAIL = 30;
 const WATCHED_AT = 0.9;
+// script: whether the transcript is on screen. opens: the tab a switch into the layout selects, per viewport.
+const LAYOUTS = {
+  video: { label: '专注视频', script: false },
+  balanced: { label: '均衡', script: true },
+  script: { label: '专注字幕', script: true, opens: { narrow: 'script', wide: 'chapters' } },
+};
 const FS_LABEL = { off: '全屏看 (带双语字幕)', on: '退出全屏' };
 const narrow = matchMedia('(max-width: 860px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const talkHref = (video, t) => href({ view: 'talk', v: video, t });
 const modeOf = () => (MODES[store.talkMode] ? store.talkMode : 'both');
+const layoutOf = () => (LAYOUTS[store.talkLayout] ? store.talkLayout : 'balanced');
 const plural = (n, unit) => `${n.toLocaleString('zh-CN')} ${unit}`;
 
 function marker(terms) {
@@ -186,7 +193,7 @@ function mountTalk(root, catalog, nav, talk, linked) {
   let savedAt = 0;
   let note = resumed ? `从上次看到的 ${fmtTime(resumed)} 继续 · <a href="${talkHref(talk.video, cues[0].t)}" data-cue="0">从头播放</a>` : '';
   let watchPending = !!s && store.status(s.id) !== 'watched';
-  let tab = narrow.matches ? 'script' : 'chapters';
+  let tab = narrow.matches && LAYOUTS[layoutOf()].script ? 'script' : 'chapters';
   let active = -1;
   let activeCh = -1;
   let holdUntil = 0;
@@ -205,12 +212,14 @@ function mountTalk(root, catalog, nav, talk, linked) {
 
   root.innerHTML = `<section class="page-head compact talk-head">
       <p class="eyebrow"><a href="${href({ view: 'talks' })}">录像字幕</a>${s ? ` › <a href="${href({ s: s.id })}" data-open="${esc(s.id)}">${esc(s.id)} · ${esc(s.title)}</a>` : ''}</p>
-      <h1>${esc(talk.title)}</h1>
+      <div class="talk-title"><h1>${esc(talk.title)}</h1>
+        <div class="layout-pick"><span id="layout-l">布局</span><div class="seg" role="group" aria-labelledby="layout-l">${Object.entries(LAYOUTS).map(([k, l]) =>
+          `<button type="button" data-set-layout="${k}" aria-pressed="${layoutOf() === k}">${l.label}</button>`).join('')}</div></div></div>
       <p class="muted small">时长 ${fmtTime(talk.duration)} · ${plural(cues.length, '句')} · 英文字幕${talk.captionKind === 'manual' ? '为官方上传' : '为 YouTube 自动生成'} · <a href="${ytWatch(talk.video)}" target="_blank" rel="noopener">在 YouTube 打开</a></p>
       ${overview.length ? `<details class="overview"${narrow.matches || start > 0 ? '' : ' open'}><summary>这场讲了什么 <small>${overview.length} 点</small></summary>
         <ol>${overview.map((o) => `<li><a href="${talkHref(talk.video, cues[o.cue].t)}" data-cue="${o.cue}"><span class="cue-t">${fmtTime(cues[o.cue].t)}</span><span>${esc(o.zh)}</span></a></li>`).join('')}</ol></details>` : ''}
     </section>
-    <div class="talk-layout" data-tab="${tab}">
+    <div class="talk-layout" data-tab="${tab}" data-layout="${layoutOf()}">
       <div class="talk-left">
         <div class="talk-stick">
           ${stageHtml(talk)}
@@ -316,8 +325,22 @@ function mountTalk(root, catalog, nav, talk, linked) {
     if (!filter) scrollToActive('auto');
   }
 
+  // Only CSS reacts to data-layout, so the player iframe is never moved; moving it would reload YouTube.
+  function setLayout(key) {
+    store.setTalkLayout(key);
+    layout.dataset.layout = key;
+    for (const b of root.querySelectorAll('[data-set-layout]')) b.setAttribute('aria-pressed', String(b.dataset.setLayout === key));
+    const { script, opens } = LAYOUTS[key];
+    const want = opens?.[narrow.matches ? 'narrow' : 'wide'] ?? (!script && tab === 'script' ? 'chapters' : null);
+    if (want && want !== tab) setTab(want);
+    // Each layout sizes its working area to the viewport under the site header, so bring that area into view.
+    scrollBy({ top: layout.getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom - (narrow.matches ? 0 : 16) });
+    scrollToActive('auto');
+  }
+
   function drawFilter() {
     const on = !!filter;
+    if (on && !LAYOUTS[layout.dataset.layout].script) setLayout('balanced');
     full.hidden = on;
     results.hidden = !on;
     fbar.hidden = !on;
@@ -360,14 +383,15 @@ function mountTalk(root, catalog, nav, talk, linked) {
     const c = e.target.closest('[data-cue]');
     if (c) {
       e.preventDefault();
-      if (narrow.matches && tab !== 'script') setTab('script');
+      if (narrow.matches && tab !== 'script' && LAYOUTS[layout.dataset.layout].script) setTab('script');
       play(Number(c.dataset.cue));
       return;
     }
-    const t = e.target.closest('[data-tab-btn],[data-set-mode],[data-kw],#unfilter,#follow,#share,#fs');
+    const t = e.target.closest('[data-tab-btn],[data-set-mode],[data-set-layout],[data-kw],#unfilter,#follow,#share,#fs');
     if (!t) return;
     if (t.dataset.tabBtn) setTab(t.dataset.tabBtn);
     else if (t.dataset.setMode) setMode(t.dataset.setMode);
+    else if (t.dataset.setLayout) setLayout(t.dataset.setLayout);
     else if (t.dataset.kw) {
       const j = Number(t.dataset.kw);
       $('#sq', root).value = '';

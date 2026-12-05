@@ -526,3 +526,31 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
   .cue-a { padding-left: 4px; gap: 0 8px; }
   .script-bar .btn { margin-left: 0; }
 }
+
+.talk-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
+.layout-pick { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.talk-layout[data-layout="video"] .p-script { display: none; }
+@media (min-width: 861px) {
+  .talk-layout[data-layout="video"] { grid-template-columns: minmax(0, 1fr); }
+  .talk-layout[data-layout="video"] .talk-left { position: static; max-height: none; }
+  /* 240px is the sticky offset, timeline row, two-line bilingual caption and bottom margin that must stay on screen. */
+  .talk-layout[data-layout="video"] .talk-stage:not(:fullscreen) { width: min(100%, calc((100vh - 240px) * 16 / 9)); margin: 0 auto; }
+  .talk-layout[data-layout="video"] .talk-stage:not(:fullscreen) .now { --zh: 22px; --en: 16px; justify-items: center; text-align: center; }
+  .talk-layout[data-layout="video"] .chaps { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2px 12px; }
+  .talk-layout[data-layout="script"] { grid-template-columns: 320px minmax(0, 1fr); }
+  .talk-layout[data-layout="script"] .talk-stage:not(:fullscreen) .now, .talk-layout[data-layout="script"] .chap-sum { display: none; }
+  .talk-layout[data-layout="script"] .script-bar input { flex: 1 1 240px; }
+  .talk-layout[data-layout="script"] .cue-x .en, .talk-layout[data-layout="script"] .cue-x .zh { font-size: 17px; }
+  .talk-layout[data-layout="script"] .cues-host[data-mode="zh"] .zh, .talk-layout[data-layout="script"] .cues-host[data-mode="en"] .en { font-size: 18px; }
+  .talk-layout[data-layout="script"] .cue-t { padding-top: 5px; }
+}
+@media (max-width: 860px) {
+  .talk-layout[data-layout="video"] .tab-script { display: none; }
+  .talk-layout[data-layout="video"] .talk-stage:not(:fullscreen) .now { display: grid; --zh: 17px; --en: 13px; margin-bottom: 4px; }
+  /* The mini player docks in the sticky header beside the timeline instead of floating over the transcript, so it never hides the active line. */
+  .talk-layout[data-layout="script"] .talk-stage:not(:fullscreen) { display: grid; grid-template-columns: minmax(0, 1fr) 46%; align-items: center; gap: 10px; padding: 8px 0 4px; }
+  .talk-layout[data-layout="script"] .talk-stage:not(:fullscreen) .player { grid-area: 1 / 2; margin: 0; border-radius: 8px; box-shadow: 0 0 0 1px var(--line-2), 0 4px 14px rgb(0 0 0 / .25); }
+  .talk-layout[data-layout="script"] .talk-stage:not(:fullscreen) .tl-bar { grid-area: 1 / 1; flex-direction: column; align-items: stretch; gap: 10px; margin: 0; }
+  .talk-layout[data-layout="script"] .talk-stage:not(:fullscreen) .tl { flex: none; }
+  .talk-layout[data-layout="script"] .talk-stage:not(:fullscreen) .fs-btn { align-self: start; }
+}

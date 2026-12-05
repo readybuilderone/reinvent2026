@@ -94,6 +94,11 @@ const inBox = (i) => evaluate(`(() => { const el = document.querySelector('#full
 const getJson = async (path) => { const r = await fetch(BASE + path); return r.ok ? r.json() : null; };
 const fmt = (t) => { const s = Math.floor(t), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), p = (n) => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}`; };
 const rect = (sel) => evaluate(`(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r && { top: r.top, bottom: r.bottom, left: r.left, width: r.width, height: r.height }; })()`);
+// Like the real IFrame API, the fake replaces the #yt div with an iframe; made counts player constructions.
+const FAKE_YT = `
+  window.__yt = { time: 0, seeks: [], playing: false, made: 0 };
+  window.YT = { Player: class { constructor(el, o) { __yt.made++; __yt.opts = o; const f = document.createElement('iframe'); f.id = el.id; el.replaceWith(f); setTimeout(() => o.events.onReady({ target: this }), 50); }
+    seekTo(t) { __yt.time = t; __yt.seeks.push(t); } playVideo() { __yt.playing = true; } getCurrentTime() { return __yt.time; } destroy() {} } };`;
 const stored = () => evaluate(`JSON.parse(localStorage.getItem('reinvent2026:v1') ?? '{}')`);
 
 async function talkChecks() {
@@ -106,6 +111,85 @@ async function talkChecks() {
     check((await text('.empty-state h2')) === '录像整理中', 'talks view shows 录像整理中 without an index');
     return;
   }
+  async function layoutChecks(tag, n) {
+    const phone = vp.width <= 860;
+    const W = vp.width, H = vp.height;
+    const stub = (await send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_YT })).identifier;
+    const mid = Math.floor(big.cues.length / 2);
+    await go(`?view=talk&v=${big.video}&t=${big.cues[mid].t}`, '#player[data-state="ready"]');
+    await evaluate(`(() => { const f = document.querySelector('#player iframe'); f.__probe = 'kept'; window.__detached = 0;
+      new MutationObserver((ms) => { for (const m of ms) for (const x of m.removedNodes) if (x === f || x.contains?.(f)) __detached++; }).observe(document.body, { childList: true, subtree: true }); })()`);
+    const headerBottom = (await rect('.top')).bottom;
+    const activeVisible = () => evaluate(`(() => { const r = document.querySelector('#full .cue.on').getBoundingClientRect(); const top = ${phone} ? document.querySelector('.talk-stick').getBoundingClientRect().bottom : document.querySelector('#box').getBoundingClientRect().top; return r.top >= top - 1 && r.bottom <= innerHeight + 1; })()`);
+    const size = {};
+    for (const key of ['balanced', 'script', 'video']) {
+      await click(`[data-set-layout="${key}"]`);
+      await sleep(400);
+      const m = size[key] = { player: await rect('#player'), now: await rect('#now'), script: await rect('.p-script') };
+      const label = `${tag} ${key}:`;
+      console.log(`  ${label} player ${m.player.width.toFixed(0)}x${m.player.height.toFixed(0)} at top ${m.player.top.toFixed(0)}, transcript column ${m.script.width.toFixed(0)} px`);
+      check(await evaluate(`document.querySelector('.talk-layout').dataset.layout === '${key}' && document.querySelector('[data-set-layout="${key}"]').getAttribute('aria-pressed') === 'true' && document.querySelectorAll('[data-set-layout][aria-pressed="true"]').length === 1`), `${label} the layout control marks the chosen layout`);
+      check(await evaluate(`document.documentElement.scrollWidth <= ${W}`), `${label} no horizontal overflow`, String(await evaluate('document.documentElement.scrollWidth')));
+      if (key === 'balanced') {
+        check(m.player.bottom <= H && (phone ? m.player.width >= W - 1 && !(await vis('#now')) : await activeVisible()), `${label} the default layout keeps today's player and transcript`);
+      } else if (key === 'script') {
+        check(await vis('#full') && await activeVisible(), `${label} the transcript shows the active cue after the switch`);
+        if (phone) {
+          check(m.player.width < 0.5 * W && m.player.left > W / 2 && m.player.top >= headerBottom - 1, `${label} the video shrinks to a mini player at the top right`, `${m.player.width.toFixed(0)} px wide at x ${m.player.left.toFixed(0)}`);
+          check(await vis('.tl') && await vis('#fs'), `${label} the timeline and 全屏看 stay beside the mini player`);
+        } else {
+          check(m.script.width > 1.4 * size.balanced.script.width && m.player.width <= 340, `${label} the transcript becomes the wide column and the player shrinks`, `transcript ${size.balanced.script.width.toFixed(0)} -> ${m.script.width.toFixed(0)}, player ${m.player.width.toFixed(0)}`);
+          const ch = await rect('.chaps');
+          check(await vis('.chaps') && ch.top < H && await evaluate(`[...document.querySelectorAll('#full .cue.on .en, #full .cue.on .zh')].every(e => parseFloat(getComputedStyle(e).fontSize) >= 17) && document.querySelector('#full .cue.on .zh').getBoundingClientRect().top >= document.querySelector('#full .cue.on .en').getBoundingClientRect().bottom - 1`),
+            `${label} the chapter list sits under the player and cues stay stacked in a larger font`);
+        }
+      } else {
+        const nowOn = await vis('#now') && (await evaluate(`document.querySelector('#now').innerText.trim().length`)) > 0;
+        check(!(await vis('.p-script')) && nowOn && await vis('.tab-chapters') && !(await vis('.tab-script')), `${label} the transcript is hidden, the caption shows and the panel tabs stay reachable`);
+        check(m.player.top >= headerBottom - 1 && m.now.bottom <= H && (phone ? m.player.width >= W - 1 : m.player.width > 1.4 * size.balanced.player.width),
+          `${label} the video is ${phone ? 'full width' : 'much larger'} with the whole player and caption on screen`, `player ${size.balanced.player.width.toFixed(0)} -> ${m.player.width.toFixed(0)} px, caption bottom ${m.now.bottom.toFixed(0)} of ${H}`);
+      }
+      await shot(`${tag}-${n}-layout-${key}`);
+      await realClick('#fs');
+      await waitFor(`document.fullscreenElement?.id === 'talk-stage'`, `${key} fullscreen`, 3000).catch(() => {});
+      await sleep(300);
+      check(await evaluate(`document.fullscreenElement?.id === 'talk-stage' && document.querySelector('#now').checkVisibility()`) && (await rect('#player')).height > 0.6 * H, `${label} 全屏看 still fills the screen with the caption`);
+      await realClick('#fs');
+      await sleep(300);
+    }
+    if (phone) {
+      const k = 2;
+      await click(`.chaps li:nth-child(${k + 1}) a`);
+      await sleep(200);
+      const c = big.cues[big.chapters[k].cue];
+      check(await evaluate(`__yt.seeks.at(-1)`) === c.t && await vis('.p-chapters') && (await evaluate(`document.querySelector('#now .now-zh').textContent`)) === c.zh, `${tag} video: tapping a chapter plays it and keeps the chapter list with the caption`);
+    }
+    await click('[data-tab-btn="keywords"]');
+    await click('[data-kw="0"]');
+    await sleep(200);
+    check(await evaluate(`document.querySelector('.talk-layout').dataset.layout === 'balanced'`) && await vis('#results') && (await text('#fbar strong')) === String(big.keywords[0].cues.length), `${tag} video: a keyword filter switches to 均衡 so the filtered transcript shows`);
+    await click('#unfilter');
+    await click('[data-set-layout="script"]');
+    await sleep(300);
+    if (!phone) {
+      await click('.chaps li:nth-child(4) a');
+      await sleep(400);
+      check(await evaluate(`__yt.seeks.at(-1)`) === big.cues[big.chapters[3].cue].t && (await activeCue()) === big.chapters[3].cue && await inBox(big.chapters[3].cue), `${tag} script: clicking a chapter in the directory jumps the transcript there`);
+    }
+    check(await evaluate(`document.querySelector('#player iframe')?.__probe === 'kept' && __detached === 0 && __yt.made === 1`), `${tag}: every layout switch keeps the same player iframe in place and never re-creates the player`,
+      `probe ${await evaluate(`document.querySelector('#player iframe')?.__probe`)}, detached ${await evaluate('__detached')}, players made ${await evaluate('__yt.made')}`);
+    await go(`?view=talk&v=${big.video}`, '#player[data-state="ready"]');
+    check(await evaluate(`document.querySelector('.talk-layout').dataset.layout === 'script' && document.querySelector('[data-set-layout="script"]').getAttribute('aria-pressed') === 'true'`) && (await stored()).talkLayout === 'script' && (await stored()).talkMode,
+      `${tag}: the chosen layout persists across reload beside the display mode`, JSON.stringify({ talkLayout: (await stored()).talkLayout, talkMode: (await stored()).talkMode }));
+    await scheme('dark');
+    await click(`[data-set-layout="${phone ? 'script' : 'video'}"]`);
+    await sleep(300);
+    await shot(`${tag}-${n}-layout-${phone ? 'script' : 'video'}-dark`);
+    await scheme('light');
+    await click('[data-set-layout="balanced"]');
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: stub });
+  }
+
   const files = Object.fromEntries(await Promise.all(index.talks.map(async (t) => [t.video, await getJson(`data/talks/${t.video}.json`)])));
   const big = index.talks.map((t) => files[t.video]).sort((a, b) => b.cues.length - a.cues.length)[0];
   const hitCount = (q) => Object.values(files).reduce((n, t) => n + t.cues.filter((c) => c.en.toLowerCase().includes(q.toLowerCase()) || c.zh.toLowerCase().includes(q.toLowerCase())).length, 0);
@@ -203,10 +287,7 @@ async function talkChecks() {
   await evaluate('scrollTo(0, 0)');
   await shot('desktop-13-talk');
 
-  const stubId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `
-    window.__yt = { time: 0, seeks: [], playing: false };
-    window.YT = { Player: class { constructor(el, o) { __yt.opts = o; setTimeout(() => o.events.onReady({ target: this }), 50); }
-      seekTo(t) { __yt.time = t; __yt.seeks.push(t); } playVideo() { __yt.playing = true; } getCurrentTime() { return __yt.time; } destroy() {} } };` })).identifier;
+  const stubId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_YT })).identifier;
   await go(`?view=talk&v=${big.video}`, '#player[data-state="ready"]');
   const setTime = async (t) => { await evaluate(`__yt.time = ${t}`); await sleep(600); };
   const target = Math.floor(big.cues.length / 3);
@@ -332,6 +413,7 @@ async function talkChecks() {
   check(!(await stored()).positions?.[big.video] && !(await evaluate(`[...document.querySelectorAll('.talk-card a')].some(a => a.textContent.startsWith('继续观看') && new URL(a.href).searchParams.get('v') === ${JSON.stringify(big.video)})`)),
     'finishing a talk forgets its position', JSON.stringify((await stored()).positions));
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: stubId });
+  await layoutChecks('desktop', 20);
 
   const blockedId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     window.__opened = [];
@@ -407,6 +489,7 @@ async function talkChecks() {
   await click('[data-tab-btn="launches"]');
   check(await evaluate('document.documentElement.scrollWidth <= 390'), 'no horizontal overflow on mobile launches tab');
   await shot('mobile-12-talk-launches');
+  await layoutChecks('mobile', 14);
 }
 
 await send('Page.enable');
