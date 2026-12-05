@@ -1,0 +1,12 @@
+{
+  "name": "reinvent2026",
+  "private": true,
+  "description": "Build scripts for the re:Invent 2026 session guide",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/bedrock-sdk": "^1.2.1"
+  }
+}
