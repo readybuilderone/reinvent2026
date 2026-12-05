@@ -2,6 +2,7 @@
 // Asserts the talk data contract over <dataDir>/talks/*.json and <dataDir>/talks.json. Exits 1 on any violation.
 // Usage: node tools/talks-check.mjs [dataDir=docs/data]
 import { readdirSync, readFileSync } from 'node:fs';
+import { nameFixProblem } from '../scripts/caption-edit.mjs';
 
 const dir = process.argv[2] ?? 'docs/data';
 const catalog = JSON.parse(readFileSync('docs/data/sessions.json', 'utf8')).sessions;
@@ -34,6 +35,10 @@ for (const [file, t] of talks) {
     assert(c.t >= 0 && c.t <= t.duration, at(`cue ${i} t=${c.t} within duration ${t.duration}`));
     assert(Math.round(c.t * 10) / 10 === c.t, at(`cue ${i} t has at most 1 decimal`));
     if (i) assert(c.t >= t.cues[i - 1].t, at(`cue ${i} sorted by t`));
+    if ('en0' in c) {
+      const problem = nonEmpty(c.en0) ? nameFixProblem(c.en0, c.en) : 'en0 is empty';
+      assert(!problem, at(`cue ${i} correction is a name fix of en0 (${problem})`));
+    }
   });
   const validCue = (i) => Number.isInteger(i) && i >= 0 && i < t.cues.length;
 
@@ -42,6 +47,13 @@ for (const [file, t] of talks) {
   t.chapters.forEach((c, i) => {
     assert(validCue(c.cue), at(`chapter ${i} cue in range`));
     for (const k of ['title', 'titleEn', 'summary']) assert(nonEmpty(c[k]), at(`chapter ${i} ${k} is set`));
+  });
+
+  assert(Array.isArray(t.overview) && t.overview.length >= 5 && t.overview.length <= 8, at('overview has 5 to 8 takeaways'));
+  assert(t.overview?.every((o, i) => i === 0 || o.cue >= t.overview[i - 1].cue), at('overview sorted by cue'));
+  t.overview?.forEach((o, i) => {
+    assert(validCue(o.cue), at(`overview ${i} cue in range`));
+    assert(nonEmpty(o.zh), at(`overview ${i} zh is set`));
   });
 
   t.launches.forEach((l, i) => {
@@ -59,7 +71,7 @@ for (const [file, t] of talks) {
     const terms = [k.en, ...(k.aliases ?? [])].map((s) => s.toLowerCase());
     for (const ci of k.cues) {
       const c = t.cues[ci];
-      const hit = c && (terms.some((term) => c.en.toLowerCase().includes(term)) || c.zh.includes(k.zh));
+      const hit = c && (terms.some((term) => [c.en, c.en0 ?? ''].some((text) => text.toLowerCase().includes(term))) || c.zh.includes(k.zh));
       assert(hit, at(`keyword ${k.en} cue ${ci} contains the term or an alias`));
     }
   });

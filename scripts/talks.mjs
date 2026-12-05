@@ -8,6 +8,7 @@ import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { AnthropicBedrockMantle } from '@anthropic-ai/bedrock-sdk';
 import { REC, TYPES } from '../docs/js/domain.js';
+import { nameFixProblem } from './caption-edit.mjs';
 
 const MODEL = 'anthropic.claude-opus-5-5';
 const CATALOG_PATH = 'docs/data/sessions.json';
@@ -16,6 +17,8 @@ const SEGMENT_CHUNK = 600;
 const MAX_CUE_WORDS = 40;
 const TRANSLATE_BATCH = 80;
 const TRANSLATE_CONTEXT = 4;
+const OVERVIEW_ITEMS = [5, 8];
+const MAX_OVERVIEW_CHARS = 90;
 const CONCURRENCY = 4;
 const MAX_LAUNCH_SESSIONS = 6;
 const ATTEMPTS = 3;
@@ -25,6 +28,7 @@ const client = new AnthropicBedrockMantle({ awsRegion: process.env.AWS_REGION, m
 class OutputTooLong extends Error {}
 
 const usage = new Map();
+const corrections = [];
 function tally(step, u) {
   const s = usage.get(step) ?? { calls: 0, cached: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
   if (u) {
@@ -297,9 +301,81 @@ async function translate(cues, glossary, cacheDir) {
       return [...(await batch([lo, mid])), ...(await batch([mid, hi]))];
     }
   };
+  return (await mapWarm(batchRanges(cues.length), batch)).flat();
+}
+
+function batchRanges(n) {
   const ranges = [];
-  for (let lo = 0; lo < cues.length; lo += TRANSLATE_BATCH) ranges.push([lo, Math.min(cues.length, lo + TRANSLATE_BATCH)]);
-  return (await mapWarm(ranges, batch)).flat();
+  for (let lo = 0; lo < n; lo += TRANSLATE_BATCH) ranges.push([lo, Math.min(n, lo + TRANSLATE_BATCH)]);
+  return ranges;
+}
+
+// The Chinese is shown because the translator already resolved many misheard names from context.
+function correctRequest(cues, lo, hi, glossary) {
+  const before = cues.slice(Math.max(0, lo - TRANSLATE_CONTEXT), lo).map((c) => c.en).join('\n');
+  const after = cues.slice(hi, hi + TRANSLATE_CONTEXT).map((c) => c.en).join('\n');
+  const lines = cues.slice(lo, hi).map((c, k) => `[${lo + k}] ${c.en}\n    zh: ${c.zh}`).join('\n');
+  return {
+    system: `You check the official English captions of an AWS re:Invent 2026 talk and fix how names are written, nothing else.
+Each caption is written as [index] caption, followed by its Chinese translation for reference. Return only the captions you change, as "line", the index, and "en", the full corrected caption. Return an empty list when nothing needs fixing, which is the common case.
+Fix:
+- Spelling and capitalization of AWS products and features, companies, and people. Use the exact form in the glossary when the speaker means one of those names, for example "bedrock" becomes "Bedrock" when it means Amazon Bedrock.
+- Clear mishearings of a name: the caption has a different word that sounds like a glossary name, and the context or the Chinese translation shows the speaker means that name.
+Never:
+- Rephrase, reorder, add, or remove words, or change punctuation.
+- Fix grammar, numbers, or ordinary words. A word that is a product name in some uses (quick, nova, bedrock, strands, transform, connect) changes only when this caption uses it as the product name.
+- Expand a name the speaker shortened. Keep "S3" and "Bedrock", do not write "Amazon S3" or "Amazon Bedrock".
+In a caption you return, change nothing except the names you fix.
+
+Glossary, one name per line, followed by other spellings seen in this transcript:
+${glossary}`,
+    user: `${before ? `Captions before, for context only:\n${before}\n\n` : ''}Check these ${hi - lo} captions:\n${lines}${after ? `\n\nCaptions after, for context only:\n${after}` : ''}`,
+    schema: obj({ fixes: arr(obj({ line: int, en: str })) }),
+    effort: 'medium',
+  };
+}
+
+// Returns the corrected English per cue (undefined where unchanged). A fix that fails the name rule is dropped, not retried.
+async function correct(video, cues, glossary, cacheDir) {
+  const fixed = new Array(cues.length);
+  const batch = async ([lo, hi]) => {
+    const { fixes } = await ask(cacheDir, 'correct', correctRequest(cues, lo, hi, glossary), () => null);
+    for (const { line, en } of fixes) {
+      const original = cues[line]?.en;
+      const corrected = en.trim();
+      const problem = !(line >= lo && line < hi) ? `line outside [${lo}, ${hi})` : fixed[line] !== undefined ? 'duplicate fix' : nameFixProblem(original, corrected);
+      if (problem !== 'unchanged') corrections.push({ video, line, problem, original, corrected });
+      if (!problem) fixed[line] = corrected;
+    }
+  };
+  await mapWarm(batchRanges(cues.length), batch);
+  return fixed;
+}
+
+function overviewRequest(cues, chapters) {
+  const [min, max] = OVERVIEW_ITEMS;
+  return {
+    system: `You write the key takeaways of an AWS re:Invent 2026 talk for a Chinese-speaking engineer catching up after the event.
+The input is the chapter list, then the transcript with lines written as [cue index] sentence. Return ${min} to ${max} takeaways covering the whole talk, the points an engineer most needs to know. For each give "cue", the index of the line where the point is made or the launch is announced, and "zh", one Simplified Chinese sentence of at most 60 characters.
+- Be concrete: say what was launched, shown, or claimed, with the numbers the speaker gives.
+- Keep AWS product, company, and person names in English.
+- No praise, slogans, or filler.`,
+    user: `Chapters:\n${chapters.map((c) => `[${c.cue}] ${c.titleEn}: ${c.summary}`).join('\n')}\n\nTranscript:\n${cues.map((c, i) => `[${i}] ${c.en}`).join('\n')}`,
+    schema: obj({ overview: arr(obj({ cue: int, zh: str })) }),
+    effort: 'medium',
+  };
+}
+
+function checkOverview(cueCount) {
+  const [min, max] = OVERVIEW_ITEMS;
+  return ({ overview }) => {
+    if (overview.length < min || overview.length > max) return `${overview.length} takeaways, expected ${min} to ${max}`;
+    const bad = overview.find((o) => !(Number.isInteger(o.cue) && o.cue >= 0 && o.cue < cueCount));
+    if (bad) return `cue ${bad.cue} out of range`;
+    const long = overview.find((o) => !o.zh.trim() || o.zh.length > MAX_OVERVIEW_CHARS);
+    if (long) return `takeaway at cue ${long.cue} is empty or ${long.zh.length} characters`;
+    return null;
+  };
 }
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -308,7 +384,9 @@ const termRe = (term) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(term)}(?![\\p
 function keywordCues(keyword, cues) {
   const res = [keyword.en, ...keyword.aliases].filter((t) => t.trim()).map(termRe);
   const zh = keyword.zh.trim();
-  return cues.flatMap((c, i) => (res.some((re) => re.test(c.en)) || (zh && c.zh.includes(zh)) ? [i] : []));
+  // Aliases were extracted from the uncorrected captions, so the original text is searched too.
+  const texts = (c) => (c.en0 ? [c.en, c.en0] : [c.en]);
+  return cues.flatMap((c, i) => (res.some((re) => texts(c).some((t) => re.test(t))) || (zh && c.zh.includes(zh)) ? [i] : []));
 }
 
 function linkKeywords(keywords, cues) {
@@ -369,7 +447,19 @@ async function buildTalk(raw, session, catalog) {
   const analysis = await ask(cacheDir, 'analyze', analyzeRequest(raw, english, serviceNames), checkAnalysis(english.length));
   const glossary = [...analysis.keywords, ...analysis.launches.map((l) => ({ en: l.name, zh: l.zh }))].map((k) => `${k.en} => ${k.zh}`).join('\n');
   const zh = await translate(english, glossary, cacheDir);
-  const cues = english.map((c, i) => ({ ...c, zh: zh[i] }));
+  const translated = english.map((c, i) => ({ ...c, zh: zh[i] }));
+
+  const names = [
+    ...analysis.keywords.filter((k) => k.kind !== 'concept').map((k) => [k.en, ...k.aliases].join('; ')),
+    ...analysis.launches.map((l) => l.name),
+    ...serviceNames,
+  ];
+  const fixed = await correct(raw.video, translated, [...new Set(names)].join('\n'), cacheDir);
+  const cues = translated.map((c, i) => (fixed[i] === undefined ? c : { ...c, en: fixed[i], en0: c.en }));
+  console.log(`  corrected ${fixed.filter((x) => x !== undefined).length} cues, rejected ${corrections.filter((c) => c.video === raw.video && c.problem).length} fixes`);
+
+  const chapters = normalizeChapters(analysis.chapters);
+  const { overview } = await ask(cacheDir, 'overview', overviewRequest(cues, chapters), checkOverview(cues.length));
 
   return {
     video: raw.video,
@@ -379,7 +469,8 @@ async function buildTalk(raw, session, catalog) {
     duration: raw.duration,
     captionKind: raw.captionKind,
     cues,
-    chapters: normalizeChapters(analysis.chapters),
+    chapters,
+    overview: overview.toSorted((a, b) => a.cue - b.cue).map((o) => ({ cue: o.cue, zh: o.zh.trim() })),
     launches: analysis.launches
       .toSorted((a, b) => a.cue - b.cue)
       .map((l) => ({ cue: l.cue, name: l.name, zh: l.zh, desc: l.desc, services: l.services, sessions: launchSessions(l, catalog, session) })),
@@ -440,5 +531,11 @@ for (const video of videos) {
   }
 }
 console.log(`${await writeIndex(opts.out)} talks -> ${opts.out}/talks.json`);
+const correctionLog = corrections
+  .toSorted((a, b) => a.video.localeCompare(b.video) || a.line - b.line)
+  .map((c) => `${c.problem ? `REJECTED (${c.problem})` : 'APPLIED'} ${c.video} [${c.line}] ${c.original ?? ''} -> ${c.corrected}\n`);
+await writeAtomic(`${CACHE_ROOT}/corrections.txt`, correctionLog.join(''));
+const rejected = corrections.filter((c) => c.problem).length;
+console.log(`${corrections.length - rejected} corrections applied, ${rejected} rejected -> ${CACHE_ROOT}/corrections.txt`);
 printUsage();
 process.exit(failed ? 1 : 0);
