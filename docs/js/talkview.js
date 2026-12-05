@@ -6,6 +6,7 @@ import { createPlayer } from './player.js';
 
 const $ = (sel, root) => root.querySelector(sel);
 const POLL_MS = 250;
+const YT_TAB = 'reinvent2026-youtube';
 const HOLD_MS = 5000;
 const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' ']);
 const TABS = { script: '字幕', chapters: '章节', launches: '发布了什么', keywords: '关键词' };
@@ -149,6 +150,7 @@ function mountTalk(root, catalog, nav, talk, start) {
   let holdUntil = 0;
   let filter = null;
   let lastT = null;
+  let playerState = 'loading';
   document.title = `${talk.title} · 录像字幕`;
 
   const counts = { script: cues.length, chapters: chapters.length, launches: launches.length, keywords: keywords.length };
@@ -287,7 +289,10 @@ function mountTalk(root, catalog, nav, talk, start) {
     holdUntil = 0;
     setActive(i);
     scrollToActive();
-    player.seek(cues[i].t);
+    // YouTube's bot check inside the embed cannot see the viewer's youtube.com sign-in, but
+    // youtube.com itself can, so a refused embed hands playback to one reused YouTube tab.
+    if (playerState === 'blocked' || playerState === 'error') window.open(ytWatch(talk.video, cues[i].t), YT_TAB);
+    else player.seek(cues[i].t);
   }
 
   async function share() {
@@ -341,12 +346,13 @@ function mountTalk(root, catalog, nav, talk, start) {
   const playerEl = $('#player', root);
   const MSG = {
     ready: '',
-    blocked: `播放器没有载入 (可能被网络或浏览器拦截)。字幕照常可读，点每句的「在 YouTube 打开」可以从那一刻观看。`,
-    error: 'YouTube 拒绝在这里播放 (视频禁止嵌入，或 YouTube 要求登录验证)。字幕照常可读，点每句的「在 YouTube 打开」可以从那一刻观看。',
+    blocked: '播放器没有载入 (可能被网络或浏览器拦截)。现在点任意一句，会在同一个 YouTube 标签页里从那一刻播放。',
+    error: 'YouTube 不允许在这里内嵌播放，常见原因是它要求登录验证，而内嵌播放器读不到你在 youtube.com 的登录状态。现在点任意一句，会在同一个 YouTube 标签页里从那一刻播放。',
   };
   const player = createPlayer($('#yt', root), {
     video: talk.video, start, autoplay: start > 0 && navigator.userActivation?.hasBeenActive,
     onState: (state, detail) => {
+      playerState = state;
       if (state === 'ready') lastT = player.time();
       playerEl.dataset.state = state;
       pmsg.textContent = MSG[state] + (state === 'error' && detail ? ` (错误 ${detail})` : '');
