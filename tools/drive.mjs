@@ -85,7 +85,8 @@ const typeInto = async (sel, value) => {
 };
 const count = async () => Number((await text('#count strong')) ?? NaN);
 const realClick = async (sel) => {
-  const r = await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); el.scrollIntoView({ block: 'center' }); const b = el.getBoundingClientRect(); return { x: b.left + Math.min(b.width / 2, 40), y: b.top + b.height / 2 }; })()`);
+  // Rows with content-visibility take their real height a frame after the jump, which moves the target.
+  const r = await evaluate(`(async () => { const el = document.querySelector(${JSON.stringify(sel)}); el.scrollIntoView({ block: 'center' }); for (let k = 0; k < 3; k++) await new Promise(requestAnimationFrame); el.scrollIntoView({ block: 'center' }); const b = el.getBoundingClientRect(); return { x: b.left + Math.min(b.width / 2, 40), y: b.top + b.height / 2 }; })()`);
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: r.x, y: r.y, button: 'left', clickCount: 1 });
 };
 const param = async (k) => evaluate(`new URLSearchParams(location.search).get(${JSON.stringify(k)})`);
@@ -131,7 +132,7 @@ async function talkChecks() {
       check(await evaluate(`document.querySelector('.talk-layout').dataset.layout === '${key}' && document.querySelector('[data-set-layout="${key}"]').getAttribute('aria-pressed') === 'true' && document.querySelectorAll('[data-set-layout][aria-pressed="true"]').length === 1`), `${label} the layout control marks the chosen layout`);
       check(await evaluate(`document.documentElement.scrollWidth <= ${W}`), `${label} no horizontal overflow`, String(await evaluate('document.documentElement.scrollWidth')));
       if (key === 'balanced') {
-        check(m.player.bottom <= H && (phone ? m.player.width >= W - 1 && !(await vis('#now')) : await activeVisible()), `${label} the default layout keeps today's player and transcript`);
+        check(m.player.bottom <= H && (phone ? m.player.width >= W - 1 && !(await vis('#now')) : await activeVisible()), `${label} the default layout shows the whole player beside the active cue`);
       } else if (key === 'script') {
         check(await vis('#full') && await activeVisible(), `${label} the transcript shows the active cue after the switch`);
         if (phone) {
@@ -139,15 +140,16 @@ async function talkChecks() {
           check(await vis('.tl') && await vis('#fs'), `${label} the timeline and 全屏看 stay beside the mini player`);
         } else {
           check(m.script.width > 1.4 * size.balanced.script.width && m.player.width <= 340, `${label} the transcript becomes the wide column and the player shrinks`, `transcript ${size.balanced.script.width.toFixed(0)} -> ${m.script.width.toFixed(0)}, player ${m.player.width.toFixed(0)}`);
-          const ch = await rect('.chaps');
-          check(await vis('.chaps') && ch.top < H && await evaluate(`[...document.querySelectorAll('#full .cue.on .en, #full .cue.on .zh')].every(e => parseFloat(getComputedStyle(e).fontSize) >= 17) && document.querySelector('#full .cue.on .zh').getBoundingClientRect().top >= document.querySelector('#full .cue.on .en').getBoundingClientRect().bottom - 1`),
-            `${label} the chapter list sits under the player and cues stay stacked in a larger font`);
+          const ch = await rect('.chap-dir');
+          check(await vis('.chap-dir') && ch.top < H && ch.left < m.script.left && await evaluate(`[...document.querySelectorAll('#full .cue.on .en, #full .cue.on .zh')].every(e => parseFloat(getComputedStyle(e).fontSize) >= 17) && document.querySelector('#full .cue.on .zh').getBoundingClientRect().top >= document.querySelector('#full .cue.on .en').getBoundingClientRect().bottom - 1`),
+            `${label} the chapter directory sits under the player and cues stay stacked in a larger font`);
         }
       } else {
         const nowOn = await vis('#now') && (await evaluate(`document.querySelector('#now').innerText.trim().length`)) > 0;
         check(!(await vis('.p-script')) && nowOn && await vis('.tab-chapters') && !(await vis('.tab-script')), `${label} the transcript is hidden, the caption shows and the panel tabs stay reachable`);
-        check(m.player.top >= headerBottom - 1 && m.now.bottom <= H && (phone ? m.player.width >= W - 1 : m.player.width > 1.4 * size.balanced.player.width),
-          `${label} the video is ${phone ? 'full width' : 'much larger'} with the whole player and caption on screen`, `player ${size.balanced.player.width.toFixed(0)} -> ${m.player.width.toFixed(0)} px, caption bottom ${m.now.bottom.toFixed(0)} of ${H}`);
+        const fits = phone ? m.player.width >= W - 1 : m.player.width >= size.balanced.player.width && (m.player.width >= (await rect('.talk-layout')).width - 1 || H - m.now.bottom < 48);
+        check(m.player.top >= headerBottom - 1 && m.now.bottom <= H && fits,
+          `${label} the video is ${phone ? 'full width' : 'as large as the viewport allows'} with the whole player and caption on screen`, `player ${size.balanced.player.width.toFixed(0)} -> ${m.player.width.toFixed(0)} px, caption bottom ${m.now.bottom.toFixed(0)} of ${H}`);
       }
       await shot(`${tag}-${n}-layout-${key}`);
       await realClick('#fs');
@@ -172,7 +174,7 @@ async function talkChecks() {
     await click('[data-set-layout="script"]');
     await sleep(300);
     if (!phone) {
-      await click('.chaps li:nth-child(4) a');
+      await click('.chap-dir li:nth-child(4) a');
       await sleep(400);
       check(await evaluate(`__yt.seeks.at(-1)`) === big.cues[big.chapters[3].cue].t && (await activeCue()) === big.chapters[3].cue && await inBox(big.chapters[3].cue), `${tag} script: clicking a chapter in the directory jumps the transcript there`);
     }
@@ -414,6 +416,54 @@ async function talkChecks() {
     'finishing a talk forgets its position', JSON.stringify((await stored()).positions));
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: stubId });
   await layoutChecks('desktop', 20);
+
+  // The old desktop page was capped at 1240px: a 720x405 player and a 460px transcript at every size.
+  for (const [w, h] of [[1440, 900], [1960, 830], [2560, 1440]]) {
+    await viewport(w, h);
+    const stub = (await send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_YT })).identifier;
+    await go(`?view=talk&v=${big.video}`, '#player[data-state="ready"]');
+    const tag = `${w}x${h}`;
+    const m = {};
+    for (const key of ['balanced', 'script', 'video']) {
+      await click(`[data-set-layout="${key}"]`);
+      await sleep(400);
+      const r = m[key] = { player: await rect('#player'), stage: await rect('#talk-stage'), now: await rect('#now'), script: await rect('.p-script'), top: await rect('.top') };
+      const font = await evaluate(`parseFloat(getComputedStyle(document.querySelector('#full .cue .en')).fontSize)`);
+      console.log(`  ${tag} ${key}: player ${r.player.width.toFixed(0)}x${r.player.height.toFixed(0)}, transcript ${r.script ? r.script.width.toFixed(0) : '-'} px, cue ${font} px`);
+      check(await evaluate(`document.documentElement.scrollWidth <= ${w}`), `${tag} ${key}: no horizontal overflow`, String(await evaluate('document.documentElement.scrollWidth')));
+      check(r.player.top >= r.top.bottom - 1 && r.stage.bottom <= h, `${tag} ${key}: the whole stage (video, timeline${key === 'script' ? '' : ', caption'}) is inside the viewport`, `stage ${r.stage.top.toFixed(0)}-${r.stage.bottom.toFixed(0)} of ${h}`);
+      if (key === 'balanced') {
+        if (w >= 1960) check(r.player.width > 720 && r.script.width > 460, `${tag} balanced: the player and the transcript both grow past the old 720 px and 460 px`, `player ${r.player.width.toFixed(0)}, transcript ${r.script.width.toFixed(0)}`);
+        if (r.script.width >= 640) check(font > 14, `${tag} balanced: a wide transcript column sets cues larger than the old 14 px`, `${font} px in a ${r.script.width.toFixed(0)} px column`);
+        await click('[data-tab-btn="chapters"]');
+        const p = await rect('.p-chapters');
+        check(await vis('.chaps') && !(await vis('#full')) && p.left >= r.player.left + r.player.width && Math.min(h, p.bottom) - p.top > 100,
+          `${tag} balanced: the 章节 tab shows the chapter list in the right column`, `visible ${(Math.min(h, p.bottom) - p.top).toFixed(0)} px at x ${p.left.toFixed(0)}`);
+        await click('.chaps li:nth-child(3) a');
+        await sleep(400);
+        const c = big.chapters[2].cue;
+        check(await evaluate(`__yt.seeks.at(-1)`) === big.cues[c].t && await vis('#full') && (await activeCue()) === c && await inBox(c), `${tag} balanced: clicking a chapter plays it and returns to 字幕 at that line`);
+        await shot(`wide-${tag}-balanced`);
+        if (w === 1960) { await scheme('dark'); await sleep(200); await shot(`wide-${tag}-balanced-dark`); await scheme('light'); }
+      } else if (key === 'script') {
+        check(await vis('.chap-dir') && (await rect('.chap-dir')).top < h && r.script.width > m.balanced.script.width, `${tag} script: the chapter directory shows under the small player beside a wider transcript`);
+        await click('.chap-dir li:nth-child(5) a');
+        await sleep(400);
+        const c = big.chapters[4].cue;
+        check(await evaluate(`__yt.seeks.at(-1)`) === big.cues[c].t && (await activeCue()) === c && await inBox(c) && await evaluate(`document.querySelector('.chap-dir li.on')?.dataset.ch === '4'`), `${tag} script: clicking the chapter directory seeks there and highlights it`);
+        await shot(`wide-${tag}-script`);
+      } else {
+        const p = await rect('.p-chapters');
+        check(!(await vis('.p-script')) && !(await vis('.tab-script')) && await vis('.chaps') && p.top >= r.now.bottom && r.player.width >= m.balanced.player.width,
+          `${tag} video: the transcript is hidden and the chapter panel sits below a video at least as large as in 均衡`, `player ${r.player.width.toFixed(0)} vs ${m.balanced.player.width.toFixed(0)}`);
+        await shot(`wide-${tag}-video`);
+      }
+    }
+    check(await evaluate(`__yt.made === 1`), `${tag}: layout switches never re-create the player`);
+    await click('[data-set-layout="balanced"]');
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: stub });
+  }
+  await viewport(1440, 900);
 
   const blockedId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     window.__opened = [];

@@ -14,11 +14,11 @@ const SAVE_MS = 5000;
 const RESUME_MIN = 15;
 const RESUME_TAIL = 30;
 const WATCHED_AT = 0.9;
-// script: whether the transcript is on screen. opens: the tab a switch into the layout selects, per viewport.
+// script: whether the transcript is on screen. opens: the tab the page starts on and a switch into the layout selects.
 const LAYOUTS = {
-  video: { label: '专注视频', script: false },
-  balanced: { label: '均衡', script: true },
-  script: { label: '专注字幕', script: true, opens: { narrow: 'script', wide: 'chapters' } },
+  video: { label: '专注视频', script: false, opens: 'chapters' },
+  balanced: { label: '均衡', script: true, opens: 'script' },
+  script: { label: '专注字幕', script: true, opens: 'script' },
 };
 const FS_LABEL = { off: '全屏看 (带双语字幕)', on: '退出全屏' };
 const narrow = matchMedia('(max-width: 860px)');
@@ -193,7 +193,7 @@ function mountTalk(root, catalog, nav, talk, linked) {
   let savedAt = 0;
   let note = resumed ? `从上次看到的 ${fmtTime(resumed)} 继续 · <a href="${talkHref(talk.video, cues[0].t)}" data-cue="0">从头播放</a>` : '';
   let watchPending = !!s && store.status(s.id) !== 'watched';
-  let tab = narrow.matches && LAYOUTS[layoutOf()].script ? 'script' : 'chapters';
+  let tab = LAYOUTS[layoutOf()].opens;
   let active = -1;
   let activeCh = -1;
   let holdUntil = 0;
@@ -220,29 +220,30 @@ function mountTalk(root, catalog, nav, talk, linked) {
         <ol>${overview.map((o) => `<li><a href="${talkHref(talk.video, cues[o.cue].t)}" data-cue="${o.cue}"><span class="cue-t">${fmtTime(cues[o.cue].t)}</span><span>${esc(o.zh)}</span></a></li>`).join('')}</ol></details>` : ''}
     </section>
     <div class="talk-layout" data-tab="${tab}" data-layout="${layoutOf()}">
-      <div class="talk-left">
-        <div class="talk-stick">
+      <div class="talk-stick">
+        <div class="talk-screen">
           ${stageHtml(talk)}
           <p class="player-msg" id="pmsg"></p>
-          <div class="tabs" role="tablist" aria-label="本场内容">${Object.entries(TABS).map(([k, v]) =>
-            `<button type="button" role="tab" class="tab tab-${k}" data-tab-btn="${k}" aria-selected="${tab === k}">${v} <small>${counts[k]}</small></button>`).join('')}</div>
+          ${chapters.length ? `<nav class="chap-dir" aria-label="章节目录"><ol>${chapters.map((c, k) => `<li data-ch="${k}"><a href="${talkHref(talk.video, cues[c.cue].t)}" data-cue="${c.cue}"><span class="cue-t">${fmtTime(cues[c.cue].t)}</span><span>${esc(c.title)}</span></a></li>`).join('')}</ol></nav>` : ''}
         </div>
-        <div class="tab-panel p-chapters" role="tabpanel" aria-label="章节">
-          ${chapters.length ? `<ol class="chaps">${chapters.map((c, k) => `<li data-ch="${k}"><a href="${talkHref(talk.video, cues[c.cue].t)}" data-cue="${c.cue}">
-            <span class="cue-t">${fmtTime(cues[c.cue].t)}</span><span class="chap-x"><strong>${esc(c.title)}</strong><small lang="en">${esc(c.titleEn)}</small><span class="chap-sum">${esc(c.summary)}</span></span></a></li>`).join('')}</ol>` : '<p class="empty">这场没有章节信息。</p>'}
-        </div>
-        <div class="tab-panel p-launches" role="tabpanel" aria-label="发布了什么">
-          ${launches.length ? `<ol class="launches">${launches.map((l) => `<li>
-            <a class="cue-t" href="${talkHref(talk.video, cues[l.cue].t)}" data-cue="${l.cue}" title="跳到发布时刻">${fmtTime(cues[l.cue].t)}</a>
-            <div><h3>${esc(l.name)}</h3>${l.zh && l.zh !== l.name ? `<p class="l-zh">${esc(l.zh)}</p>` : ''}<p class="l-desc">${esc(l.desc)}</p>
-              ${l.services.length ? `<div class="chips">${l.services.map((v) => `<a class="chip" href="${anchorHref('learn', { facet: 'service', value: v })}" title="${esc(v)} 的学习路径">${esc(shortService(v))}</a>`).join('')}</div>` : ''}
-              ${l.sessions.length ? `<p class="sub-label">相关场次</p><div class="chips">${l.sessions.map(sessionChip).join('')}</div>` : ''}</div></li>`).join('')}</ol>` : '<p class="empty">这场没有识别到新发布。</p>'}
-        </div>
-        <div class="tab-panel p-keywords" role="tabpanel" aria-label="关键词">
-          <p class="muted small">点一个关键词，字幕只显示提到它的句子。</p>
-          ${groupedKw.map((g) => `<p class="sub-label">${KINDS[g.kind]}</p><div class="chips">${g.items.map(({ k, j }) =>
-            `<button type="button" class="chip kw kw-${k.kind}" data-kw="${j}" aria-pressed="false">${esc(k.zh)}${k.zh !== k.en ? ` <small>${esc(k.en)}</small>` : ''} <small>${k.cues.length}</small></button>`).join('')}</div>`).join('') || '<p class="empty">这场没有关键词。</p>'}
-        </div>
+        <div class="tabs" role="tablist" aria-label="本场内容">${Object.entries(TABS).map(([k, v]) =>
+          `<button type="button" role="tab" class="tab tab-${k}" data-tab-btn="${k}" aria-selected="${tab === k}">${v} <small>${counts[k]}</small></button>`).join('')}</div>
+      </div>
+      <div class="tab-panel p-chapters" role="tabpanel" aria-label="章节">
+        ${chapters.length ? `<ol class="chaps">${chapters.map((c, k) => `<li data-ch="${k}"><a href="${talkHref(talk.video, cues[c.cue].t)}" data-cue="${c.cue}">
+          <span class="cue-t">${fmtTime(cues[c.cue].t)}</span><span class="chap-x"><strong>${esc(c.title)}</strong><small lang="en">${esc(c.titleEn)}</small><span class="chap-sum">${esc(c.summary)}</span></span></a></li>`).join('')}</ol>` : '<p class="empty">这场没有章节信息。</p>'}
+      </div>
+      <div class="tab-panel p-launches" role="tabpanel" aria-label="发布了什么">
+        ${launches.length ? `<ol class="launches">${launches.map((l) => `<li>
+          <a class="cue-t" href="${talkHref(talk.video, cues[l.cue].t)}" data-cue="${l.cue}" title="跳到发布时刻">${fmtTime(cues[l.cue].t)}</a>
+          <div><h3>${esc(l.name)}</h3>${l.zh && l.zh !== l.name ? `<p class="l-zh">${esc(l.zh)}</p>` : ''}<p class="l-desc">${esc(l.desc)}</p>
+            ${l.services.length ? `<div class="chips">${l.services.map((v) => `<a class="chip" href="${anchorHref('learn', { facet: 'service', value: v })}" title="${esc(v)} 的学习路径">${esc(shortService(v))}</a>`).join('')}</div>` : ''}
+            ${l.sessions.length ? `<p class="sub-label">相关场次</p><div class="chips">${l.sessions.map(sessionChip).join('')}</div>` : ''}</div></li>`).join('')}</ol>` : '<p class="empty">这场没有识别到新发布。</p>'}
+      </div>
+      <div class="tab-panel p-keywords" role="tabpanel" aria-label="关键词">
+        <p class="muted small">点一个关键词，字幕只显示提到它的句子。</p>
+        ${groupedKw.map((g) => `<p class="sub-label">${KINDS[g.kind]}</p><div class="chips">${g.items.map(({ k, j }) =>
+          `<button type="button" class="chip kw kw-${k.kind}" data-kw="${j}" aria-pressed="false">${esc(k.zh)}${k.zh !== k.en ? ` <small>${esc(k.en)}</small>` : ''} <small>${k.cues.length}</small></button>`).join('')}</div>`).join('') || '<p class="empty">这场没有关键词。</p>'}
       </div>
       <section class="tab-panel p-script script" aria-label="字幕">
         <div class="script-bar">
@@ -277,7 +278,7 @@ function mountTalk(root, catalog, nav, talk, linked) {
   function scrollToActive(behavior = reducedMotion.matches ? 'auto' : 'smooth', pass = 0) {
     const el = rowEls[active];
     followBtn.hidden = true;
-    if (!el || filter || (narrow.matches && tab !== 'script')) return;
+    if (!el || filter || tab !== 'script') return;
     const r = el.getBoundingClientRect();
     const [scroller, top, height] = narrow.matches
       ? [window, Math.max(0, stick.getBoundingClientRect().bottom), innerHeight]
@@ -316,6 +317,8 @@ function mountTalk(root, catalog, nav, talk, linked) {
     // Deep in a long transcript, a shorter panel would otherwise open at the page footer.
     const panelTop = layout.querySelector(`.p-${next}`).getBoundingClientRect().top;
     if (narrow.matches && panelTop < stick.getBoundingClientRect().bottom) scrollBy({ top: panelTop - stick.getBoundingClientRect().bottom });
+    // While hidden the transcript stops following playback, so it reopens at the current line.
+    if (next === 'script') scrollToActive('auto');
   }
 
   function setMode(m) {
@@ -330,9 +333,7 @@ function mountTalk(root, catalog, nav, talk, linked) {
     store.setTalkLayout(key);
     layout.dataset.layout = key;
     for (const b of root.querySelectorAll('[data-set-layout]')) b.setAttribute('aria-pressed', String(b.dataset.setLayout === key));
-    const { script, opens } = LAYOUTS[key];
-    const want = opens?.[narrow.matches ? 'narrow' : 'wide'] ?? (!script && tab === 'script' ? 'chapters' : null);
-    if (want && want !== tab) setTab(want);
+    if (LAYOUTS[key].opens !== tab) setTab(LAYOUTS[key].opens);
     // Each layout sizes its working area to the viewport under the site header, so bring that area into view.
     scrollBy({ top: layout.getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom - (narrow.matches ? 0 : 16) });
     scrollToActive('auto');
@@ -355,7 +356,8 @@ function mountTalk(root, catalog, nav, talk, linked) {
     const mark = marker(k ? [k.en, k.zh] : [filter.q]);
     pagedList(results, filter.items, (i) => cueRow(talk, i, mark), { page: 60, empty: '没有匹配的句子。' });
     results.querySelector(`.cue[data-i="${active}"]`)?.classList.add('on');
-    if (narrow.matches) { setTab('script'); box.scrollIntoView({ block: 'start' }); } else box.scrollTop = 0;
+    setTab('script');
+    if (narrow.matches) box.scrollIntoView({ block: 'start' }); else box.scrollTop = 0;
   }
 
   function play(i) {
@@ -383,7 +385,7 @@ function mountTalk(root, catalog, nav, talk, linked) {
     const c = e.target.closest('[data-cue]');
     if (c) {
       e.preventDefault();
-      if (narrow.matches && tab !== 'script' && LAYOUTS[layout.dataset.layout].script) setTab('script');
+      if (tab !== 'script' && LAYOUTS[layout.dataset.layout].script) setTab('script');
       play(Number(c.dataset.cue));
       return;
     }
@@ -422,8 +424,6 @@ function mountTalk(root, catalog, nav, talk, linked) {
     followBtn.hidden = false;
   };
   for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) root.addEventListener(type, onUserScroll, { passive: true });
-  const onNarrow = () => { if (!narrow.matches && tab === 'script') setTab('chapters'); };
-  narrow.addEventListener('change', onNarrow);
 
   const pmsg = $('#pmsg', root);
   const failed = () => embed.state === 'blocked' || embed.state === 'error';
@@ -481,7 +481,6 @@ function mountTalk(root, catalog, nav, talk, linked) {
     savePosition();
     removeEventListener('pagehide', savePosition);
     document.removeEventListener('fullscreenchange', onFullscreen);
-    narrow.removeEventListener('change', onNarrow);
     player.destroy();
   };
 }

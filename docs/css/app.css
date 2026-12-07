@@ -419,9 +419,8 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
 
 .talk-head h1 { font-size: 22px; }
 .talk-head p { margin: 4px 0 0; }
-.talk-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); gap: 20px; align-items: start; }
-.talk-left { position: sticky; top: 72px; display: flex; flex-direction: column; max-height: calc(100vh - 88px); min-width: 0; }
-.talk-stick { flex: none; }
+.talk-layout { display: grid; gap: 20px; align-items: start; }
+.talk-stage { container: stage / inline-size; }
 .player { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); overflow: hidden; }
 .player iframe, .player > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .player-msg { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
@@ -443,6 +442,9 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
 .now-en { font-size: var(--en); line-height: 1.4; color: var(--ink-2); }
 .talk-stage[data-mode="en"] .now-en { font-size: var(--zh); line-height: 1.45; color: var(--ink); }
 .talk-stage[data-mode="zh"] .now-en, .talk-stage[data-mode="en"] .now-zh { display: none; }
+@container stage (min-width: 640px) { .now { --zh: 19px; --en: 14px; } }
+@container stage (min-width: 800px) { .now { --zh: 22px; --en: 16px; } }
+@container stage (min-width: 1300px) { .now { --zh: 26px; --en: 18px; } }
 .talk-stage:fullscreen { display: flex; flex-direction: column; padding-bottom: 20px; background: #000; color: #fff; }
 .talk-stage:fullscreen .player { flex: 1; min-height: 0; aspect-ratio: auto; margin: 0; border-radius: 0; }
 .talk-stage:fullscreen .tl-bar { margin: 10px 24px 0; }
@@ -463,12 +465,19 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
 .overview a:hover { background: var(--surface-2); text-decoration: none; }
 .overview .cue-t { min-width: 7ch; padding-top: 2px; }
 .player[data-state="blocked"]::after, .player[data-state="loading"]::after { content: "▶"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; opacity: .35; font-size: 40px; }
-.tabs { display: flex; gap: 2px; margin-top: 12px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tab { padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-2); font-weight: 500; cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-.tab-script { display: none; }
-.talk-left .tab-panel { display: none; overflow: auto; min-height: 0; padding: 12px 2px 4px; }
+.tab-panel { display: none; }
+.tab-panel:not(.script) { padding: 12px 2px 4px; }
 .talk-layout[data-tab="chapters"] .p-chapters, .talk-layout[data-tab="launches"] .p-launches, .talk-layout[data-tab="keywords"] .p-keywords { display: block; }
+.talk-layout[data-tab="script"] .p-script { display: flex; }
+.chap-dir { display: none; }
+.chap-dir ol { list-style: none; margin: 0; padding: 0; }
+.chap-dir a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 4px 8px; border-radius: 6px; border-left: 3px solid transparent; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.chap-dir a:hover { background: var(--surface-2); text-decoration: none; }
+.chap-dir li.on a { background: var(--accent-soft); border-left-color: var(--accent); }
+.chap-dir .cue-t { padding-top: 1px; }
 .p-keywords .chips { margin-bottom: 4px; }
 
 .chaps, .launches { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -488,7 +497,7 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
 .chip .code { font-size: 11px; }
 .chip-t { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.script { position: sticky; top: 72px; display: flex; flex-direction: column; height: calc(100vh - 88px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
+.script { container: script / inline-size; flex-direction: column; min-width: 0; }
 .script-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
 .script-bar input { flex: 1 1 100%; }
 .script-bar .seg { flex: none; }
@@ -501,19 +510,12 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
 
 @media (max-width: 860px) {
   .talk-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .talk-left { display: contents; }
   .talk-stick { position: sticky; top: 56px; z-index: 4; background: var(--page); margin: 0 -20px; padding: 0 20px; }
   .player { border-radius: 0; margin: 0 -20px; }
   .tl-bar { margin: 2px 0 0; }
   .fs-btn { padding: 0 8px; line-height: 18px; }
   .talk-stage:not(:fullscreen) .now { display: none; }
   .overview ol { columns: 1; }
-  .tab-script { display: inline-block; }
-  .tabs { margin-top: 0; }
-  .tab-panel { display: none; }
-  .talk-layout[data-tab="script"] .p-script { display: flex; }
-  .talk-left .tab-panel { overflow: visible; }
-  .script { position: static; height: auto; border: 0; box-shadow: none; background: none; border-radius: 0; }
   .script-bar { padding: 10px 0; }
   .script-box { overflow: visible; padding: 0; }
   .chap-h, .filter-bar { position: static; background: none; }
@@ -529,23 +531,48 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padd
 
 .talk-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
 .layout-pick { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
-.talk-layout[data-layout="video"] .p-script { display: none; }
+.talk-layout[data-layout="video"] :is(.p-script, .tab-script) { display: none; }
 @media (min-width: 861px) {
-  .talk-layout[data-layout="video"] { grid-template-columns: minmax(0, 1fr); }
-  .talk-layout[data-layout="video"] .talk-left { position: static; max-height: none; }
-  /* 240px is the sticky offset, timeline row, two-line bilingual caption and bottom margin that must stay on screen. */
-  .talk-layout[data-layout="video"] .talk-stage:not(:fullscreen) { width: min(100%, calc((100vh - 240px) * 16 / 9)); margin: 0 auto; }
-  .talk-layout[data-layout="video"] .talk-stage:not(:fullscreen) .now { --zh: 22px; --en: 16px; justify-items: center; text-align: center; }
+  body:has(.view-talk) :is(.top-inner, main, .foot) { max-width: 2560px; padding-left: clamp(20px, 2.5vw, 48px); padding-right: clamp(20px, 2.5vw, 48px); }
+  /* 250px is the site header and the gaps around the layout, plus the timeline row and the largest two-line bilingual caption under the video. */
+  .talk-layout { --fit: calc((100vh - 250px) * 16 / 9); height: calc(100vh - 88px); grid-template-columns: minmax(0, min(62%, var(--fit))) minmax(380px, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "screen tabs" "screen panel"; gap: 8px 20px; align-items: stretch; }
+  .talk-stick { display: contents; }
+  .talk-screen { grid-area: screen; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .tabs { grid-area: tabs; }
+  .tab-panel { grid-area: panel; min-height: 0; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .tab-panel:not(.script) { padding: 6px; }
+  @container script (min-width: 640px) {
+    .script-bar input { flex-basis: 240px; }
+    .cue-x .en { font-size: 16px; }
+    .cue-x .zh { font-size: 17px; }
+    .cues-host[data-mode="zh"] .zh, .cues-host[data-mode="en"] .en { font-size: 18px; }
+    .cue-a .cue-t { padding-top: 4px; }
+  }
+  @container script (min-width: 860px) {
+    .cue-x .en { font-size: 17px; }
+    .cue-x .zh { font-size: 18px; }
+    .cues-host[data-mode="zh"] .zh, .cues-host[data-mode="en"] .en { font-size: 19px; }
+    .cue-a .cue-t { padding-top: 5px; }
+  }
+  @container script (min-width: 1200px) {
+    .script-box { padding-inline: calc((100cqi - 1100px) / 2); }
+    .cue-x .en { font-size: 19px; }
+    .cue-x .zh { font-size: 20px; }
+    .cues-host[data-mode="zh"] .zh, .cues-host[data-mode="en"] .en { font-size: 21px; }
+    .cue-a .cue-t { padding-top: 7px; }
+  }
+  .talk-layout[data-layout="video"] { height: auto; grid-template-columns: minmax(0, var(--fit)); grid-template-rows: none; grid-template-areas: "screen" "tabs" "panel"; row-gap: 12px; justify-content: center; }
+  .talk-layout[data-layout="video"] .talk-stage:not(:fullscreen) .now { justify-items: center; text-align: center; }
+  .talk-layout[data-layout="video"] .tab-panel { overflow: visible; }
   .talk-layout[data-layout="video"] .chaps { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2px 12px; }
-  .talk-layout[data-layout="script"] { grid-template-columns: 320px minmax(0, 1fr); }
-  .talk-layout[data-layout="script"] .talk-stage:not(:fullscreen) .now, .talk-layout[data-layout="script"] .chap-sum { display: none; }
-  .talk-layout[data-layout="script"] .script-bar input { flex: 1 1 240px; }
-  .talk-layout[data-layout="script"] .cue-x .en, .talk-layout[data-layout="script"] .cue-x .zh { font-size: 17px; }
-  .talk-layout[data-layout="script"] .cues-host[data-mode="zh"] .zh, .talk-layout[data-layout="script"] .cues-host[data-mode="en"] .en { font-size: 18px; }
-  .talk-layout[data-layout="script"] .cue-t { padding-top: 5px; }
+  .talk-layout[data-layout="script"] { grid-template-columns: clamp(320px, 22vw, 480px) minmax(0, 1fr); }
+  .talk-layout[data-layout="script"] .talk-stage:not(:fullscreen) .now { display: none; }
+  .talk-layout[data-layout="script"] .chap-dir { display: block; flex: 1; min-height: 0; overflow: auto; margin-top: 12px; }
+}
+@media (min-width: 1800px) {
+  .overview ol { columns: 3; }
 }
 @media (max-width: 860px) {
-  .talk-layout[data-layout="video"] .tab-script { display: none; }
   .talk-layout[data-layout="video"] .talk-stage:not(:fullscreen) .now { display: grid; --zh: 17px; --en: 13px; margin-bottom: 4px; }
   /* The mini player docks in the sticky header beside the timeline instead of floating over the transcript, so it never hides the active line. */
   .talk-layout[data-layout="script"] .talk-stage:not(:fullscreen) { display: grid; grid-template-columns: minmax(0, 1fr) 46%; align-items: center; gap: 10px; padding: 8px 0 4px; }
