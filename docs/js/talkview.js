@@ -1,6 +1,6 @@
 import { esc, href, pagedList, toast, anchorHref } from './ui.js';
 import { store } from './store.js';
-import { shortService } from './domain.js';
+import { shortService, TYPES } from './domain.js';
 import { MODES, KINDS, loadTalk, loadTalks, isQuery, searchTalk, cueAt, chapterAt, fmtTime, ytWatch } from './talks.js';
 import { createPlayer } from './player.js';
 
@@ -76,13 +76,24 @@ function stageHtml(talk) {
 const kwChip = (k, cls = '') =>
   `<a class="chip kw kw-${k.kind} ${cls}" href="${href({ view: 'talks', kw: k.en })}">${esc(k.zh)}${k.zh !== k.en ? ` <small>${esc(k.en)}</small>` : ''} <small>${k.count}</small></a>`;
 
+const titleKey = (x) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const sameTitle = (a, b) => titleKey(a) === titleKey(b);
+
+// Sections follow the catalog's type order, so keynotes come first however many breakouts are added.
+function talkGroups(index, catalog) {
+  const typeOf = (t) => catalog.byId.get(t.session)?.type;
+  const groups = Object.keys(TYPES).map((type) => ({ label: TYPES[type].zh, talks: index.talks.filter((t) => typeOf(t) === type) }));
+  groups.push({ label: '其他', talks: index.talks.filter((t) => !TYPES[typeOf(t)]) });
+  return groups.filter((g) => g.talks.length);
+}
+
 function talkCard(t, catalog) {
   const s = catalog.byId.get(t.session);
   const pos = store.position(t.video);
   return `<article class="card talk-card"><div class="card-body">
     <div class="meta"><span class="code">${esc(t.session)}</span><span class="pill">${fmtTime(t.duration)}</span><span class="pill">${plural(t.cues, '句字幕')}</span></div>
     <h3 class="title"><a href="${talkHref(t.video)}">${esc(t.title)}</a></h3>
-    ${s ? `<p class="muted small">${esc(s.title)}${s.speakers.length ? ` · ${esc(s.speakers.slice(0, 2).map((p) => p.name).join('、'))}` : ''}</p>` : ''}
+    ${s ? `<p class="muted small">${[sameTitle(s.title, t.title) ? '' : esc(s.title), esc(s.speakers.slice(0, 2).map((p) => p.name).join('、'))].filter(Boolean).join(' · ')}</p>` : ''}
     <div class="chips">${t.keywords.slice(0, 6).map((k) => kwChip(k)).join('')}</div>
     <div class="card-foot"><a class="btn primary" href="${talkHref(t.video)}">看录像 + 中英字幕</a>${pos ? `<a class="btn" href="${talkHref(t.video, pos)}">继续观看 ${fmtTime(pos)}</a>` : ''}${s ? `<a class="yt" href="${href({ s: s.id })}" data-open="${esc(s.id)}">场次详情</a>` : ''}</div>
   </div></article>`;
@@ -109,8 +120,8 @@ export function renderTalks(root, catalog, params, nav) {
     const kws = index.keywords.filter((k) => !kind || k.kind === kind).slice(0, 80);
     const max = kws[0]?.count ?? 1;
     const kinds = [...new Set(index.keywords.map((k) => k.kind))].filter((k) => KINDS[k]);
-    body.innerHTML = `<section class="talks-sec"><div class="sec-head"><h2>录像</h2></div>
-        <div class="talk-grid">${index.talks.map((t) => talkCard(t, catalog)).join('')}</div></section>
+    body.innerHTML = `${talkGroups(index, catalog).map((g) => `<section class="talks-sec"><div class="sec-head"><h2>${esc(g.label)} <small class="muted">${g.talks.length} 场</small></h2></div>
+        <div class="talk-grid">${g.talks.map((t) => talkCard(t, catalog)).join('')}</div></section>`).join('')}
       <section class="talks-sec"><div class="sec-head"><div><h2>关键词</h2><p class="muted">从字幕中提取。点一个关键词，列出它在所有录像中的每一次提及。</p></div>
         <div class="seg" role="group" aria-label="关键词类型">${[null, ...kinds].map((k) => `<button type="button" data-kind="${k ?? ''}" aria-pressed="${kind === k}">${k ? KINDS[k] : '全部'}</button>`).join('')}</div></div>
         <div class="kw-cloud">${kws.map((k) => kwChip(k, `kw-s${Math.max(1, Math.ceil(4 * Math.sqrt(k.count / max)))}`)).join('')}</div></section>`;

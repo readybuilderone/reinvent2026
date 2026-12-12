@@ -206,6 +206,8 @@ async function talkChecks() {
   await go('?view=talks', '.talk-card');
   check(await evaluate(`!!document.querySelector('#nav a[data-view="talks"][aria-current]')`), 'nav shows 录像字幕 and marks it current');
   check(await evaluate(`document.querySelectorAll('.talk-card').length`) === index.talks.length, 'talk list renders one card per indexed talk');
+  const sections = await evaluate(`[...document.querySelectorAll('.talks-sec')].filter(x => x.querySelector('.talk-card')).map(x => [x.querySelector('h2').firstChild.textContent.trim(), x.querySelectorAll('.talk-card').length])`);
+  check(sections[0]?.[0] === '主题演讲' && sections.reduce((n, [, c]) => n + c, 0) === index.talks.length, 'talk list groups talks by session type with keynotes first', JSON.stringify(sections));
   check(await evaluate(`document.querySelectorAll('.kw-cloud .chip').length`) > 5, 'global keyword cloud renders', String(await evaluate(`document.querySelectorAll('.kw-cloud .chip').length`)));
   await shot('desktop-10-talks');
 
