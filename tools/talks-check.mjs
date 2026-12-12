@@ -27,7 +27,7 @@ for (const [file, t] of talks) {
   assert(sessionIds.has(t.session), at(`session ${t.session} exists in the catalog`));
   for (const k of ['title', 'channel']) assert(nonEmpty(t[k]), at(`${k} is set`));
   assert(t.duration > 0, at('duration is positive'));
-  assert(['manual', 'auto'].includes(t.captionKind), at('captionKind is manual or auto'));
+  assert(['manual', 'auto', 'pasted'].includes(t.captionKind), at('captionKind is manual, auto or pasted'));
 
   assert(t.cues.length > 0, at('has cues'));
   t.cues.forEach((c, i) => {

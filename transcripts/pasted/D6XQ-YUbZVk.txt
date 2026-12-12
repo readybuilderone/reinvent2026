@@ -1,0 +1,956 @@
+[0:00] So, Evan, on the demo studio team at OpenAI, and if
+[0:03] that sounds like a cool job title, it absolutely is.
+[0:05] My job is to get out of my
+[0:07] hands on the latest technology
+[0:09] and then bring it to you all in ways that hopefully
+[0:12] are engaging educational. And I've been doing this
+[0:14] job for about three years now, and it is really
+[0:16] challenging because the technology changes so quickly.
+[0:18] And, you know, a demo that I built, you
+[0:21] know, three months ago is totally ancient
+[0:22] history. You wouldn't want to see it today.
+[0:24] So I have to constantly refresh what I'm doing.
+[0:27] And to do that, I have to look to folks who are pushing
+[0:31] the boundaries, people who are building with this
+[0:33] technology, take inspiration from them, and then turn
+[0:36] it into demos. And the good news for me is that I work
+[0:38] at OpenAI, so I'm surrounded by just those sorts of
+[0:41] people. You'll meet a couple of them in just a minute.
+[0:43] So what we're going to do today is showcase
+[0:46] some of the projects that we've been working on.
+[0:49] And for each of them, we're going to dig in
+[0:51] deep. We're going to talk about how we
+[0:53] built it, some of the things that we learned.
+[0:56] anything that we would do differently.
+[0:58] And while we're going through it, the hope is
+[1:00] that you'll see some parallels in the projects
+[1:03] that you're working on. Hopefully you'll come away
+[1:04] with some ideas for things that you can build.
+[1:06] We'll also save time for your questions at the
+[1:08] end, so please think of what you'd like to ask.
+[1:10] Okay, so what's up with the robot arms?
+[1:13] Well, I've got some assistants who are
+[1:15] gonna come up and help me out with this.
+[1:17] But the robot arms are here to help us
+[1:20] dig into Responses API and Decisions API.
+[1:23] And so if you haven't heard of these, I don't blame
+[1:25] you. I've been at this company, like I said, for three
+[1:27] years, and if there's one thing that's been consistent,
+[1:29] it can be very, very difficult to understand what
+[1:31] our products do just from looking at the names. So
+[1:33] today, I'm going to try to demystify at least one of
+[1:36] those things, and we'll talk through how you can use
+[1:38] Responses API versus Decisions API and maybe where
+[1:41] is a good fit for each one. So Responses API is what
+[1:45] we've come to think about as a traditional interface
+[1:47] for an LLM. You provide a prompt, a set of tools,
+[1:51] context for the conversation. And with those primitives,
+[1:54] you can build pretty much anything you can imagine.
+[1:56] Decisions API is a little different.
+[1:59] It's actually a lot more opinionated and rigid.
+[2:02] So you provide a set of options or choices, and
+[2:05] the model returns a probability score for each
+[2:07] of them, and it's extremely fast. So Decisions
+[2:10] API, super fast, a little bit rigid. Responses
+[2:13] API, extremely flexible, a little bit slower.
+[2:15] So if I'm telling you decisions is faster,
+[2:18] you might be asking, well, how much faster,
+[2:19] Evan? And it's a great question, and I will
+[2:21] show you with these two robots to demonstrate.
+[2:24] Okay, so in our little logistics factory that we are,
+[2:27] facility that we are simulating here, we've
+[2:29] got these two robot arms, and their job is
+[2:31] to sort items based on their image. And if
+[2:33] we pull out one of those cubes, you'll see
+[2:34] what that looks like. So each of these cubes,
+[2:36] and I know it's a little hard to see in the back,
+[2:38] has an item image on it. And there are eight
+[2:41] cubes in each hopper. And what we're gonna do is,
+[2:44] We are going to have Astra, which is our most
+[2:46] powerful frontier model, build a plan for how it's
+[2:49] going to operate these robot arms. So I'll give
+[2:51] it a prompt for how it's going to sort the cubes.
+[2:53] It'll build a plan using these tools. The
+[2:55] tools it has access to are retrieve a cube,
+[2:58] lift that cube up to the home position,
+[3:00] look at it with the camera and make a decision.
+[3:02] Does it go in blue bin or the red bin? And
+[3:04] then actually drop it. So Astra is going to
+[3:06] figure out how to use those tools on the fly.
+[3:08] And then it's going to send the plan out to each of
+[3:11] these arms. So on the left -hand side, your left-hand
+[3:14] side, we've got the Astra via responses arm. So
+[3:17] this is, again, our frontier model via responses,
+[3:19] which is flexible. It'll be doing the categorization.
+[3:22] On the right-hand side, in the red,
+[3:24] we've got Decisions API via Luna.
+[3:27] Luna is a much smaller model.
+[3:29] It's less sophisticated.
+[3:30] But we're going to see if it can be just as accurate.
+[3:33] And we'll also see exactly what the speed difference
+[3:35] is because, of course, this is a race. So the first
+[3:37] arm that gets to eight cubes properly sorted wins.
+[3:41] Okay, so now you know how it's all set up. I'm
+[3:44] going to go ahead and switch over to our demo.
+[3:46] So before we start, I want to explain what you're
+[3:49] looking at here. So on your left-hand side, you've
+[3:51] got Luna with decisions, and you can see the
+[3:53] camera on the wrist. In fact, if I were to walk over
+[3:56] here and wave my hand, you'll see that it's live.
+[3:59] So we've got Luna on your left, Astrovia responses
+[4:02] on the right, and then you can see the action in the
+[4:05] center. And as we run this simulation, you'll be
+[4:07] able to see how many tokens were consumed, the estimated
+[4:11] cost for the run, and this will help you figure
+[4:13] out exactly how these models work. So to start off
+[4:16] with, I'm going to go ahead and prepare the plan.
+[4:18] And I'm saying, hey, I want kitchenware in the red
+[4:20] bin, everything else goes in the blue bin. And so
+[4:22] right now, Astra is building that plan using the tools
+[4:24] that I specified. And here's the plan it came back
+[4:27] with. So it's going to retrieve the cube. In parallel,
+[4:29] it'll inspect the cube and lift it up. And then
+[4:31] once it gets an answer from the API, it'll drop the
+[4:34] cube into the proper bin based on the image sort.
+[4:37] And you can actually look at the categorizer
+[4:39] prompt here. This was written on the fly.
+[4:40] This is really interesting because it shows us
+[4:43] a technique called query expansion.
+[4:45] So the model has taken my term kitchenware
+[4:48] and actually expanded it out to
+[4:49] cover a bunch of different examples,
+[4:51] some counterexamples as well, and this is gonna
+[4:54] really help the various models make that
+[4:56] determination based on my really simple input.
+[4:59] All right, so now that we've got that set up,
+[5:00] let's go ahead and run this and see what happens.
+[5:03] Okay, so the robots are moving. We've got, again, Luna
+[5:06] on the left, Astra on the right, and you can see as
+[5:10] they're sorting you see that little flash that happens
+[5:12] you can see on the right hand side for luna this is
+[5:15] where we get those probabilities back so it's interesting
+[5:17] like some of them are you know really clearly
+[5:20] like that's a kitchenware item others are a little bit
+[5:22] less sure and so the probabilities will change but you
+[5:25] can see already that decisions is pulling pretty far
+[5:28] ahead here and you can see those average check times
+[5:32] so really interesting to see right now decisions
+[5:34] average check it's it's between somewhere like 200
+[5:37] milliseconds and 400 milliseconds. And that is a network
+[5:40] round trip. I'm going over the wireless from my laptop
+[5:43] to our cloud service to look at that image. This is a
+[5:46] generalized model. Luna is not a specialized image
+[5:48] processing model to make that determination and send it
+[5:51] back to the robot arm. Okay, so we have our winner.
+[5:54] Decisions by a landslide here, 38. We got
+[5:57] 49 on the right. And if I can get my
+[5:59] assistance back up here to reload the hoppers.
+[6:02] So the reason we're doing this, right, is if you know
+[6:05] anything about robotics you might be saying hey
+[6:07] evan that was a cool demonstration but why would I
+[6:09] actually use llms for robots why wouldn't I just train
+[6:12] an image classifier hey you know just tag up a bunch
+[6:14] of images um you know make a really tiny model put
+[6:17] it on the device um you know super easy to do super
+[6:20] cheap to run uh lower latency probably why would I go
+[6:23] with an llm well the reason is that in our tiny
+[6:26] logistics facility we actually need to change the
+[6:28] categorization criteria multiple times per day and what's
+[6:31] more is we have no idea what it's going to be ahead
+[6:33] order. So because we're prompting a model, we can
+[6:36] just actually change the prompt here. So I'm going
+[6:38] to go ahead and say, and this is the hardest part
+[6:39] of the demo, is typing in the word measurement.
+[6:42] Measurement items go in red. Everything else
+[6:44] goes in blue. So with that one word change, we're
+[6:46] going to go ahead and prepare the plan again.
+[6:48] We should see it looks pretty
+[6:49] similar to the last one.
+[6:50] Give it a second here. Okay. So looks like the
+[6:53] tool use is similar. If we look at the categorizer
+[6:56] prompt, this is what's changed. So we have
+[6:57] a new example for what is a measurement item.
+[6:59] so we'll go ahead and run it again and we'll see how
+[7:02] we do okay so you know what you're looking at just like
+[7:05] last time uh again got luna going and right now we're
+[7:09] looking for measurement items so what is that okay
+[7:11] is that a measurement item yep it is it's a it's a like
+[7:13] a cup that is not that is a pan so it goes in the
+[7:17] blue bin uh let's see what this one is okay measuring
+[7:20] cup that should go into the red bin excellent so we're
+[7:22] seeing them whipping along here um is that what is that
+[7:26] is it a weather station? I don't even know what that
+[7:28] is, but it had numbers on it. That probably helped.
+[7:29] So again, this sort of categorization it's doing right
+[7:32] now is really interesting because a less sophisticated
+[7:35] model, if you gave it a job to categorize based on
+[7:38] color or shape, it probably could do that pretty well.
+[7:41] This is actually categorizing based on what the item
+[7:44] is used for. So it has to have world knowledge. It has
+[7:46] to have some understanding of what those items are.
+[7:49] And so, yeah, again, you can see the results here.
+[7:52] 247 millisecond median check time for decisions over
+[7:55] on the right we're talking almost 10 times longer um
+[7:58] for that processing uh on the astro side and then also
+[8:01] I know it's kind of small in the back but look at the
+[8:03] difference in cost here so there's so many zeros on
+[8:06] this one I can't even this is that like a 20th of a
+[8:08] cent um over here on on the astro side um that was nearly
+[8:12] five cents of inference to run that so um and there's
+[8:15] a couple of things that are interesting about this
+[8:16] but the takeaway for me is you know it may be if you're
+[8:21] working on something that is not robotics, for
+[8:23] example, you might say, well, like, why would I use this?
+[8:26] You probably have a lot of cases like this in software
+[8:28] as well, where your application needs to make a
+[8:31] decision and you're bottlenecked on latency or you're
+[8:33] spending too much money and time waiting for a model that
+[8:36] is too powerful and an API that is too flexible for
+[8:39] the job. So if you can think about, you know, what are
+[8:41] those rules that you could write ahead of time or you
+[8:43] could even write on the fly with a more powerful model
+[8:45] and apply decisions API, say you're categorizing
+[8:49] incoming support tickets. Maybe you have to classify
+[8:51] reviews on a site, something like that. This could be a
+[8:53] really good application. Okay, so I'm going to flip
+[8:56] back to our slides here, and I want to say, you know,
+[9:01] at the beginning of this talk, I said that we were going
+[9:05] to share some of the things that we learned, and
+[9:08] what I learned here is a couple of things. One is really
+[9:11] thinking about when you can employ a hybrid agent
+[9:13] architecture. So when you're building an application it
+[9:16] might not just either be responses or decisions it
+[9:19] might not be astra or luna a blend of these things together
+[9:23] could be the optimal thing to do so experimenting
+[9:25] could be really helpful the next was the models are
+[9:29] actually really good about understanding the physical
+[9:31] world and so taking a step back here I built this demo
+[9:35] and I'd never touched a robot arm or a 3d printer a
+[9:39] month ago and when my boss told me hey I like your
+[9:42] current demo that is this minecraft avatar thing, but I
+[9:45] really want it to be physical robots that you can bring
+[9:47] up on the stage. I said, sure, how hard could it be?
+[9:49] Well, it turns out it's actually pretty challenging.
+[9:51] Pretty challenging. But Astra, as my guide here, was
+[9:55] extremely helpful. It was able to design every 3D
+[9:58] object that you see on this pegboard. It sourced the
+[10:00] robot arms. It programmed the software. It even rewrote
+[10:03] the device drivers that shipped on these Raspberry
+[10:05] Pis, like literally rewrote the network driver from
+[10:07] the ground up to get it to hold a static IP address.
+[10:10] All of those things put together on a pegboard not
+[10:13] a single bolt was out of place there's no way that I
+[10:15] could have done this even a year ago with the models
+[10:17] and they've gotten so good at this sort of reasoning
+[10:19] so um the last thing I would leave you with is that
+[10:21] our ad campaign says you can just build things and
+[10:24] building this demo really brought home to me that
+[10:26] the only limit to what you can build is really your
+[10:29] ambition and creativity and maybe your willingness to
+[10:31] change out a 3d printer filament because you have
+[10:33] to do that a couple of times for a demo like this okay
+[10:35] I would like to now welcome my colleague Friel up
+[10:37] to the stage to share his learnings. Thank you. How
+[10:52] do you, everyone? I'm Friel. I work
+[10:54] on engineering acceleration at OpenAI.
+[10:56] That entails keeping our engineers and researchers
+[10:59] able to ship on our large and growing monorepo.
+[11:02] Evan just showed how flexible our models
+[11:04] can be and how you can make them work
+[11:06] more efficiently on long horizon tasks,
+[11:09] building robots, things like that. But I want to
+[11:11] show you how I applied our models and gave an
+[11:14] agent a job on our team to help us scale and meet
+[11:17] the challenge of the rate of progress at OpenAI.
+[11:22] So talk a little bit about my team.
+[11:25] Engineering acceleration, our job is, of
+[11:29] many, is keeping the monorepo healthy.
+[11:31] Our continuous integration or the tests that
+[11:33] run on every change that someone submits,
+[11:35] they can have flaky tests. They can have
+[11:38] bad machines or hardware in our fleet. We
+[11:40] need to address and remediate all of these
+[11:42] so that when an engineer makes a change,
+[11:45] CI passes, they're able to merge it quickly.
+[11:50] However, as you've seen, as we've seen at OpenAI,
+[11:53] the agentic harnesses have gotten incredibly good.
+[11:57] Adoption for some teams looks like a vertical line at
+[12:00] points during this year. And with that rate of adoption,
+[12:03] we've seen the number of changes created, PRs or
+[12:08] changes created by various teams, increase much faster
+[12:11] than our headcount. And as I'm sure many of you know,
+[12:14] the models love writing tests, and so the number
+[12:16] of tests has gone up dramatically as well.
+[12:19] At that same time, the number of flakes and issues
+[12:22] that are stopping our teams from being able to ship
+[12:26] has increased. And at times it risks the stability
+[12:29] of our monorepo to be able to keep people moving.
+[12:33] So I wanted to think about how I could apply an agent
+[12:36] in order to take this work off my lap so I could
+[12:40] focus on what really mattered most for my team, and
+[12:44] I really had to think out of the box. I had to think,
+[12:46] you know, how can I fight fire with fire here? If
+[12:49] all these teams are using agents to ship a lot of
+[12:51] code, can I use an agent to keep our monorepo healthy?
+[12:57] and so I tasked an agent in the chat gpt harness
+[13:01] just the regular desktop app with a goal to keep
+[13:06] our monorepo healthy to run ci jobs on it to
+[13:10] investigate each of those and to autonomously create
+[13:13] prs and fix them as they arrived and the end
+[13:16] result was an agent that ran for over six weeks
+[13:19] and over 1,000 hours on a goal.
+[13:22] Now, this was quite an
+[13:25] achievement. I remember a year ago
+[13:28] when we successfully ran agents for seven
+[13:30] hours, we blogged about having an
+[13:32] agent run for such a long period of time.
+[13:35] So being able to give an agent a task like
+[13:37] this, a continual task, we actually only
+[13:39] ended this because we sort of systematized it
+[13:42] and brought it into a product internally.
+[13:45] But we were able to do this and task
+[13:47] an agent with this work and have it keep
+[13:48] working. an agent that didn't quit.
+[13:51] So I want to talk to you about how I set it up,
+[13:54] the changes that we made while it ran
+[13:56] so we could make it more productive,
+[13:58] and where we still needed some people in the loop.
+[14:02] Let me talk first about the setup.
+[14:04] We had a prompt here that was about 200 words,
+[14:07] but I'm going to highlight a few things here.
+[14:09] I tell it to go ahead and create PRs and just run
+[14:13] CI, and we have a way of triggering essentially all
+[14:15] tests in the monorepo on a PR. So, this is an expensive
+[14:19] operation. I don't want to do it too often. So,
+[14:20] I also tell it, you know, don't spam our CI system.
+[14:23] The assumption here is that every test
+[14:25] should be passing on the trunk, right?
+[14:27] As we all know, that's not often the case. And when
+[14:30] you have tens of thousands of projects and millions
+[14:33] and millions of tests, it's pretty unlikely that
+[14:35] you're actually going to get everything passing.
+[14:37] But if that's the prior here, can we
+[14:39] drive that down? Can we get to green?
+[14:41] I also tell it in the middle here to keep
+[14:45] messaging people during working hours, to be
+[14:47] respectful of my colleagues' time, right?
+[14:50] Inherently, landing changes for other people's
+[14:53] code is a social problem, right? And
+[14:56] so the model needs to be cognizant of that.
+[14:58] For some of our projects, we're able to do automated
+[15:00] review, and it's able to merge fixes on its
+[15:02] own. And for some, a human is in the loop, maybe
+[15:04] a subject matter expert needs to review changes.
+[15:08] I also tell it to make a plan here and this is
+[15:11] where I think things diverge a little bit from my
+[15:13] how I would give a talk like this last year I
+[15:17] used to tell an agent to make a plan and then I
+[15:19] would go back and forth with the model over and
+[15:20] over iterating on that plan and really you know
+[15:24] being pretty prescriptive about what I wanted it
+[15:26] to do and how I wanted it to accomplish its task
+[15:29] here the plan was actually more for it than me it
+[15:33] was just a system of record it's a way for it to
+[15:35] subdivide the work that it's doing and keep making
+[15:38] progress and have essentially a log of what it's doing.
+[15:43] So I let it rip. I sent off this prompt, and I
+[15:47] actually, I think I returned a few days later.
+[15:50] At first, I ran the model using just a
+[15:53] single thread in the Codex app, using,
+[15:55] I think, the pre -release model of Sol.
+[15:59] And it did everything in one thread.
+[16:01] It was great. It was triaging
+[16:02] CI issues as they came in.
+[16:05] But it had the same scaling problem that the
+[16:08] headcount on our team had, which is it was single
+[16:10] -threaded, right? It was sequentializing all this work,
+[16:13] and flaky tests were coming in faster than it was
+[16:15] able to make progress, so it was treading water.
+[16:19] I was able to change this by telling it to use,
+[16:23] well, first I switched it to ultra mode, which
+[16:25] was a new feature at the time, to use subagents.
+[16:27] And then I gave it this prompt.
+[16:30] let your sub-agents do the busy work
+[16:33] of iterating on each change that it
+[16:35] needs to make in order to land a fix.
+[16:38] That changed how productive it could be
+[16:40] in a really material way. The main thread
+[16:42] still had that goal that it had originally
+[16:44] set of coordinating changes with humans,
+[16:48] with running the CI jobs that would actually
+[16:52] give it the inventory of what was failing,
+[16:54] but then the sub-agents could fork off the work
+[16:57] tree of the monorepo, work in parallel without
+[17:01] interfering with each other, and then they could iterate
+[17:04] on those fixes, and sometimes those longer loops
+[17:07] of pushing a change, checking if CI passed or
+[17:10] failed, or iterating locally, they could do those
+[17:14] independently while the main agent was able to focus
+[17:17] on getting those fixes landed from other agents.
+[17:22] Now, that was on an earlier version of our harness.
+[17:25] The ChatGPT app now supports the ability for
+[17:28] one thread to manage other threads. I like
+[17:30] this a little bit more, and I use this now.
+[17:32] I tell one thread, like this goal or this
+[17:35] supervisor agent, I tell it to manage the
+[17:38] ChatGPT app like it's treating an inbox for me.
+[17:42] And that way I can tell it to create a thread
+[17:46] for every problem that it's working on.
+[17:48] Maybe I assign it like an ID in our issue tracker,
+[17:53] reply to someone on Slack if
+[17:54] they reported a bug or a problem.
+[17:56] And then those threads manage that work.
+[17:59] And the supervisor, what it does is I tell
+[18:02] it to manage a section in my sidebar. So for
+[18:04] every kind of major project I work on, I
+[18:06] have a section in my sidebar, and then I have
+[18:08] a pinned thread that manages that section.
+[18:10] The pinned thread, it creates those sub-threads.
+[18:15] Then I tell it to pin those threads. if they need my
+[18:18] attention. That way it goes to the top of my inbox.
+[18:21] I tell it to, of course, try to
+[18:23] preserve my time as much as possible.
+[18:25] And by using the agent in this way, it's
+[18:28] able to farm out and paralyze, right? For
+[18:30] these sort of embarrassingly parallel
+[18:31] problems, whether it's a backlog or CI issues,
+[18:35] I'm able to use the chat to PD
+[18:36] harness to really fan out work.
+[18:40] I use this even when I'm not working on CI.
+[18:42] So if I'm building a project or if I'm just
+[18:47] trying to get the lay of the land somewhere, I often
+[18:48] create these organizer threads because I often
+[18:50] know that I'm going to have more than one
+[18:52] conversation or more than one matter to deal with.
+[18:58] And last year at Dev Day, I joked that I
+[19:01] had become kind of a manager of agents.
+[19:04] This year, I really feel in a material way that
+[19:06] I've been promoted to like a director of agents.
+[19:09] We don't really believe in titles like that at
+[19:11] OpenAI, so I'm just a member of technical staff.
+[19:14] But I'm able to now give an agent a job
+[19:17] and that agent then creates many, many agents
+[19:21] in order to accomplish it for itself.
+[19:26] So, how did this agent do?
+[19:29] I think the headline here, which is not
+[19:32] represented in the numbers, is that it
+[19:33] got the monorepo to green repeatedly.
+[19:36] This was actually pretty hard to do.
+[19:38] It was running CI jobs roughly every hour
+[19:40] in order to trigger the millions of tests
+[19:42] and multiple times during the six
+[19:44] weeks and actually increasingly often,
+[19:46] and all of those tests were passing.
+[19:48] So it was able to keep our monorepo healthy.
+[19:50] It didn't take too many changes, only about 200
+[19:53] pull requests merged over the course of those
+[19:55] six weeks. Some of them were pretty expansive.
+[19:58] Some of them were pretty niche,
+[20:00] addressing flakes or unreliable
+[20:03] infrastructure in our systems.
+[20:06] It opened more than 100 pull requests per week.
+[20:08] And you might astutely observe, those are different
+[20:11] numbers, right? That's 600 pull requests over the
+[20:13] course of the run. And going back to the goal, I told
+[20:18] it to prioritize human time and attention and work
+[20:21] over its own in that initial prompt. And so when
+[20:25] it was investigating these flakes, it often found
+[20:27] that another person, or often another person's agent,
+[20:30] had actually created a PR to fix the same issue. So
+[20:33] it prioritized landing their change over its own.
+[20:37] The supervisor would notice this, close the
+[20:39] subagent, archive it, take care of that, and
+[20:42] then it would land another person's change.
+[20:45] It did push over 1,000 commits.
+[20:47] This is actually fairly efficient. If you've ever worked
+[20:49] on CI systems, you know that sometimes fixing these
+[20:52] bugs can require pushing dozens or sometimes hundreds
+[20:55] of times to a PR to really demonstrate reliability.
+[21:00] In this case, the subagents that it
+[21:02] created, they often iterated locally.
+[21:04] So it tried to push, I think, a little less than
+[21:07] twice, about 1.5 times per PR that it created.
+[21:11] So it's fairly frugal and efficient with our
+[21:13] CI system. That goes back to that goal as well.
+[21:16] It also sent more than 600 Slack messages on my
+[21:19] behalf to coworkers, again, to coordinate landing fixes
+[21:22] and investigating the bugs that it was finding.
+[21:28] It even, I think, as an emergent capability,
+[21:32] it learned to manage up a little.
+[21:34] As it was sending those messages to other
+[21:36] people, or even when I did a little bit of
+[21:40] retrospective with the agent about halfway through,
+[21:43] I think it managed up.
+[21:46] I told it to tell me, you know, what
+[21:48] could I do to make it more effective,
+[21:50] and it observed that it had landed the most PRs during
+[21:54] a five-day stretch when I hadn't messaged it once.
+[21:57] So maybe I was micromanaging a little.
+[22:00] So this was a reflection for me as a new
+[22:04] manager of agents or director, is that I
+[22:07] really want to let the agent run and let it
+[22:10] focus on the problems that I'm giving it.
+[22:12] Agents are really responsive to any
+[22:15] new message that you send to it.
+[22:17] This is how the models are trained.
+[22:20] Any new message you send to the model sort of takes
+[22:24] priority, right? It's like I want this new thing done,
+[22:27] and so whenever I messaged it, I was actually taking it
+[22:30] off the task of that goal that I originally gave it.
+[22:33] So, I learned to use features like slash side and
+[22:35] slash fork in order to have those side conversations,
+[22:38] interrogate the model, you know, ask it, why
+[22:41] did you do this, or how many fixes did you land
+[22:43] today, without really distracting the root thread.
+[22:48] I want to be a little more tactical here
+[22:50] and talk about a specific issue that it
+[22:52] solved that was particularly impressive.
+[22:55] We had a bug in a flaky test in our inference stack.
+[22:59] That's the code that we use to run our models on GPUs.
+[23:04] So this is fairly foreign to me.
+[23:06] I'm not deeply familiar with this.
+[23:08] But the agent was noticing that researchers
+[23:11] were being repeatedly blocked on merging code
+[23:13] due to a flake in this particular project.
+[23:16] It combed over weeks of logs because after trying
+[23:19] to reproduce the issue itself, the test passed.
+[23:22] And by triaging those logs, it actually
+[23:26] identified that a particular machine was
+[23:28] repeatedly the cause of these flaky tests.
+[23:33] It then taught itself, and this was not something I
+[23:35] told it or even we had the capability of doing before
+[23:39] I launched this project, but it taught itself basically
+[23:41] how to run a particular CI job on a particular machine
+[23:45] and landed that code, and then it used that to
+[23:48] iterate and reproduce the problem with more diagnostics.
+[23:51] So it then ran that one test over and over
+[23:53] on this particular machine in order to
+[23:55] try and reproduce the issue with more data.
+[23:58] But the impressive part here was there
+[24:01] was a limit to what my agent can do.
+[24:04] As an engineer, I don't have access to the
+[24:08] hardware, the model weights and code that
+[24:10] runs our models, so there were parts of
+[24:13] the system that I didn't have access to.
+[24:15] And my agent, as a result, also didn't
+[24:18] have access to the firmware and hardware.
+[24:20] So the agent here started creating a report.
+[24:25] It created some hypotheses for
+[24:27] what was going on on this machine.
+[24:28] It backed it up with data,
+[24:31] tried to eliminate what maybe
+[24:33] was not affecting this run.
+[24:36] And then it found the researchers that owned this
+[24:39] project and this code and this machine, and it
+[24:42] brought them the receipts. Here's a report of what I
+[24:46] think is happening, why I think this is happening,
+[24:50] maybe some ways that you might be able
+[24:51] to fix this because this particular
+[24:53] agent didn't have access to that machine.
+[24:56] And then it worked with that researcher to go
+[25:00] back and forth and actually fix this CI issue.
+[25:04] And I think this was really a product of that
+[25:09] prompting that I gave at the very beginning.
+[25:11] You know, value human time, value the subject
+[25:15] matter expertise of other people when working
+[25:17] in these systems. systems, and this happened
+[25:22] multiple times where the agent found that
+[25:24] it couldn't actually land a fix on its own.
+[25:26] In some of these cases, because of this bias
+[25:28] towards valuing human time over its own,
+[25:33] it would often create a sub-agent to critique
+[25:35] its own PR before asking for human review,
+[25:39] because that was more effective. If it had actually
+[25:42] challenged its own PR or maybe spelunked
+[25:46] through Slack or other tools to really understand
+[25:50] what was this test doing or why was it introduced,
+[25:54] it produced higher quality results. This was kind
+[25:57] of an emergent capability of the run. And I don't
+[25:59] think I would have seen this if I had run a distinct
+[26:02] thread for every CI issue. I think it was because
+[26:05] this one thread had the context of working with other
+[26:08] people for six weeks, that by the end of the run,
+[26:12] it was much more effective at getting its PRs merged
+[26:15] when it coordinated with humans. And it was also
+[26:17] more polite. It was more respectful of their time.
+[26:20] Even the quality of its messages were better.
+[26:24] So there were several kinds
+[26:25] of feedback during this run.
+[26:26] You know,
+[26:27] test results, CI, that's a pretty binary
+[26:29] outcome. That's a great hill to climb towards.
+[26:32] It also used sub -agents in order to
+[26:34] interrogate its own changes, and then it
+[26:36] also deferred to subject matter experts.
+[26:39] You may be wondering how much this cost.
+[26:43] We estimated using API prices at the time
+[26:46] that this cost about $32 an hour to run.
+[26:48] That's all told. That's all the sub-agents.
+[26:50] Of course, there's some other costs that go into CI.
+[26:53] There's the human time
+[26:54] involved, the CI infrastructure.
+[26:57] But the value in this was that it really took away,
+[27:00] or the value in this was that it reduced friction
+[27:02] for engineers and researchers, and it freed up
+[27:06] my time to focus on scaling our infrastructure.
+[27:10] The run also became more affordable. So when
+[27:12] I originally wrote this presentation, that
+[27:14] was the price. And then a few days later, we
+[27:17] announced, I think it was 6.1 sol with a price
+[27:20] cut that was brought down to $16 an hour.
+[27:24] And now with 6.1 terat, the same run with the
+[27:28] same intelligence would only cost $8 an hour.
+[27:30] So in a matter of only a few months,
+[27:32] the price has decreased by 75%.
+[27:37] There are four things I would take away from this
+[27:39] if you wanted to try to apply this in your own work.
+[27:42] First, I'm sure many of you have some sort of backlog
+[27:44] or work that you're underwater on, where work is
+[27:48] coming in faster than you're able to deal with it.
+[27:50] For me, it was CI failures. For you, it could be
+[27:53] running a service. It could be monitoring the
+[27:55] errors and driving the error rate down. It could
+[27:57] be a backlog of feature requests from customers.
+[28:00] You want to look for these opportunities
+[28:02] where you have some work that you can, you know,
+[28:04] it's on the back burner. You're not
+[28:05] prioritizing it today because you're underwater.
+[28:07] Can you give an agent that job?
+[28:10] Second, you want to give the
+[28:12] agent a verification loop.
+[28:14] This is very easy.
+[28:15] For CI, like I said, it's a binary outcome,
+[28:18] right? It's either going to pass or fail.
+[28:21] But can you, in a UI app or a service, can you have
+[28:25] end-to-end tests, right? Integration frameworks that
+[28:28] allow you to prove that the change that it's making
+[28:30] is actually producing the outcome that you want.
+[28:34] So, this is really important because the
+[28:37] model is incredible at hill climbing.
+[28:40] Third, I recommend that you find ways to
+[28:42] parallelize and use features like threads or
+[28:45] subagents to allow the agent to work in parallel.
+[28:48] The main agent became dramatically more effective,
+[28:51] and its context window became much more crisp
+[28:54] and detailed to, you know, these are the CI issues
+[28:56] that are coming in, and here's how I work with
+[28:58] other people in order to get them landed, when it
+[29:01] didn't have to spend its entire context window
+[29:03] on each individual flaky failure in our CI stack.
+[29:07] So try to think about ways that you
+[29:10] can split up work across many agents.
+[29:13] And finally, give the model the trade-offs
+[29:16] and boundaries and outcomes that you really
+[29:18] care about. In my initial prompt, I told the
+[29:21] model, here are the things that I care about.
+[29:24] Of course, I want to get the monorepo to green,
+[29:26] but I also, I don't want you to spam my coworkers.
+[29:29] You can't get banned from Slack, but
+[29:32] certainly, if I use the model in the wrong
+[29:33] way, people would be asking for it.
+[29:36] And I also want to tell you that I also told the model
+[29:42] that there were certain trade-offs that I wanted to
+[29:45] make in terms of using CI effectively, right? Spamming
+[29:49] CI is extremely costly for that GPU investigation.
+[29:53] Running that GPU job, if we were not precise
+[29:56] with it, it would be extremely expensive
+[29:57] to rerun that job over and over. And
+[29:59] so it was frugal in that use of resources.
+[30:02] So if you want to try this on your team, I really
+[30:05] recommend that you find one of these backlog issues or
+[30:08] this queue of work that you're not prioritizing today.
+[30:11] You then try to find a way to prove that it works,
+[30:14] that you can run an agent like this and drive
+[30:16] down that backlog and scale it up incrementally.
+[30:19] And that's how I created an agent that was able to
+[30:22] get our monorepo to green, keep it green, and allow
+[30:24] me to focus on the work that mattered most to me.
+[30:28] next sebastian is going to talk about another kind
+[30:30] of engineering challenge that the team took on thanks
+[30:41] real hi everyone my name is sebastian and I'm
+[30:45] an engineer on the online data team at open ai
+[30:47] my team builds the systems that we use to
+[30:51] read write and manage data and I work on making
+[30:55] those systems as performant and reliable as
+[30:58] possible one of those systems is called habitat
+[31:03] Habitat. Habitat is a storage platform that
+[31:05] lets all OpenAI products access data quickly
+[31:08] and reliably from anywhere in the world.
+[31:11] Think of any of our products, literally all of them,
+[31:14] and Habitat is behind the scenes making it work.
+[31:17] Today, we're handling more than 100 million requests
+[31:20] per second across almost 40 regions, and we're
+[31:22] bringing a growing number of capabilities to all of our
+[31:26] users, like transparent caching and rate limiting.
+[31:29] Given the scale that we run at,
+[31:32] it probably won't surprise you to know that Habitat
+[31:35] is the second largest production service at OpenAI.
+[31:41] So this past year, in order to make Habitat faster
+[31:44] and leaner, we migrated it from Python to Rust in
+[31:47] just over four months. And I'm incredibly excited to
+[31:50] tell you about how we perform this next-gen migration
+[31:53] with just me, my coworker in Codex, with
+[31:57] confidence in that rewrite before it even reached production,
+[32:00] and without ever having to do a code freeze.
+[32:04] There's never been a better time to do a
+[32:06] migration, especially one that you've been putting
+[32:08] off, and I'd like to tell you how you can.
+[32:14] When we launched the Python version of
+[32:16] Habitat, we knew a redesign was in its
+[32:18] future. A good portion of request latency at
+[32:21] that time was due to the service itself.
+[32:23] And even running the service was difficult because of
+[32:25] the CPU costs and the memory that we were consuming.
+[32:29] This year, these pressures finally pushed us to
+[32:32] act. And rewriting the service into a faster
+[32:34] language like Rust emerged as our best option.
+[32:38] But your business might have
+[32:40] other reasons to migrate.
+[32:42] You might be moving from C++ to
+[32:44] Rust to reduce memory safety risks.
+[32:46] Or you might be moving from COBOL to another
+[32:49] language because it's becoming way harder
+[32:51] to find developers who can maintain that.
+[32:53] And while the languages, the goals, and the scale
+[32:56] may differ for you, I think that this approach
+[32:59] will apply to any migration that you want to do.
+[33:02] And so at Habitat scale, we knew before even
+[33:06] starting that this rewrite would be impactful.
+[33:09] But let's just see how impactful.
+[33:11] Moving to Rust has lowered our CPU per request by eight
+[33:14] times, our memory per request by over 20 times, and
+[33:18] we have 40% lower median request latency, and this
+[33:22] is saving us hundreds of millions of dollars per year.
+[33:27] Historically, a migration of this magnitude has meant
+[33:30] a major investment in engineering time, resources, and
+[33:35] effort. But Codex has really changed the physics,
+[33:38] almost, of what's possible, allowing us to migrate safely
+[33:41] and seamlessly without stopping progress elsewhere.
+[33:44] Here's how we did it.
+[33:46] At every stage of this migration, we
+[33:49] used Codex to map the behavior of our
+[33:52] existing system and build its replacement,
+[33:55] create the tools to verify that the
+[33:57] system behaves like it's supposed to,
+[34:00] deploy and manage the rollout of the system,
+[34:03] and then analyze issues to
+[34:05] continuously improve the system.
+[34:08] While we used Codex at every stage, you can
+[34:11] start by adopting codecs at any of these
+[34:13] stages and you'll immediately see workflow
+[34:15] improvements and then you can expand from there.
+[34:19] So let's start at the beginning.
+[34:20] We first need to build a
+[34:22] replacement but where do we start?
+[34:24] Habitat like all code over time is an evolved
+[34:28] system with dependencies and business logic
+[34:30] spread out and intertwined over 850,000 lines
+[34:34] of Python code And it's even worse because it's
+[34:38] Python, and so behavior can be non-obvious
+[34:40] and non-local, like code that runs on import.
+[34:43] And so before we could replace it, we needed to
+[34:46] understand what the current behavior of the system was
+[34:50] and the dependency relations in that system.
+[34:54] We wanted our Rust rewrite for simplicity to be
+[34:57] a drop-in replacement, handling the exact same
+[35:00] requests more efficiently while preserving all
+[35:03] of the behavior that our products depend on.
+[35:08] Codex really excels here. It helped
+[35:11] us trace requests, map dependencies,
+[35:13] and identify clear boundaries between components.
+[35:17] Take our read path here.
+[35:19] Before Habitat can even fetch an item,
+[35:22] it first has to route the item and then
+[35:24] get a connection for that backing store.
+[35:27] In Python, both of those steps depended on state that
+[35:30] is shared across the service and making it extremely
+[35:33] difficult to determine how that state's being shared.
+[35:37] We use Codex to follow request paths like
+[35:39] these, from where the request comes in to what
+[35:42] the response is and what the caller gets back.
+[35:44] Codex could then iteratively build a new Rust
+[35:47] service that handled the exact same requests by walking
+[35:51] up the dependency tree of this Python service.
+[35:54] the existing code gave us a reference for the behavior
+[35:57] that we needed to preserve and a dependency map
+[36:00] helps us prioritize that work which allows us to
+[36:03] get a working service extremely quickly but a working
+[36:08] service is only the first step next we need to
+[36:10] verify that it's correct and that it holds up to
+[36:13] our behavioral contract something that we hear very
+[36:16] often is that agentic coding isn't reliable or safe
+[36:19] enough for production especially when it comes to
+[36:22] working with business -critical systems, you need
+[36:25] a guarantee that the new system behaves correctly.
+[36:30] So we gave the job to Codex. Build the tools to validate
+[36:33] the replacement. And these tools will run outside
+[36:36] production, giving Codex the freedom to build, test, and
+[36:39] iterate. And this is an approach that you can apply
+[36:42] even if you write every single line of code by hand. Use
+[36:44] Codex to build the tools to help you test your code,
+[36:49] validate your code, and understand its failure modes.
+[36:53] Habitat is unique. It has a large number,
+[36:56] a very large number of network dependencies.
+[36:58] And so we wanted to build a simulator that
+[37:00] would mock the entire outside world and then
+[37:03] run the Python and Rust versions against each
+[37:06] other and look for behavioral differences.
+[37:10] We first used Codex to write a spec for the simulator
+[37:14] with this simple prompt that you can see here.
+[37:17] Spec files are super valuable as they provide
+[37:19] a ground truth for the goals of the system and
+[37:21] can serve as a changelog as the system evolves.
+[37:25] And then we told Codex another
+[37:27] simple instruction, build the spec.
+[37:30] While a system like this can be an extremely
+[37:32] complex thing to design and build by hand,
+[37:35] Codex was able to build this incredibly quickly
+[37:37] and, most importantly, with zero supervision.
+[37:43] codex built this deterministic parallel simulator
+[37:46] allowing us to run python and rust on the same exact workloads
+[37:49] at the same exact time and compare all of their
+[37:52] effects and this was the single most useful tool we built
+[37:56] for the entire project building this simulator allowed
+[38:00] us to have full control from the incoming request
+[38:03] to how dependencies respond to how failures show up and
+[38:07] more. We even captured the logs and metrics to be sure
+[38:11] that we were emitting all of the same exact signals.
+[38:16] With this simulator, we were able to use codecs to
+[38:19] iteratively create test scenarios guided by code coverage
+[38:22] to make sure that we were hitting every single
+[38:23] path. We then used codecs to help us analyze differences
+[38:27] that we found between our Rust and Python versions
+[38:29] and either open fixes as PRs, or marked them as false
+[38:32] positives, which we fed back into our simulation.
+[38:36] When Codex was done, it found over 100 subtle
+[38:39] behavioral differences that would be incredibly
+[38:42] rare to trigger in production, many of them
+[38:44] requiring extremely complex failure scenarios.
+[38:50] Now that we had a service that we were confident
+[38:52] in, our next stage was to deploy this new
+[38:54] service and move production traffic safely.
+[38:57] Even with our verification work, we wanted to do this
+[38:59] gradually so that we could monitor the results and
+[39:03] switch back quickly if we found any new problems.
+[39:07] To make that possible,
+[39:09] we had to decide how the Python and Rust implementations
+[39:12] would work together during this migration.
+[39:14] We considered three different approaches.
+[39:16] One of them is a bottoms -up approach where you
+[39:18] have a Python service and we rewrite individual
+[39:20] components in Rust and call them from Python.
+[39:23] A second is a top-down gradual replacement
+[39:26] where we write the shared layers in
+[39:28] Rust and then we call Python from Rust.
+[39:30] And the last one is writing an entirely new service
+[39:34] with a proxy layer that helps us move traffic from
+[39:36] Python to Rust one endpoint or partially at a time.
+[39:39] And we've used all of these.
+[39:42] We've had experience with all of these techniques
+[39:44] and we've been very successful with all
+[39:46] of them across different projects at OpenAI.
+[39:49] In our case, we decided to take the
+[39:52] third option and build a new service.
+[39:54] While your migration can use any of these approaches,
+[39:57] this was the winner due to the needs of
+[39:59] Habitat's architecture and the ease of its adoption.
+[40:02] Because of how Habitat works and the amount of
+[40:04] global state that I was talking about earlier,
+[40:06] it's much easier for us to write a new
+[40:08] implementation rather than try to do FFI
+[40:10] with Python and Rust shared components.
+[40:13] This proxy also allowed us to choose which
+[40:16] endpoints to move and traffic descent to Rust and
+[40:19] allowed us to shadow traffic to our Rust service
+[40:22] so that we can gain even more confidence in the
+[40:25] code that we were writing and allowing us to
+[40:28] be confident in taking real production traffic.
+[40:33] The proxy layer allowed us to check behavior
+[40:36] at every stage before expanding, and we
+[40:38] were especially careful with writes as a single
+[40:41] mistake could corrupt or lose user data.
+[40:43] Codex managed this entire rollout at helping to
+[40:46] compare behavior, monitor results, and surfacing
+[40:49] any issues that it found around production risk.
+[40:52] We told Codex, of course, to err on the
+[40:55] side of caution, and the proxy layer made
+[40:57] it extremely easy for Codex to quickly
+[40:59] revert if it saw any new issues or errors.
+[41:02] In the end, we were able to migrate Habitat
+[41:05] completely over to Rust in just over four months.
+[41:11] But while we were working on this,
+[41:13] the Python service kept changing.
+[41:15] Other teams were still adding features, and so
+[41:17] we used Codex to continually compare these two
+[41:19] code bases to make sure that they were staying
+[41:22] aligned and helping us to catch differences.
+[41:24] At the beginning, we automatically used these
+[41:27] parity checks to port changes from the
+[41:29] Python code base over to our Rust code base.
+[41:32] But as our Rust implementation hit maturity,
+[41:35] we began to use codex code review to make
+[41:37] sure that any changes that people were making
+[41:39] to either code base were being done to both.
+[41:41] And then once we fully rolled out our Rust
+[41:44] code base, we did a full cutover, no longer
+[41:47] making any changes to our Python code base.
+[41:50] Importantly, this meant that we
+[41:52] never needed a single code freeze.
+[41:54] Large-scale rewrites like this can be extremely
+[41:56] hard to prioritize for this reason, but
+[41:58] knowing that we could keep shipping while doing
+[42:01] this rewrite made it much easier for us to do.
+[42:05] And we're done. But that doesn't mean that we can't
+[42:08] keep getting better. We built our simulator to help us
+[42:12] validate the design in our code, but we found new ways
+[42:16] to extend it with Codex to keep improving our service.
+[42:20] In one instance, when we were doing a load
+[42:23] test, we noticed that we started seeing
+[42:24] these timeouts, and Codex helped us
+[42:26] reproduce this problem locally in simulation.
+[42:29] That let us test changes locally and get a better idea
+[42:34] as to how our service would handle excess traffic.
+[42:37] In another instance, we're now using production
+[42:39] metrics and traces to help us build benchmarks.
+[42:42] Codex can make a change, run that benchmark
+[42:45] locally in simulation, and try again.
+[42:47] This work in a loop has helped us reduce
+[42:49] CPU usage by over a third since September.
+[42:53] And we can continually use our simulator
+[42:56] to compare new versions of our code to the
+[42:59] old version, checking for differences
+[43:01] either in our code or in our dependencies.
+[43:05] And that's how the cycle continues. What we
+[43:08] learn from running the service informs the
+[43:10] next change that we build, that we verify using
+[43:12] our simulation tools, and that we deploy.
+[43:15] If you're considering a migration like this,
+[43:18] I'd like to leave you with three things.
+[43:22] First, design for gradual adoption. Consider
+[43:26] how your new code will interact with the old
+[43:28] and allow for incremental adoption so that
+[43:30] codecs can roll out safely and you can take
+[43:32] advantage of wins as soon as they are available.
+[43:36] Second, verify your code with independent checks.
+[43:39] Define your behavioral contract and use
+[43:42] multiple approaches to verify that contract.
+[43:45] Tests, simulations,
+[43:47] production comparisons, monitoring, and more
+[43:49] each tell you something different, and when
+[43:51] combined can give you the confidence to ship.
+[43:54] And lastly, use codecs to build the tools you
+[43:58] need and leverage the tools you already have,
+[44:00] whether it's for benchmarking, behavior analysis,
+[44:03] load testing, or anything else you can dream of.
+[44:09] I'm so proud of what we've been
+[44:11] able to achieve with Codex.
+[44:12] Like Evan said at the beginning, there are
+[44:14] countless examples like this at OpenAI.
+[44:17] We're continuing to push the frontier and get
+[44:19] the most capable models and products in your
+[44:21] hands so that you can reimagine what's possible.
+[44:24] My hope is that you're leaving with a project
+[44:26] in mind, something that you've wanted to build
+[44:29] or a problem that your team's been putting off.
+[44:32] We'd love to hear what you're thinking,
+[44:34] and let's open it up for questions.

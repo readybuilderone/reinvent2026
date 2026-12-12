@@ -9,6 +9,7 @@ const POLL_MS = 250;
 const YT_TAB = 'reinvent2026-youtube';
 const HOLD_MS = 5000;
 const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' ']);
+const CAPTION_KIND = { manual: '为官方上传', auto: '为 YouTube 自动生成', pasted: '复制自 YouTube 字幕面板' };
 const TABS = { script: '字幕', chapters: '章节', launches: '发布了什么', keywords: '关键词' };
 const SAVE_MS = 5000;
 const RESUME_MIN = 15;
@@ -215,7 +216,7 @@ function mountTalk(root, catalog, nav, talk, linked) {
       <div class="talk-title"><h1>${esc(talk.title)}</h1>
         <div class="layout-pick"><span id="layout-l">布局</span><div class="seg" role="group" aria-labelledby="layout-l">${Object.entries(LAYOUTS).map(([k, l]) =>
           `<button type="button" data-set-layout="${k}" aria-pressed="${layoutOf() === k}">${l.label}</button>`).join('')}</div></div></div>
-      <p class="muted small">时长 ${fmtTime(talk.duration)} · ${plural(cues.length, '句')} · 英文字幕${talk.captionKind === 'manual' ? '为官方上传' : '为 YouTube 自动生成'} · <a href="${ytWatch(talk.video)}" target="_blank" rel="noopener">在 YouTube 打开</a></p>
+      <p class="muted small">时长 ${fmtTime(talk.duration)} · ${plural(cues.length, '句')} · 英文字幕${CAPTION_KIND[talk.captionKind] ?? CAPTION_KIND.auto} · <a href="${ytWatch(talk.video)}" target="_blank" rel="noopener">在 YouTube 打开</a></p>
       ${overview.length ? `<details class="overview"${narrow.matches || start > 0 ? '' : ' open'}><summary>这场讲了什么 <small>${overview.length} 点</small></summary>
         <ol>${overview.map((o) => `<li><a href="${talkHref(talk.video, cues[o.cue].t)}" data-cue="${o.cue}"><span class="cue-t">${fmtTime(cues[o.cue].t)}</span><span>${esc(o.zh)}</span></a></li>`).join('')}</ol></details>` : ''}
     </section>
