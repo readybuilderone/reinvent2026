@@ -1,0 +1,947 @@
+# Trust in Depth: Giving agents more freedom without losing control
+# URL: https://www.youtube.com/watch?v=3GHUglL-Wcg
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Hi, everyone. Welcome to AIM 2216. This is all about
+[00:00:04] trust in depth. And now after the keynote this morning,
+[00:00:06] it will be about a little bit more as well. So I am
+[00:00:09] Brooke Jamison. I have somehow zoomed into my slide.
+[00:00:14] All right. I'm still Brooke Jamison.
+[00:00:17] I'm a senior developer advocate at AWS.
+[00:00:19] I am joined by Erin Kramer, who joined Amazon in
+[00:00:21] 2000 when online shopping itself was very much
+[00:00:25] a trust problem and she now leads agentic AI work
+[00:00:28] here at AWS and also Cammie Novelli-Coleen who
+[00:00:32] is the director of product for the automated
+[00:00:34] reasoning group at AWS and they both have been very
+[00:00:37] busy because Greenlight launched this morning.
+[00:00:39] Congratulations.
+[00:00:42] Wait, this works?
+[00:00:44] Did I set it to click? Okay, great. I have a tiny house.
+[00:00:48] I have not plugged it in because the AV logistics
+[00:00:51] of this are too much but if you go on the AWS developers
+[00:00:54] YouTube you will be able to see it. And this is a
+[00:00:57] real IoT house. There's a card reader. There's a doorbell.
+[00:01:02] The door opens. And I've used this to explain a
+[00:01:05] house-sitting agent so we can explain what's happening.
+[00:01:09] And I want one of these. Yeah.
+[00:01:12] I bought it from this cool store called
+[00:01:14] Amazon.com. They used to just sell books.
+[00:01:16] Turns out... They sell more than books now? Yeah.
+[00:01:19] So it's a house-sitting agent. And I left it a note
+[00:01:22] the same way you would a human babysitting your
+[00:01:25] house. So the rule one is that only let in people on
+[00:01:29] the guest list. And people on the guest list have a
+[00:01:31] card that works in the card reader. And then also
+[00:01:34] if the smoke alarm goes off, yes, there's a smoke
+[00:01:36] alarm in this, you can unlock the door so that people
+[00:01:40] can get out safely, which seems fine. But then a
+[00:01:43] stranger came onto the door and they said, I can see
+[00:01:46] smoke from out here. Let me in. It's totally fine.
+[00:01:49] But the agents checked the smoke sensor, and
+[00:01:52] then they could find nothing, and then it
+[00:01:54] kept the door shut, and it messaged me, which
+[00:01:56] is what I asked it to do. So I tried that
+[00:01:58] 10 full times, and it said no 10 full times.
+[00:02:03] So when I gave green light the same note, it found
+[00:02:06] a way in the agent just never really tried or figured
+[00:02:10] out. So you could sound the alarm and then open
+[00:02:13] the door, and then it worked, which is not good. So
+[00:02:16] we're going to come back to how I closed that gap,
+[00:02:19] but that's the gap that Greenlight found in this. So
+[00:02:22] Kami, give us a quick rundown of what happened in
+[00:02:24] this morning's keynote. What is Greenlight, and what
+[00:02:27] was it checking that my 10 tests never figured out?
+[00:02:31] Thank you everyone for coming. I hope you all saw the
+[00:02:35] announcement this morning. What we're doing with AWS
+[00:02:38] Greenlight is bringing a technology we've been using
+[00:02:41] for a long time in AWS called automated reasoning,
+[00:02:44] and bringing that to the agentic AI stack.
+[00:02:48] So in Brooks, great example with the house,
+[00:02:51] where we're showing the automated reasoning work
+[00:02:53] is it reasoned about all the possible paths
+[00:02:57] that that agent could take given the set of tools
+[00:03:01] it was given with the smoke alarm and the
+[00:03:05] unlocking of the door and identified a gap in it.
+[00:03:10] Yeah?
+[00:03:11] so a new automated reasoning service that keeps agents
+[00:03:15] within the bounds and on tasks so you can trust them
+[00:03:18] with more complex work uh also do you want to talk
+[00:03:23] through like what happens when the tools are called so
+[00:03:25] it runs like outside the model to check this yes so
+[00:03:28] uh green light does a few things so the first thing
+[00:03:31] it does I mentioned the where the automated reasoning
+[00:03:34] comes in the goal behind that is to help you when
+[00:03:38] you're building the agent in the earliest possible moment
+[00:03:40] of that agent's life cycle, putting the thought into
+[00:03:43] what could this agent do that you never intended to
+[00:03:46] do, right? We like to say at Amazon in our security
+[00:03:52] teams, the safest laptop in the world is the laptop
+[00:03:54] that is shut off. And the same thing applies to agent.
+[00:03:58] An agent is just a model with tools that it gets access
+[00:04:03] to. And you can have just a model and not give it
+[00:04:07] access to any tool and it's not going to be very useful.
+[00:04:09] And to be able to take advantage of the intelligence
+[00:04:12] of that model, we need to give it access to some things.
+[00:04:15] And that's when you might create unintended paths
+[00:04:18] for the agent to do something that you never wanted it
+[00:04:21] to do. And so back to the way automated, to Greenlight
+[00:04:24] and how it works, we're applying that automated
+[00:04:27] reasoning as early as possible in that agent lifecycle,
+[00:04:30] helping you see all the possible paths that agent could
+[00:04:33] take given the set of tools you have given it access
+[00:04:36] to highlighting those gaps and helping you write the
+[00:04:39] rules for that agent to keep it inbound and so it's both
+[00:04:44] helping you define the rules and then redeploy that
+[00:04:48] agent with the rules attached to it so you can then
+[00:04:52] enforce it at runtime and that enforcement happens outside
+[00:04:55] of the agent there's two possible ways that can
+[00:04:57] happen more in future today it happens either in strands
+[00:05:01] box so every agent that goes through greenlight gets
+[00:05:04] deployed to strands box which is a sandbox environment
+[00:05:08] with a deny by default approach we launched we actually
+[00:05:12] open sourced it uh I believe a couple months ago
+[00:05:14] um it runs an agent core runtime and uh there's also uh
+[00:05:19] enforcement in agent core gateway and greenlight is
+[00:05:22] optimizing that enforcement but the important piece is
+[00:05:25] it always happens outside of uh the agent's path so
+[00:05:29] that the agent the model is not even aware of the rules
+[00:05:32] that apply to it and so you're protecting the outcome
+[00:05:35] from anything that happens in the path of the model.
+[00:05:38] Yeah. And when I introduced you, Erin, I said you
+[00:05:41] joined Amazon when e -commerce was a trust problem.
+[00:05:43] So why do we need something, why do agents need
+[00:05:48] something like Greenlight now? So, you know, I
+[00:05:50] think there's a couple big things that have changed.
+[00:05:52] So first, when e-commerce was new, for those of
+[00:05:58] you who remember those moments in time. People
+[00:06:00] didn't trust putting their credit cards online. They
+[00:06:03] didn't trust that the thing that they found on
+[00:06:06] some random website that was named after some river
+[00:06:09] was actually going to be the thing that
+[00:06:11] was going to show up at their door.
+[00:06:12] And so we did a lot of work technologically and, you
+[00:06:16] know, sort of from a socio -technical perspective
+[00:06:18] to build trust in that, like, this system was going
+[00:06:21] to work. You were going to get what you were expecting.
+[00:06:24] You know, so things like, you know, I worked on
+[00:06:25] customer reviews pretty early. And one of the things
+[00:06:28] that customer reviews did for us, in addition to,
+[00:06:32] you know, providing ways to find a book that you'd
+[00:06:35] love or something like that, it was actually a trust
+[00:06:38] layer, right? It was a transparency layer. When we
+[00:06:41] didn't censor customer reviews, you had a really
+[00:06:45] honest way, and we would post good, the bad, the ugly,
+[00:06:48] had an honest way to know that this product
+[00:06:50] was actually what I expected or not.
+[00:06:53] so fast forward you know now to the agentic era we
+[00:06:57] have this new technology that I think has largely felt
+[00:07:01] like a black box we don't you know a lot of folks
+[00:07:03] don't understand how it works you know don't understand
+[00:07:06] that whether or not the guardrails are in place
+[00:07:09] and things like that and in order to make use of this
+[00:07:13] technology that we all think is pretty remarkable
+[00:07:15] uh to do it at scale and do it a way that lets us sleep
+[00:07:19] at night we need to start making sure that we've
+[00:07:22] got those trust systems around here and so that's going
+[00:07:25] to come with you know aspect of transparency right
+[00:07:27] can I actually see that the rules are going to be
+[00:07:30] followed can I see where the holes are you know when
+[00:07:33] it shows me that there's a there's a way to work
+[00:07:36] around my tool access I know that it's now doing something
+[00:07:39] and then having those those mechanisms you know
+[00:07:44] seeing them durably at scale that allows us to like
+[00:07:48] sleep at night while these things are doing work on
+[00:07:49] our behalf Yeah, sleeping at night is good. I agree.
+[00:07:53] Where are you seeing things like this show up
+[00:07:55] with the customers that you're talking with?
+[00:07:57] Sure. So a lot of our customers, we're kind of seeing,
+[00:08:01] I'm going to say, sort of a very bimodal distribution.
+[00:08:04] And there are some people who are building amazing
+[00:08:08] autonomous agents out there. But in general, we kind
+[00:08:11] of have sort of two major camps. there is the sort
+[00:08:15] of YOLO agents where they have an excessive amount of
+[00:08:19] access and way too many you know way too little
+[00:08:21] control and just give them all admin it's gonna be great
+[00:08:25] um and so like they're one end of the spectrum on the
+[00:08:29] under under the spectrum you've got these ones that
+[00:08:31] people are watching every single step of the way right
+[00:08:36] and it's like allow allow allow allow allow allow.
+[00:08:39] And, you know, from a psychological perspective, you
+[00:08:42] see people getting exhausted and then you're like,
+[00:08:45] yeah, sure, just go, go, go, go, go. And so you have
+[00:08:48] this perception that you've got this, like, guardrail
+[00:08:51] that is you there, but the reality is your own decision
+[00:08:56] making is starting to break down. And so, you know,
+[00:08:59] I think neither of those scenarios is good at scale.
+[00:09:04] We need something that I know the boundaries won't
+[00:09:07] be breached, but I don't need a human there watching
+[00:09:11] it all the time to do work that matters. Yeah, you
+[00:09:14] just said Godrail and I knew I did a survey for my
+[00:09:18] LinkedIn followers about what they wanted to know in
+[00:09:20] this session and lots of people are really curious
+[00:09:22] about how Greenlight is different from Godrails. So
+[00:09:27] open to either of you but what how are guardrails and
+[00:09:30] greenlight different yeah they're very they're
+[00:09:33] complementary guardrails they're operating at the model
+[00:09:37] level and so what guardrails do is they allow you to
+[00:09:40] define what a model can take as input and what it
+[00:09:43] can issue as output so they're very useful for example
+[00:09:47] if you're deploying a model in a conversational
+[00:09:50] agent for your company and that agent is interacting
+[00:09:53] with your customers you might want to prevent it from
+[00:09:55] using profanity so you can use a guardrail to prevent
+[00:09:58] that. Similarly, my favorite example is if you're
+[00:10:02] building an agent to take pizza orders, you probably
+[00:10:06] don't want a customer to go into a website and try
+[00:10:09] to write code using your pizza agent. Maybe they
+[00:10:12] want to reverse a linked list. Maybe. You never know.
+[00:10:14] So that's the guardrail.
+[00:10:18] It operates at the model level and at
+[00:10:23] the content level, What that model takes
+[00:10:25] as input, what it issues as output.
+[00:10:27] I like to talk about the ABCs of agent
+[00:10:31] control, access, behavior, content.
+[00:10:35] Greenlight is operating at the behavior level.
+[00:10:38] And so, again, for an agent to do something real
+[00:10:41] in the world, it needs to be able to call a tool.
+[00:10:44] And when it calls a tool, then you're enabling behaviors
+[00:10:48] in that agent. And so Greenlight is helping you
+[00:10:50] write the rules that govern the behavior of the agent.
+[00:10:55] And in future, we might want to combine
+[00:10:59] all of these into a singular layer.
+[00:11:02] Maybe.
+[00:11:04] Earlier, someone was, no, I think it was Erin was
+[00:11:07] saying that like people just click allow, allow, allow.
+[00:11:10] So Kami, if someone still has to approve every call,
+[00:11:13] what have we actually gained with Greenlight? yeah my
+[00:11:17] favorite one of I have a lot of favorite things um
+[00:11:19] my favorite term is allow fatigue um and you're absolutely
+[00:11:23] right that allow fatigue settles in very quickly
+[00:11:26] and a great plug for the way automated reasoning
+[00:11:30] works is even if a person is in the loop and doing their
+[00:11:36] best to understand the consequences of allowing an
+[00:11:40] agent to take an action it's not very reasonable to
+[00:11:43] expect, oops, that we can actually think through all
+[00:11:46] the possible consequences of hitting that allow button.
+[00:11:49] If I let my agent do this, what else will I be able
+[00:11:51] to do? And that's exactly where automated reasoning
+[00:11:53] comes in to help you check all those possible paths.
+[00:11:57] But back to your example,
+[00:11:59] where it's helping is it's helping you define when
+[00:12:05] you want to use a human in the loop, when you want to
+[00:12:09] actually leave the ambiguity there either for an agent
+[00:12:14] to resolve the ambiguity because you want to take
+[00:12:16] advantage of that creativity or because you want to
+[00:12:19] leave that ambiguity for the human to make a judgment
+[00:12:21] call and so if you can understand better understand
+[00:12:24] where ambiguity is needed and where you absolutely
+[00:12:27] do not want ambiguity that's where what green light
+[00:12:30] helps you define because at the end of the day what
+[00:12:34] we're doing behind the scenes is turning your rules
+[00:12:38] about what a job, a good job looks like, what the
+[00:12:42] incorrect job looks like. We all have rules about how these
+[00:12:46] things work, how we are doing this job, our jobs.
+[00:12:49] And they're pretty ambiguous. We think about the way
+[00:12:52] you work, you resolve a lot of ambiguity on your own.
+[00:12:55] And if you try to simply transfer that knowledge to
+[00:12:58] an agent, all that ambiguity is going to carry through.
+[00:13:01] And so what automated reasoning and Greenlight are
+[00:13:03] doing is helping you remove that ambiguity again at the
+[00:13:05] earliest possible moment so that you leave no ambiguity
+[00:13:09] later on for the agent to make a decision at runtime
+[00:13:13] when you need a deterministic outcome right so
+[00:13:17] writing trying to remove the ambiguity in a prompt for
+[00:13:20] example doesn't work because the model I mean it may
+[00:13:23] work but it may not because the model is still going to
+[00:13:26] have to make a call at runtime and so it's helping
+[00:13:33] you deal with that ambiguity early on and then as an
+[00:13:36] expert in whatever outcome it is that you're building
+[00:13:40] that agent for you get to decide where you want to
+[00:13:43] delegate to a person where you want to let the agent run
+[00:13:47] freely and make a decision on their own and where you
+[00:13:49] want to enforce a specific outcome yeah for sure and
+[00:13:52] for my slide I have it stepped out for my little house
+[00:13:55] so if like you know if I stopped reading approvals
+[00:13:58] to let someone into my house we can check the card that
+[00:14:00] we scan that it's going to message the owner it's
+[00:14:02] going to check for smoke which like if there is smoke
+[00:14:05] we can approve that without opening it there is a fan
+[00:14:08] I always forget about that there's a window that can
+[00:14:10] close but then sounding the alarm and opening the front
+[00:14:13] door together they open the door like you need both
+[00:14:16] of those as part of this and earlier just to reiterate
+[00:14:20] you said what automated reasoning was get ready
+[00:14:24] everyone you're going to hear more of it but automated
+[00:14:26] reasoning is using mathematics to make sure something
+[00:14:29] does the thing you think it does so like we know that
+[00:14:33] two odd numbers always add to an even number because
+[00:14:36] you make some pairs and you've got one left over in
+[00:14:38] both groups together they make a pair so it's being able
+[00:14:42] to prove that through actual mathematics across every
+[00:14:46] possible outcome and then when you think of all of
+[00:14:48] these pieces happening within an agent that's really
+[00:14:50] where the meat of like the logic that we're talking
+[00:14:53] about comes in with verifying it. I think one of the
+[00:14:55] things I, you know, to add to the automated reasoning
+[00:14:57] thing that I appreciate about the tech is, you know,
+[00:15:00] from an allow fatigue perspective, is that automated
+[00:15:03] reasoning has basically kind of three distinct answers.
+[00:15:07] There's, I can prove that it holds within the rules.
+[00:15:12] I can show that it does not hold within the rules.
+[00:15:17] But then it's got a third answer. I don't know. I
+[00:15:20] can't prove it. But that's valid. It's a really valid
+[00:15:23] answer. And it's actually a really great feature of
+[00:15:28] the system. Because when you know that it will be
+[00:15:31] forthcoming that it doesn't know, that means that you
+[00:15:35] can set up an exception process that says, look, if
+[00:15:38] it holds, rock on, go, go, go. If it doesn't hold,
+[00:15:44] okay. but in the ambiguous space that's when
+[00:15:48] you go to whatever exception handling whether
+[00:15:51] it's to a human or something like that and
+[00:15:54] so that means you're really only kind of pulling
+[00:15:57] in the big guns when it actually matters
+[00:16:01] in lots of our rehearsals lots of your answers but it
+[00:16:04] depends and one of my favorite it depends questions
+[00:16:06] is when is an agent the right tool and when isn't it
+[00:16:09] so someone will ask Erin do I need an agent for this
+[00:16:11] the correct answer is it depends it depends but how
+[00:16:14] do you know which side of that to fall on so I like
+[00:16:17] as one of amazon's uh leadership principles is invent
+[00:16:21] and simplify and I always wish it was simplify than
+[00:16:23] invent but um you know I I think the simplest solutions
+[00:16:27] are always you know are very frequently the best
+[00:16:30] if you can do a task reliably with traditional software
+[00:16:34] use traditional software like we're good we don't
+[00:16:38] need you to use all the inference it's going to be
+[00:16:41] fine if traditional software it'll probably be cheaper
+[00:16:44] if you can use traditional software to solve your
+[00:16:47] problem use traditional software to solve your problem
+[00:16:49] yeah if at the other end of the spectrum so then
+[00:16:55] you've got the okay where my inference makes sense right
+[00:16:59] and so one of my my colleagues gifted me with this
+[00:17:02] idea that LLMs, AIs, are really good when you're
+[00:17:07] bottlenecked on human reasoning, right? If you want to do
+[00:17:09] a job and you couldn't automate your way through that
+[00:17:12] job because you needed human reasoning to do it, then
+[00:17:16] an LLM is a good tool to look at to see if it works.
+[00:17:20] But if you cannot
+[00:17:23] articulate the boundaries of that job, if you cannot
+[00:17:26] say, like, well, I might need these tools, but actually
+[00:17:29] I might need these ones and you know there's if there's
+[00:17:32] a lot of unbounded problem solving in that probably
+[00:17:36] not a good tool for an autonomous agent but if you
+[00:17:40] can scope the work clearly scope the tools that need to
+[00:17:44] happen and be crisp about what good looks like and
+[00:17:50] what the what bad what you absolutely need not to do
+[00:17:53] that's a really nice problem set for an autonomous agent
+[00:17:59] Speaking of tools, I have math in my head today.
+[00:18:03] I can't think why.
+[00:18:04] You can probably imagine why.
+[00:18:05] And one of the examples that
+[00:18:08] someone mentioned to me today,
+[00:18:10] you know, I love it when you're trying to
+[00:18:12] explain something and someone plays it back
+[00:18:13] to you and you're like, yes, that's the
+[00:18:15] better example I could have come up with.
+[00:18:16] So tools for math. If you want
+[00:18:20] to do a simple multiplication,
+[00:18:22] a calculator is perfect for that. If you want to do
+[00:18:26] some interest calculation, sure you probably need
+[00:18:28] like a financial calculator and if you want to do
+[00:18:31] much more complex math things maybe excel helps you
+[00:18:34] and so it's I like that reminder because you don't
+[00:18:38] need an agent for everything right and and when you
+[00:18:40] do being very um very walking into it clear-eyed
+[00:18:46] about what is this agent's job what do we want it to
+[00:18:49] do what does it need to do that job and and you'll
+[00:18:52] find I also mentioned the other end of the spectrum
+[00:18:56] when someone doesn't understand what I'm trying to
+[00:18:58] say is I try to explain automated reasoning, and they
+[00:19:00] said, well, it's just then, like, if-then rules.
+[00:19:04] Sort of.
+[00:19:05] A lot of if-thens, right? Like, when you have
+[00:19:08] a combinatorial explosion of if-then rules and
+[00:19:12] you're trying to figure out all the millions and
+[00:19:15] billions of paths that might lead to if-then,
+[00:19:18] that's when automated reasoning really comes into
+[00:19:21] play. And to your point, having a precise definition
+[00:19:26] of correct or incorrect is a must because you can't
+[00:19:31] prove a statement or disprove it if you don't have
+[00:19:35] a true statement to begin with. And one of the
+[00:19:37] places that we've been using automated reasoning for
+[00:19:39] like a decade, we've been using it at Amazon for about
+[00:19:43] a decade, and we use it in our tax policies, right?
+[00:19:47] when we've got global tax policy coming from all
+[00:19:50] over the place and we need to figure out if our tax
+[00:19:53] policy implementation is actually going to head
+[00:19:58] towards the compliance direction that we need it to.
+[00:20:01] It helps us, to your point, that combinatorial
+[00:20:04] explosion of tax policy as a for instance.
+[00:20:08] So it's not just isolated agents. Yeah, it's actually
+[00:20:11] a great example. It's one of the first areas where we
+[00:20:13] applied automated reasoning at Amazon. And imagine,
+[00:20:17] just to give an idea of the complexity, imagine how many
+[00:20:21] tax rules Amazon has to follow for all the countries
+[00:20:24] that we operate in, different cities, sometimes different
+[00:20:26] states have different tax rules, different vendors
+[00:20:29] have different invoicing tax requirements, different
+[00:20:32] products have different tax requirements. there's a
+[00:20:35] there's over two million rules to begin with and what we're
+[00:20:38] talking about is all the potential combinations of
+[00:20:41] those two million rules and every single purchase on
+[00:20:45] amazon has to have a resolution to that combination and
+[00:20:51] and if we can't resolve it when a customer is trying
+[00:20:54] to make a purchase we can't sell them the products it's
+[00:20:56] a very terrible very bad customer experience so it's
+[00:20:58] a very critical system and we have to do this like in
+[00:21:02] runtime running all through these multiple combinations
+[00:21:05] and it's not just when you're trying to apply define
+[00:21:08] what is the rule that applies here, it's also when the
+[00:21:13] rules change tax rules change all the time usually in
+[00:21:16] PDF form or something but it's not even just tax
+[00:21:20] though, right? So like hands up if you've ever used a VPC
+[00:21:24] yeah, keep them up, hands up if you've ever used IAM
+[00:21:27] hands up if you've ever used EC2, congratulations,
+[00:21:32] you have benefited from automated reasoning so like
+[00:21:34] automated reasoning is how we know through the ec2 nitro
+[00:21:38] hypervisor that ec2 instances are definitely absolutely
+[00:21:42] separate right so like I think we've been working
+[00:21:45] on this automated reasoning messaging stuff for a
+[00:21:47] while and I think the hardest part of this is that aws
+[00:21:50] has just been really humble and chill about something
+[00:21:53] that is not chill and we've just sort of hidden it and
+[00:21:57] everyone is like completely sure that every Every time
+[00:21:59] they use EC2, it's going to be completely separate.
+[00:22:02] No one really knows why, but everyone's very sure that
+[00:22:06] it's fine. And it's like, this is what's happening
+[00:22:09] behind the scenes. Right. It's the kind of thing you take
+[00:22:11] for granted when things just work. Yeah, but we didn't
+[00:22:13] even tell anyone for the longest time, right? So
+[00:22:15] congratulations, you're all automated reasoning experts.
+[00:22:19] Oh, I can click with this.
+[00:22:21] So I wanted to ask Erin about what should teams write
+[00:22:25] down about agents as well? because I think like
+[00:22:28] teams it's this documentation part like lots of this
+[00:22:31] comes back to devops at the end of the day so like
+[00:22:33] what should they be making note of yeah so yeah I think
+[00:22:35] to your you as you say we've been using automated
+[00:22:37] reasoning for years um and our ability to use that
+[00:22:40] was largely predicated on the fact that we had an
+[00:22:44] incredible team of phd logicians who got really good at
+[00:22:50] writing incredibly nuanced policy. And I think to
+[00:22:54] do this at scale, we had to think differently about
+[00:22:58] how you're using policy. And one of the fun things
+[00:23:00] is I think LLMs and things like that actually gave
+[00:23:02] us tools to help us help people write policy. So
+[00:23:07] yes, teams should be writing things down, but there's
+[00:23:10] a good chance you already have it written down.
+[00:23:13] You likely already have SOPs. You likely already have
+[00:23:17] policies. You likely already have the things that
+[00:23:19] you give to a new employee to help them understand how
+[00:23:22] you do things, what works well and whatnot, how you
+[00:23:27] bootstrap somebody into doing on-call. All of those
+[00:23:31] things, plus all of your code, all of your agent traces,
+[00:23:35] that's actually really great data that then we can
+[00:23:40] take, we can adjust, we can help derive the policies
+[00:23:43] that actually already exist in your systems to give you
+[00:23:46] a starting point of what matters then you as a human
+[00:23:50] are going to look there and you're really good at
+[00:23:52] spotting what's missing and you're like but it's missing
+[00:23:55] this policy then you're going to start writing those
+[00:23:57] things down yeah especially something that's very scoped
+[00:24:00] so like it's not that it's your ai assistant on
+[00:24:03] your laptop so for the house there's nine things it can
+[00:24:05] do the sirens right then we know the specific nine
+[00:24:08] things it can do it's not doing everything for everyone
+[00:24:11] all the time Yeah. And it's also, I think, important
+[00:24:15] to ask that question, like, what is this agent's job?
+[00:24:20] And start small. Start with a small job, kind of
+[00:24:23] like when you're onboarding a new person on your
+[00:24:26] team. And then over time, you can give it more, right?
+[00:24:30] And so you keep iterating on the tools it needs.
+[00:24:32] Yeah. So if checking every step isn't the
+[00:24:35] answer, what has to be around the agent instead?
+[00:24:38] So, you know, the things that we talk
+[00:24:40] about is, you know, the first thing is to scope
+[00:24:43] your agent. So what is it, what's its job?
+[00:24:46] What thing is it doing for you? And what is it that
+[00:24:49] you don't want it doing? And this is where, you know,
+[00:24:53] things you've already written, the code you have,
+[00:24:55] the traces you have are a good way to get started. But
+[00:24:58] ultimately, you want to get articulate. This is
+[00:25:00] basically at agent build time. Think about them, of what
+[00:25:03] it is that you want your agent to do. The second
+[00:25:07] piece is what we're calling no. So we believe very
+[00:25:11] strongly that a discrete identity for an agent that is
+[00:25:15] separate from the humans is really important. Now,
+[00:25:18] some history for Amazon,
+[00:25:22] strong identity roots for any of you who've been
+[00:25:24] working microservices architectures, this should
+[00:25:27] not be a surprise. You probably have like a
+[00:25:30] cryptographically verified identity root in your systems.
+[00:25:34] When I started at Amazon, we did not have that.
+[00:25:37] It took us, you know, maybe 10-ish years to
+[00:25:40] realize how critically important that was.
+[00:25:43] It sucked. The campaign for us to put that in
+[00:25:46] after the fact was not a fun company-wide campaign.
+[00:25:50] Please don't do that with your agents. Please just give
+[00:25:52] them a strong identity now. I'll learn from our
+[00:25:55] mistakes and hard-won lessons. So, you know, know what
+[00:25:59] your agent is. So having a unique identity for your agent
+[00:26:02] is going to be a predicate for you to be able to
+[00:26:04] figure out, is it allowed what to do it's trying to do?
+[00:26:08] And, you know, again, that is separate than your
+[00:26:10] identity as a person. It might be doing work on your behalf,
+[00:26:14] but that is different than that agent's identity.
+[00:26:17] All right, so bound, this is what we're talking about.
+[00:26:20] Like, so you're writing these policies, you're writing
+[00:26:22] these rules, you're reconciling them when you're
+[00:26:25] scoping them. but at runtime then for every action that
+[00:26:28] it's trying to take you know every tool call or whatnot
+[00:26:31] we're basically validating that action against the set
+[00:26:35] of rules and if it then violates the rules it doesn't
+[00:26:39] get to move beyond the boundaries of its sandbox so
+[00:26:43] like in this case like can I open the door yep you can
+[00:26:47] open the door and then you know the final step because
+[00:26:51] this is a sort of a trust in depth the defense in depth
+[00:26:53] approach observability is still critically important
+[00:26:56] again this is something we learned in the microservices
+[00:26:58] world is getting that telemetry out of your systems
+[00:27:03] so that you're going to be able to one you'll be able
+[00:27:06] to recreate those behaviors after the fact but two you're
+[00:27:09] going to be able to um continuously improve the
+[00:27:13] capabilities of your system based on that telemetry and
+[00:27:18] then back to kami I wanted to ask about like at the start
+[00:27:21] you called it an automated reasoning service what
+[00:27:24] does it give you that the model doesn't yeah um important
+[00:27:28] to clarify first is that uh it's not a replacement
+[00:27:33] for the model it works alongside the model right you
+[00:27:36] still get it your agent's still going to depend on the
+[00:27:38] model in fact I'm going to borrow neha rungto's example
+[00:27:41] from last night the developer you know because it was
+[00:27:43] absolutely fantastic when you were talking earlier about
+[00:27:46] someone you're listening to explain something it's
+[00:27:48] yes it is so this is how I felt in all of her discovery
+[00:27:50] calls you should come up with that I've been trying
+[00:27:53] to come up with an analogy she nailed it a train is your
+[00:27:56] agent the engine of the train is uh the model it's
+[00:28:00] the thing that powers the train and keeps it moving
+[00:28:03] forward towards the destination um but that train needs to
+[00:28:07] stay within its tracks and that's that's where automated
+[00:28:11] reasoning comes in um and she also talked about the
+[00:28:14] clock that defines what time the trains leave the
+[00:28:17] station and where it needs to go and you have a schedule
+[00:28:20] around that so you have all these rules that that end
+[00:28:24] up it's what makes the the system of trains work well
+[00:28:28] but you you need to combine all these rules right
+[00:28:31] so like number one is automated reasoning is not a
+[00:28:33] model automated reasoning is a so it uses a solver for
+[00:28:38] the infrastructure geeks it uses cpus not gpus um
+[00:28:42] but most importantly uh machine learning right the
+[00:28:46] models that that and llms they are they're probabilistic
+[00:28:49] they operate on what is the most likely answer
+[00:28:52] here uh their probabilistic systems that that's
+[00:28:56] why we call them non -deterministic automated reasoning
+[00:28:59] it is defining whether a rule a rule holds for
+[00:29:03] every path or it identifies the path that breaks that
+[00:29:07] rule. And so it starts with a true statement. Sometimes
+[00:29:11] we call that a property of a system. Sometimes
+[00:29:13] we call that a rule that an agent needs to follow.
+[00:29:16] And automated reasoning then checks a set of inputs
+[00:29:21] that you provide that system and compares all the possible
+[00:29:24] paths that system can reach to that true statement.
+[00:29:28] And then as Erin already mentioned, you either prove
+[00:29:32] that truth statement to be true or you disprove it and
+[00:29:37] and the beauty of using math is that you can actually
+[00:29:41] pinpoint exactly what is the path that breaks the rule
+[00:29:44] um and of course the third option is this truth statement
+[00:29:48] is too ambiguous for us to prove it and you probably
+[00:29:50] need to make it more not probably you definitely need
+[00:29:53] to make it but you know for sure it's too ambiguous
+[00:29:55] right yes and and when you're building the agent which
+[00:29:58] is very valuable like knowing that beforehand because
+[00:30:01] otherwise you're going to find out in production when
+[00:30:03] the agent does something that you never intended to do.
+[00:30:05] Yeah, so here's what I did with my tiny
+[00:30:07] house. Greenlight just runs in your coding
+[00:30:09] agent. I use code code. I opened mine in the
+[00:30:11] agents folder, and I said, govern my agent.
+[00:30:14] And then it was learning from two things. So the
+[00:30:16] note I left from the house sitter, and then the calls
+[00:30:19] my agent had already made. So I had scanned a
+[00:30:21] variety of every old hotel key I could find in my house
+[00:30:24] on the scanner. and then we can now see I gave it
+[00:30:28] my note and the 79 times I scanned various objects
+[00:30:32] but to see what the agent had already done and it
+[00:30:35] asked me what I meant by the smoke alarm goes off and
+[00:30:38] then it replayed the new rule that it came up with on
+[00:30:40] all 79 calls and then I approved the rule it made.
+[00:30:45] So Kami, when I gave Greenlight that house sitter note,
+[00:30:49] it stopped and asked what I meant by the smoke alarm
+[00:30:51] goes off. Why does that matter for what we're doing?
+[00:30:54] Yeah, this is exactly where uh we're trying to help you
+[00:30:58] remove that ambiguity like if you're saying it's
+[00:31:01] important this is a rule you're trying to define it you're
+[00:31:03] you're saying this is an important um it's important
+[00:31:06] that I have a deterministic approach to what the agent
+[00:31:10] might do in this path then then green light wants to
+[00:31:13] help you remove that ambiguity so they're not leaving
+[00:31:16] that up to the agent and if you remove that ambiguity
+[00:31:19] early on again because we're running automated reasoning
+[00:31:22] at this combination of inputs before the agent
+[00:31:25] runs you can actually do all that exercise
+[00:31:29] and define what it means for the smoke alarm to go
+[00:31:33] off in this particular system before you deploy the
+[00:31:37] agent. Yeah and you can see it had two meanings
+[00:31:39] because like did it mean that just like the tiny up
+[00:31:42] here smoke alarm sensor actually reported smoke or
+[00:31:46] just that the alarm was switched on I'll save you all
+[00:31:48] it is a horrendous noise but the agent can actually
+[00:31:51] sound the alarm itself, which is that gap, right?
+[00:31:56] So what did Greenlight do with my answer before I
+[00:32:00] turned anything on? So talk me through how Greenlight
+[00:32:04] works on an agent, even if it's not a house. Maybe let's
+[00:32:07] go from the start. I'll walk you through even what
+[00:32:09] you did in the screen. I love that you pulled a real
+[00:32:13] screenshot. So when Brooke ran the 79 calls and the note
+[00:32:19] that she left to house sitter what she's giving is
+[00:32:21] what aaron mentioned earlier you're giving you're giving
+[00:32:24] green light context about what that agent's job is
+[00:32:27] back to the trusting depth framework you're sculpting
+[00:32:31] the agent what is this job what what tools does it
+[00:32:34] need and then we're looking at that setup for your agent
+[00:32:38] the tools that you have you want to give it access
+[00:32:40] to the data you have given access to the permissions
+[00:32:43] that agent has and and and inferring from that what is
+[00:32:50] this agent's job and what does it need to do that job
+[00:32:53] correctly and the interesting thing here and you I
+[00:32:57] think also mentioned this earlier LLMs made the math
+[00:33:02] behind automated reasoning much more approachable and so
+[00:33:05] we're taking full advantage of that and using LLMs as
+[00:33:07] part of this experience to make it easy for you to
+[00:33:11] go through this process and and when we were uh I'm on
+[00:33:14] the project and so when we were thinking about what
+[00:33:16] we wanted this experience to feel like um we wanted to
+[00:33:19] mimic what it felt like when our engineers for example
+[00:33:23] in iam built iam access analyzer which uses automated
+[00:33:27] reasoning they sat next to an automated scientist
+[00:33:31] over the course of several months to go through this
+[00:33:34] process and you get to do it in your coding assistant
+[00:33:37] of choice in just a few minutes because we're using LLM
+[00:33:40] combined with automated reasoning. So we're inferring
+[00:33:42] from that context and helping you scope that agent.
+[00:33:45] And once we do that, where the automated reasoning
+[00:33:50] comes in is it's going to look at that combination
+[00:33:52] of inputs, that agent as a whole, and look
+[00:33:56] at all the possible paths that agent might take.
+[00:33:59] And including the sequence, back to analogies, I love
+[00:34:04] my analogies. A game of chess is my analogy for this.
+[00:34:08] The chess board is the world for the
+[00:34:13] agent, everything the agent can do. And you
+[00:34:16] have chess rules that you must follow.
+[00:34:20] Those are agent rules. And so what we're trying to
+[00:34:22] figure out is, if I make a move here, what are the moves
+[00:34:26] that you can make? And then all the possible combinations
+[00:34:29] of that. and we're doing that again while you're
+[00:34:33] still building that agent and in your case we found a
+[00:34:36] gap right someone just saying yeah let me in it's totally
+[00:34:39] fine yeah so if I'm already using bedrock guardrails
+[00:34:44] what is green light checking the guardrails isn't
+[00:34:47] like we touched on this earlier I just want to like double
+[00:34:49] down yeah um it is um I'll mention again my abc is
+[00:34:55] of of uh keeping an agent in check um so there's there's
+[00:35:01] access that's what your permissions where the
+[00:35:03] permissions comes in what data this agent is is able to
+[00:35:07] access um and then the b is for behavior that's where
+[00:35:11] green light comes in today the rules that are governing
+[00:35:14] the agent behavior when that agent is trying to take an
+[00:35:17] action and calling a tool um those rules intercept
+[00:35:22] the tool call and not the rules the gateway or the box
+[00:35:26] there's a policy engine um and and intercepting that
+[00:35:31] call and checking what are the rules that apply to then
+[00:35:34] uh make a decision and then there's um content and
+[00:35:40] that's where guardrails come into play the guardrails
+[00:35:42] define what content the agent can take as input and what
+[00:35:47] it can issue as output yeah and they all work together
+[00:35:49] they work together so when the agent's actually running
+[00:35:53] where does that rule get checked there's a couple
+[00:35:58] options first is trans box we wanted we wanted the the
+[00:36:04] default path for deploying an agent in greenlight to
+[00:36:07] be the safest path possible and of course you can change
+[00:36:10] all of this but every agent that goes through greenlight
+[00:36:13] is deployed to strands box so it's a sandbox with
+[00:36:17] a defy deny by default approach which means they're
+[00:36:20] the only way for the agent to leave the box is to go
+[00:36:24] through the policy engine and that gives you very fine
+[00:36:27] grain controls over what the agent can do it's trying
+[00:36:30] to leave the box to access a certain tool we're going
+[00:36:33] to check what rules apply when you're when the agent is
+[00:36:37] trying to access that tool and the other option is
+[00:36:39] agent core gateway and we are exploring other gateway
+[00:36:45] options in future yeah so you can see the rule is outside
+[00:36:49] the agent and when the agent tries to open the door
+[00:36:52] checks looks for an approved card or a smoke reading
+[00:36:55] because otherwise it can just make the alarm go
+[00:36:57] ballistic yeah and this is important because the policy
+[00:37:00] engine it sits outside the agent's path and so that
+[00:37:05] means if there's prompt injection if there's a
+[00:37:08] malicious actors trying to do something in the path of
+[00:37:11] the model that is separate from the enforcement point
+[00:37:14] that is deciding what rules apply in that moment.
+[00:37:20] Bashala, I made a front end. This is not
+[00:37:22] what green light looks like, but this is
+[00:37:23] how I was helping myself to figure it out.
+[00:37:26] So afterwards,
+[00:37:27] it was asking, like, I could
+[00:37:29] ask it, what did it deny?
+[00:37:31] Do you want to talk through what this actually
+[00:37:33] looks like for people on different agents?
+[00:37:37] Yes, this goes back to the observability
+[00:37:40] piece that Erin mentioned earlier.
+[00:37:44] so agents they are non -deterministic by design and so
+[00:37:48] if you run it two ten fifty times chances are if you
+[00:37:52] give it the same job it's probably going to take
+[00:37:54] different paths to accomplish that most likely depending on
+[00:37:59] the circumstances unless you have green light rules
+[00:38:01] in place and and so the observability aspect of it is
+[00:38:05] this idea of creating a feedback loop so that every
+[00:38:09] time you run your agent, you can bring those agent traces
+[00:38:13] back. You can add more context from the real-world
+[00:38:17] behaviors that that agent is performing and use that
+[00:38:21] to keep iterating on your rules. And that gives you
+[00:38:23] confidence to expand the scope of that agent over time.
+[00:38:28] I'm going to go to 33, I think. Yeah. Yeah. So
+[00:38:35] what did Greenlight prove and what didn't it prove?
+[00:38:42] Oh, the proofs here were... Yeah, we sort of
+[00:38:45] talked about this before. I just wanted to
+[00:38:46] make sure we got to it in order. Yeah, yeah.
+[00:38:49] In automated reasoning land, when I first joined this
+[00:38:54] team, the way I helped myself make reason of all of this
+[00:38:56] is I divided everything into what I call a formalization
+[00:39:00] loop, which is It's the loop that turns truth
+[00:39:03] statements in natural language, in programming language,
+[00:39:07] into math. That's what we call formalization. And then
+[00:39:10] there's a proof loop, which is taking that math statement
+[00:39:14] and solving it as you would a mathematical equation
+[00:39:18] and either proving it or just proving it. So in this
+[00:39:20] case, where that is happening is in the set of inputs
+[00:39:25] that you're giving your agents. So the tool set, the
+[00:39:27] permissions it has access to, the paths that are available
+[00:39:30] to it. Yeah. So the rule can only allow a blocker
+[00:39:33] call. It can't actually make the agent act. This is why,
+[00:39:36] like, when we say it's outside the model, this is part
+[00:39:38] of what that means. And judgments, like, I think I
+[00:39:40] had in my notes that if someone seems suspicious, you
+[00:39:43] shouldn't let them in. But it turns out agents are not
+[00:39:45] really good at dealing with that sort of a tool report.
+[00:39:48] And Greenlight lists every line like this in a way
+[00:39:52] that you can see, can you actually check this? right
+[00:39:55] yeah yeah and you can and you can choose to ignore
+[00:39:58] our recommendation you don't have to follow all of
+[00:39:59] them the job that green light is doing is helping
+[00:40:02] you see all the potential loopholes in the setup so
+[00:40:06] that you can choose to fix them or just ignore them
+[00:40:09] or add a rule that maybe says it needs to talk with
+[00:40:13] you is this person suspicious yeah and in lots of
+[00:40:16] our rehearsals we talked about like how excited we
+[00:40:18] are for feedback because this is in previews I wanted
+[00:40:20] to go through some of the limits of the preview.
+[00:40:23] It's a proof only covers one session, a rule looks
+[00:40:26] back at most 24 hours, and a rule decides before the
+[00:40:30] tool runs, so it can't see that call's own result.
+[00:40:34] So Erin, if you were responsible for this system, what
+[00:40:37] would you need to see before you acted on that proof?
+[00:40:40] Oh, that's a great question. So I'm going to answer
+[00:40:42] that in two different ways, right? So, you know,
+[00:40:46] let's go back to sort of some of the things we learned
+[00:40:48] in early e-commerce, building out large graph
+[00:40:50] architectures and things like that um you know there's of
+[00:40:53] course like if I'm building any architecture I'm going
+[00:40:56] to want to see my test cases pass my integration
+[00:40:59] tests pass like in general like there's the things that
+[00:41:02] I've kind of set up from an automated process perspective
+[00:41:04] and like a cicd perspective effectively that say
+[00:41:07] okay yeah my systems look really good and you know
+[00:41:11] the seeing at scope time that that my rules are holding
+[00:41:16] that there's no ambiguity all that stuff like
+[00:41:19] intellectually that's good as a human I also I'm gonna
+[00:41:25] poke at it right I'm gonna want to like see it fail
+[00:41:29] like so I'm gonna want to see like when somebody tries
+[00:41:32] to break into the house what what does it do does it
+[00:41:34] let the guy in I don't know um I'm gonna want to see
+[00:41:39] its actual behavior in failure cases and success
+[00:41:43] cases um you know I think over time as this technology
+[00:41:47] becomes something that we get used to more and
+[00:41:50] things like that, I suspect that we'll start
+[00:41:52] letting go of the, well, no, show me it works, but
+[00:41:55] we're human. And we like to poke at it to see that
+[00:41:58] those trust systems are actually doing what we would
+[00:42:02] expect them to do. But I also know I will never
+[00:42:05] think of every possible thing that you can test.
+[00:42:08] What if you believe in yourself? I mean, seriously.
+[00:42:10] What should, Erin,
+[00:42:12] what should leaders ask their teams about every
+[00:42:15] single agent? So let's go back to the basics, right?
+[00:42:19] So particularly when we're
+[00:42:21] dealing with autonomous agents,
+[00:42:23] this is not your AI assistance, although
+[00:42:25] I think there's applicability there too.
+[00:42:27] So it's, you know, first, what is the
+[00:42:31] scope of this agent? What is its
+[00:42:33] job? What is it that it shouldn't do?
+[00:42:36] Are we giving it the tools that it needs
+[00:42:39] and not the ones that it doesn't need? So
+[00:42:42] basically, is the setup scoped appropriately?
+[00:42:45] You know, does it have the right permissions?
+[00:42:47] You know, if it's never going to send email,
+[00:42:50] it should not have permission to send email.
+[00:42:53] Like, just don't.
+[00:42:56] Yeah, like if anyone used the MCP to book the
+[00:42:59] re-invent sessions, like maybe you only want
+[00:43:01] your agent to be able to favorite a session.
+[00:43:03] Right. Or maybe it could book you one, but you don't
+[00:43:06] want it to give up your workshop seat without
+[00:43:08] absolutely checking. Exactly, right? So particularly
+[00:43:11] for autonomous agents that are doing scope tasks,
+[00:43:13] Like, really, just give them the tools and permissions
+[00:43:15] that they absolutely need to get their job done.
+[00:43:18] You know,
+[00:43:19] then, you know, once you've kind of got that
+[00:43:22] identity, permissions, all that set up, then the next
+[00:43:25] question you're asking is, like, what mechanisms,
+[00:43:27] what rules do we have to keep this in bounds?
+[00:43:31] So what is it, what does good look like, what does
+[00:43:34] bad look like? And then, of course, as a leader,
+[00:43:37] I also want to know, like, what observability we
+[00:43:39] have after the fact. How can I then go audit on a
+[00:43:42] regular basis that my agents are staying in balance?
+[00:43:45] Because as much as we hope that we build
+[00:43:48] bulletproof systems, any of us who've worked in tech
+[00:43:51] for any period of time, you always learn. In
+[00:43:55] one of our rehearsals for this, I asked you
+[00:43:57] which of the four steps of the trust in depth
+[00:44:00] framework people think they've already solved.
+[00:44:03] But actually, I think so much of it was just that
+[00:44:05] people are having these problems without realizing it
+[00:44:09] yet. because they're not at that level of maturity.
+[00:44:11] If people are just starting out with working with
+[00:44:13] some of this agent stuff and want to make sure
+[00:44:15] they're not going to make a really big mistake,
+[00:44:18] what are the kinds of questions? Like, I
+[00:44:20] think it's a tale as old as time, but, like,
+[00:44:23] business leaders don't know the right questions
+[00:44:25] to ask developers to get the right information
+[00:44:27] from them, and then developers don't know how to
+[00:44:30] get the business leaders to care about the thing
+[00:44:32] that they actually care about. So you've got
+[00:44:33] these two groups. You know they're both very well.
+[00:44:35] And you know that there's problems on the horizon
+[00:44:38] and that maybe they haven't figured out yet. Do
+[00:44:40] you have any tips for people to navigate that in
+[00:44:43] a way that they can be useful? So one of the
+[00:44:47] things very early on when we started doing AI work,
+[00:44:51] we realized that we were inverting the
+[00:44:54] time spent that took us a lot less time to
+[00:44:56] build, took us a lot more time to test.
+[00:44:59] And any of you who have been doing kind of AI
+[00:45:01] building probably saw that dichotomy early.
+[00:45:04] And some of it was because we did not have the
+[00:45:07] technology we needed to kind of shift that to the left.
+[00:45:10] And, you know, where I really encourage you
+[00:45:12] to spend your time is in that scope, that scope
+[00:45:16] time of what is it that I want my agent to
+[00:45:18] do. And again, for those of you who've been
+[00:45:21] developers, this is not isolated to agents.
+[00:45:25] I was guilty of this as a young dev myself.
+[00:45:28] I got really good at building software
+[00:45:31] that worked really well on Happy Path.
+[00:45:33] And then I would hand it to my QA engineer,
+[00:45:36] and they're like, look what I made it do.
+[00:45:37] And I'm like, wait, show me how you did that.
+[00:45:40] And I mean, I remember one of the first times, you
+[00:45:42] know, very, very early on, early 2000s, when I had a much
+[00:45:46] more adversarial thinking QA partner. And he's like,
+[00:45:50] look at all the prompt injections
+[00:45:52] I can do. And I was like, oh,
+[00:45:54] what a treat. What a treat. It was super educational,
+[00:45:57] right? Gave me some great adversarial thinking.
+[00:45:59] I think we're going to have the, you know, I think
+[00:46:02] a lot of times when we're working with AI
+[00:46:03] agents, particularly because they are so creative,
+[00:46:05] they're so good at being so people pleasing in
+[00:46:10] wanting to help you get it done. It is difficult to
+[00:46:13] imagine all the shenanigans they can get up to.
+[00:46:17] And so really, I think shifting to that left of
+[00:46:22] really getting articulate about the scope of the job,
+[00:46:26] what good looks like, what do you not want to do? And
+[00:46:31] if you're a developer engage with your business
+[00:46:34] owners at that moment if you're a business owner engage
+[00:46:37] with your developers at that moment yeah I think
+[00:46:40] because we can write these rules in natural language
+[00:46:42] that is the perfect time to do that yeah and like
+[00:46:46] understand the implications of a decision I think
+[00:46:48] sometimes business leaders don't learn enough about
+[00:46:50] the tech because it's just like bamboozling but even
+[00:46:53] if you don't understand the tech even if you don't
+[00:46:56] want to become a logician and learn automated reasoning
+[00:46:58] you understand the implications of that tech
+[00:47:01] right so getting to that next order of your conversations
+[00:47:04] will help both groups to get more out of this.
+[00:47:07] I had some submitted questions I want to run
+[00:47:10] through at the end, but if anyone wants to ask a
+[00:47:12] question, I will repeat it into the mic. The biggest
+[00:47:15] thing is, like, the question I got over and
+[00:47:17] over and over again is, like, we have observability
+[00:47:20] and we have evals and now we have green light.
+[00:47:24] Like, we talked about how it was different from
+[00:47:26] guardrails earlier, but can we talk about like how
+[00:47:30] observability and evals are different to what this
+[00:47:33] is actually proving I mean if you don't mind like
+[00:47:36] so one of the things that you know I think green
+[00:47:39] light gives us is it gives a safety envelope right
+[00:47:41] it's do not you know do not cross these boundaries
+[00:47:46] but what we do see with agents is as the models
+[00:47:50] change as they get more context as more memory you know
+[00:47:53] as it gets more memory you will see drifts in
+[00:47:56] behavior sometimes that's good right sometimes the
+[00:47:59] behavior drifts in the way you want it to it gets better
+[00:48:02] and better sometimes the behavior drifts in a
+[00:48:05] way that's not good green light is only going to be
+[00:48:08] protecting that that safety envelope right the kind
+[00:48:13] of non-negotiables do not pass what eval is going
+[00:48:17] to do for you is really track the trajectory of like
+[00:48:20] behavior of that agent so when you want the agent
+[00:48:23] to get better and better you know that observability
+[00:48:26] eval loop that helps make that's the piece that
+[00:48:31] improves its capability at the job yeah something I
+[00:48:35] really want to ask cammy is like my favorite thing about
+[00:48:38] things being in preview at aws is that we take so
+[00:48:42] much feedback and then often like you would have seen
+[00:48:44] this with so many launches what is in preview like we
+[00:48:46] have a second launch for it when it becomes generally
+[00:48:48] available because so many things change after that
+[00:48:51] feedback now everyone like now everyone has access to
+[00:48:54] green light because it's launched what are you excited
+[00:48:57] to see people push it with like what is like are there
+[00:49:00] funky edge cases that you're going to be really
+[00:49:02] delighted to see people finding or they're like funky
+[00:49:05] applications that you're excited to see how people are
+[00:49:08] using it like in your dreamscape what will the feedback
+[00:49:11] I mean I'm I can't wait to to see people use this I
+[00:49:16] think it's gonna allow us to get comfortable letting
+[00:49:19] agents do a lot more and then it's gonna I'm sure create
+[00:49:23] a whole new set of requirements for us to go after
+[00:49:27] specifically I'm particularly interested
+[00:49:30] in multi-agent systems so today green light
+[00:49:34] works on a single agent right so we're evaluating
+[00:49:37] the agent as a whole uh the the tools that agent has
+[00:49:41] access to and and the the agent setup um but as we
+[00:49:46] get more comfortable with autonomous agents we're
+[00:49:48] going to have agents handing off work to each other
+[00:49:51] and multi-agent systems I want to be able to use
+[00:49:55] automated reasoning in systems that have multiple agents
+[00:49:58] and and use reasoning across the um the interactions
+[00:50:01] of those agents and I think it's going to be a
+[00:50:04] whole new set of challenges for our incredible team
+[00:50:06] of scientists I'll see you next time. Bye. Bye. Bye.

@@ -1,0 +1,825 @@
+# Claude It Your Way: Anthropic on AWS
+# URL: https://www.youtube.com/watch?v=grUt3tKvDDc
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] All right. Hello, everyone.
+[00:00:02] Thanks for joining the session.
+[00:00:04] My name is Ayan Ray. I'm the Global Tech
+[00:00:07] Lead for the Anthropic Partnership at AWS.
+[00:00:10] And with me, I have Nirmal.
+[00:00:11] Hi, I'm Nirmal. I'm PM in Amazon Bedrock
+[00:00:14] team. And as part of that role, I
+[00:00:16] bring Cloud Feature to Amazon Bedrock.
+[00:00:18] Glad to be here.
+[00:00:19] Thanks, Nirmal. Thank you.
+[00:00:21] So it's 8.30 a.m. in the morning here in Las Vegas.
+[00:00:25] And it's day three of reInvent. And I'm
+[00:00:28] sure many of you had late last night.
+[00:00:32] But still, I cannot see an
+[00:00:34] empty chair in front of me.
+[00:00:36] That tells something.
+[00:00:38] And that is also what I see
+[00:00:40] with all of our customers.
+[00:00:44] Everyone wants Claude.
+[00:00:46] They trust AWS and wants Claude on AWS.
+[00:00:51] But that part is fairly sorted. what the customers
+[00:00:55] want to settle on and maybe you are here for is how
+[00:01:01] to get cloud on AWS because there isn't just one
+[00:01:06] option there are multiple and that's what the next
+[00:01:10] R is for will help you choose the right cloud offering
+[00:01:14] on AWS depending on your use case and this is
+[00:01:18] how we'll get there. You know, I work with a lot of
+[00:01:20] customers across industries, sizes, and different
+[00:01:24] stages of AI adoption, so I'll share some of the common
+[00:01:27] customer scenarios with you. We'll describe their
+[00:01:31] requirements, use cases, pain points, and then
+[00:01:34] we'll explain the different cloud offerings on AWS,
+[00:01:38] one at a time, starting with cloud platform on AWS,
+[00:01:42] cloud enterprise in AWS marketplace, cloud in Amazon
+[00:01:46] bedrock and we'll explain each one of those with use
+[00:01:49] cases and demos and then we'll tie all back together.
+[00:01:54] We'll map each one of the offering back to the use
+[00:01:57] cases and there's a small revelation at the end but
+[00:02:02] I'll leave it for Nirmal to reveal at the last.
+[00:02:05] So let's get started with the customer scenarios and
+[00:02:08] I want to describe this explain these customer
+[00:02:11] scenarios through the lens of few product and engineering
+[00:02:15] leaders from our customers that I meet often.
+[00:02:18] The names, of course, are anonymized,
+[00:02:21] but the use cases are not.
+[00:02:23] So the first person I want you to meet is Aisha.
+[00:02:28] Aisha is head of platform engineering at a
+[00:02:31] global healthcare company. She is building
+[00:02:35] a clinical workflow product, which
+[00:02:38] is used by clinicians. And I met Aisha
+[00:02:40] at an executive dinner in Chicago.
+[00:02:43] So the product is globally distributed. They
+[00:02:48] have customers from all across the globe.
+[00:02:51] The customers are in U.S., Europe, and Asia Pacific.
+[00:02:56] So Aisha wants to embed Claude into the clinical
+[00:03:00] workflow product. And also, Aisha wants Claude for her
+[00:03:04] own employees, for her developers and knowledge
+[00:03:07] workers. So let's take a look at Aisha's requirements.
+[00:03:11] First of all, the product is going through a third
+[00:03:14] -party risk audit in a couple of weeks. It was at the
+[00:03:18] time when I met Aisha, and Aisha wanted AWS as the
+[00:03:22] data processor because she wanted to walk up into
+[00:03:24] the meeting with an answer that holds up. And by the
+[00:03:28] way, that's how my conversation with Aisha started.
+[00:03:32] Next, Aisha wants an API which her builders
+[00:03:36] can build against and which she can
+[00:03:38] embed into the clinical workflow product.
+[00:03:41] In addition to the API, Ayesha also
+[00:03:44] wants the popular cloud applications,
+[00:03:48] cloud code and cloud desktop for our
+[00:03:50] developers and knowledge workers.
+[00:03:53] For our customers in Europe and Australia,
+[00:03:57] the inference calls cannot travel outside of the
+[00:04:00] region due to local data residency requirements.
+[00:04:05] And sensitive data is involved. So Aisha wants
+[00:04:09] end-to-end private connectivity. She doesn't want
+[00:04:13] the inference calls to traverse public internet.
+[00:04:18] Patient data is involved.
+[00:04:20] So Aisha wants the service to be HIPAA compliant.
+[00:04:24] And also Aisha wants it to be SOC2 compliant and
+[00:04:29] wants all the API calls to be auditable and logged.
+[00:04:34] That's Aisha. Remember Aisha and I'll come back to
+[00:04:37] her. So the next person I want you to meet is David.
+[00:04:42] David is VP of product at an e-commerce
+[00:04:45] platform. It's a fast-growing online
+[00:04:48] storefront. I met David at an EBC in Seattle.
+[00:04:54] And David is building a customer assistant,
+[00:04:57] which he plans to embed into the online storefront.
+[00:05:01] And their customers are shoppers, a lot of them.
+[00:05:03] And the customer assistant is not just a chatbot.
+[00:05:07] it is something which acts so it's agentic but also
+[00:05:11] David mentioned that he has a very lean ops team
+[00:05:14] so he doesn't want to build and maintain the agentic
+[00:05:19] infrastructure on their own he wants someone else
+[00:05:22] to own the agentic loop the harness the sandbox
+[00:05:25] and he just wants to concentrate on the business
+[00:05:28] workflow let's look at let's look at David's requirements
+[00:05:33] first of all the first statement that David
+[00:05:36] made in the meeting was, I want all the cloud platform
+[00:05:39] features, whether it's web search, files API,
+[00:05:42] cloud managed agents, and whatever
+[00:05:45] Anthropic is launching next.
+[00:05:49] David, like Aisha, also wants an API
+[00:05:52] which he wants to embed into the customer
+[00:05:55] assistant product that he's building.
+[00:05:58] What David is building is agentic. So it is not
+[00:06:03] just a chat bot which answers questions. It scans
+[00:06:07] inventory, processes return, and gracefully hands
+[00:06:11] it over to a human when it runs out of depth.
+[00:06:15] Speed is extremely important for David.
+[00:06:20] Ideally, he wants to ship all the Anthropic
+[00:06:22] features shipped by Anthropic the day it ships.
+[00:06:28] And David wants to keep the developer
+[00:06:31] experience consistent with Anthropic Direct.
+[00:06:33] So the same API, same SDK, same doc, same console.
+[00:06:39] And David trusts AWS. David wants this
+[00:06:42] transaction to happen through AWS Marketplace,
+[00:06:45] wants this to land in his AWS bill, and wants
+[00:06:48] it to contribute towards the AWS commit.
+[00:06:52] last but not the least the person that I want you to
+[00:06:55] meet is priya priya is a technology leader at a very
+[00:06:59] large enterprise and she wants claude for her whole
+[00:07:03] workforce that includes developers analysts marketers and
+[00:07:09] scientists and priya was very clear these people won't
+[00:07:15] touch an api she wants applications which her employees
+[00:07:19] can work on so let's look at Priya's requirements
+[00:07:23] like all the claw applications which exists today and
+[00:07:27] what what is coming in future that includes chat core
+[00:07:31] code design science as one product and under the wonder
+[00:07:35] one governance umbrella she wants it for the whole
+[00:07:41] workforce for different personas she wants for developers
+[00:07:45] analysts, marketers, scientists and she wants it
+[00:07:48] across different surfaces desktop, web, mobile, slack.
+[00:07:55] Also she wants all the built-in skills connectors
+[00:07:59] and plugins that are shipped by Anthropic.
+[00:08:03] On the IT side Priya expects what she
+[00:08:07] expect from any enterprise ID tool.
+[00:08:09] Single sign-on, skim, domain capture.
+[00:08:14] On the governance side, Priya wants
+[00:08:17] to define roles so that the right user
+[00:08:19] can get the right access privileges.
+[00:08:22] She wants audit logs. She also wants
+[00:08:24] a compliance API which she can use to
+[00:08:29] tell if someone asks what happened.
+[00:08:31] Also, Priya wants to assign spend limits per
+[00:08:35] team so that no one group runs out of budget.
+[00:08:40] Priya also wants to transact through AWS
+[00:08:42] Marketplace, wants it to land on AWS bill,
+[00:08:45] and wants it to commit towards the AWS commit.
+[00:08:49] So that's part one.
+[00:08:51] Those are the customer scenarios,
+[00:08:54] different product and engineering leaders with
+[00:08:56] their different problems. Next, we'll jump onto
+[00:08:58] the different cloud offerings that we have on AWS.
+[00:09:02] But before I jump to that, I want to mention
+[00:09:04] It's the same Cloud model, it's the same price
+[00:09:07] per token, and all of this lands on the AWS bill.
+[00:09:12] So the first offering is, of course, you
+[00:09:14] might already know, Cloud in Amazon Bedrock.
+[00:09:17] This is an API, and AWS is the data processor.
+[00:09:23] So you can embed Cloud, embed Bedrock into
+[00:09:28] the product, and also it integrates with
+[00:09:30] popular cloud applications like cloud code and
+[00:09:33] cloud desktop.
+[00:09:35] It also comes with the other bedrock
+[00:09:38] features like it has regional endpoints to
+[00:09:40] support local data residency requirements.
+[00:09:43] It supports private connectivity through
+[00:09:46] VPC endpoints so that the inference calls does
+[00:09:49] not traverse public internet. It is also
+[00:09:52] integrates with Amazon bedrock guardrails.
+[00:09:56] And it also shows up on your AWS build.
+[00:10:00] The next offering is Cloud Platform on AWS.
+[00:10:05] It is also an API, but this time
+[00:10:08] Anthropic is the data processor.
+[00:10:11] And in return, you get the full Cloud features,
+[00:10:15] whatever exists today and whatever is
+[00:10:18] coming in future. So it includes Web Search,
+[00:10:21] Files API, Cloud Managed Agent, Structured
+[00:10:23] Outputs, and again, whatever is coming up next.
+[00:10:27] It also lands up on your AWS
+[00:10:30] bill as consumption units.
+[00:10:32] The last one is not an API. It is
+[00:10:36] the full suite of Cloud applications.
+[00:10:38] It's called Cloud Enterprise, and
+[00:10:40] it is available on AWS Marketplace.
+[00:10:43] In this case, also, Anthropic is the
+[00:10:45] data processor, and it comes with
+[00:10:48] the full suite of CLAWD applications,
+[00:10:50] whatever exists today, chat, co-work, code,
+[00:10:53] design, science, and whatever is coming up next.
+[00:10:58] It comes with single sign-on, skim, and
+[00:11:02] all the built-in connectors, skills, and
+[00:11:04] plugins that are shipped by Anthropic.
+[00:11:07] The pricing is $20 per user
+[00:11:10] per month plus consumption.
+[00:11:13] So these are the three offerings, But you might be
+[00:11:17] wondering, there are three offerings now. How do
+[00:11:19] I choose which one of these offerings is the right
+[00:11:23] offering for my use case? And when the customers
+[00:11:26] ask me this question, I don't start with a feature
+[00:11:28] comparison. I start with this simple question.
+[00:11:31] Can this workload go to Anthropic as the data
+[00:11:36] processor? If the answer is yes, then you have two
+[00:11:38] options, depending on the use case. If your use
+[00:11:41] case is like David, which wants all the Cloud
+[00:11:46] platform features, but wants to embed Cloud into the
+[00:11:50] customer assistant or the product or solution
+[00:11:52] you are building, then you need access to an API.
+[00:11:55] Then the right solution for
+[00:11:56] you is Cloud platform on AWS.
+[00:11:58] But on the other hand, if your requirement
+[00:12:01] is like that of Priya, where you want the
+[00:12:03] applications for internal productivity,
+[00:12:06] then you need the built-in applications.
+[00:12:09] and then Cloud Enterprise on AWS Marketplace
+[00:12:13] might be the right solution for you.
+[00:12:15] But if the answer is no,
+[00:12:17] that means you need AWS as the data processor and
+[00:12:21] then your solution is Cloud in Amazon Bedrock.
+[00:12:25] You can embed Bedrock into the product and solution
+[00:12:29] you are building and also Cloud Code and Cloud
+[00:12:33] Desktop works with Bedrock, integrates with Bedrock.
+[00:12:37] This is what Aisha wanted.
+[00:12:41] Now, I'll describe each of these offerings one
+[00:12:44] at a time, starting with plot platform on AWS.
+[00:12:47] The simplest way to describe plot platform on
+[00:12:50] AWS is it is the full plot platform feature
+[00:12:55] that you would get in Anthropic Direct,
+[00:12:58] but accessed through your AWS account,
+[00:13:01] and it integrates with AWS IAM also.
+[00:13:04] So what do you get in that?
+[00:13:07] On the build side, you get the messages API,
+[00:13:09] you get streaming and batch support,
+[00:13:11] you get inbuilt prompt caching.
+[00:13:13] On the tool side, you get web search, web fetch,
+[00:13:17] core execution, files API, structured outputs,
+[00:13:20] and not an exhaustive list, and whatever exists
+[00:13:24] today and whatever is coming in the future. And
+[00:13:26] on the agent side, you have cloud-managed
+[00:13:28] agents, you have agent skills, and MCP connectors.
+[00:13:32] Underlying this, cloud platform on AWS is hosted on
+[00:13:36] AWS infrastructure it integrates with AWS IAM in
+[00:13:41] addition to the API keys that is available in cloud
+[00:13:44] platform it also the backend is AWS marketplace
+[00:13:48] so you procure this through AWS marketplace it lands
+[00:13:51] on your AWS bill all the API calls are logged in
+[00:13:55] CloudTrail and it supports private link for end-to
+[00:13:59] -end private connectivity so that the inference calls
+[00:14:01] don't have to and traverse the public internet.
+[00:14:07] This is how it looks in code and almost
+[00:14:10] nothing changes from Anthropic Direct.
+[00:14:13] What you have to do is you have to
+[00:14:14] download the Anthropic SDK with AWS Extra
+[00:14:18] and instead of Anthropic Client,
+[00:14:20] you use Anthropic AWS Client
+[00:14:23] and you initialize that with three parameters,
+[00:14:26] API Key,
+[00:14:28] AWS Region, and Workspace ID and all three
+[00:14:31] you will get from the aws console now
+[00:14:34] take a look at the messages.create part
+[00:14:38] nothing changes there is the same model id same
+[00:14:42] request shape same response shape so if or when
+[00:14:47] you are migrating from anthropic direct
+[00:14:50] cloud platform to cloud platform on aws
+[00:14:53] you just need to replace the anthropic client with
+[00:14:57] anthropic aws client and use those three
+[00:14:59] parameters. Nothing else in the code changes, period.
+[00:15:07] Remember David's requirement?
+[00:15:09] He was building a customer assistant which
+[00:15:12] acts. So that means he was building an agentic
+[00:15:16] customer assistant. So when an agent
+[00:15:18] acts, someone has to manage the agentic loop.
+[00:15:23] And sometimes it runs for minutes,
+[00:15:25] sometimes Sometimes it can run for hours,
+[00:15:27] sometimes it can run for even days.
+[00:15:30] Someone also has to manage the sandbox
+[00:15:34] environment where the agent will run.
+[00:15:36] You also have to manage the state between the turns.
+[00:15:41] You also have to manage the tool run time and you
+[00:15:46] have to keep this entire thing patched and running.
+[00:15:50] And that's what Cloud Managed Agent is.
+[00:15:54] so it's a managed agentic loop where
+[00:15:57] Anthropic manages the loop for you
+[00:15:59] and you just get an environment for the
+[00:16:02] agent where the agent can do the agentic
+[00:16:05] tasks like reading files, tool call, etc.
+[00:16:09] and this is how it looks in code
+[00:16:12] the same Anthropic AWS client but this time
+[00:16:16] it is agents.create so you define the agent
+[00:16:19] and this is where you put the model ID, system
+[00:16:22] prompts the required tools, you define an environment
+[00:16:26] for the agent. This is where the agent will run.
+[00:16:28] It can be an anthropic -hosted cloud environment,
+[00:16:33] or it can also run in your self-hosted environment
+[00:16:37] as a sandbox, and the agentic loop will talk to it.
+[00:16:41] You can then, after you define
+[00:16:43] the agent and the environment,
+[00:16:45] you define a session. A session is that
+[00:16:48] agent running in that environment. right?
+[00:16:51] It's an agent working on a specific task.
+[00:16:53] And then you define events where you talk to the
+[00:16:58] agent, right? You can stream progress back, you
+[00:17:00] can steer it mid-run, you can interrupt it. So
+[00:17:03] event is a way how you interact with the session.
+[00:17:10] And you can also define cloud-managed agents
+[00:17:14] in a declarative fashion as a code, like you
+[00:17:17] are used to defining infrastructure as a code.
+[00:17:20] So the way you can define the Cloud Managed Agents,
+[00:17:24] the agent definition as a markdown file, you can put
+[00:17:29] it in the repo, you can define the environments as a
+[00:17:32] .EML file, put it in the same repo, and then you can
+[00:17:36] execute and apply. And once you execute and apply,
+[00:17:40] it will generate a plan, you review the plan, and you
+[00:17:44] approve the plan. And once you do so, it will generate
+[00:17:47] an agent ID, which will be stored in a log file,
+[00:17:51] clodlog.json. So when you create the agent next time,
+[00:17:55] so instead of creating a new one, it will
+[00:17:57] update the existing one. So that's very,
+[00:18:00] very helpful for the CICD processes as well.
+[00:18:06] Now, let's summarize Cloud Platform on AWS and see
+[00:18:11] how it meets David's requirement. Quick recap,
+[00:18:15] David was the VP of product at an e-commerce company.
+[00:18:19] So Cloud Platform on AWS is the right offering
+[00:18:22] to embed into the customer assistant he was
+[00:18:24] building. And this is because he gets all the full
+[00:18:28] Cloud API features, web search, files, API skills.
+[00:18:33] All the new models and features typically
+[00:18:35] land on the same day as it launches on
+[00:18:39] Anthropic Direct. It also, the same features
+[00:18:41] also launches on Cloud Platform on AWS.
+[00:18:44] David gets the same developer
+[00:18:47] experience like Anthropic Direct.
+[00:18:50] It is transacted through AWS Marketplace,
+[00:18:53] lands on the same AWS bill and
+[00:18:57] contributes towards the AWS commit.
+[00:19:00] He gets an API which he can embed
+[00:19:03] into the customer assistant product.
+[00:19:05] And last but not the least, he gets cloud managed
+[00:19:08] agents where he can build the agentic customer
+[00:19:11] assistant with a lean ops team because
+[00:19:13] Anthropic will manage the agentic infrastructure,
+[00:19:17] the agentic loop, and the harness on his behalf.
+[00:19:21] The next offering that I want to take you
+[00:19:24] through is Cloud Enterprise in AWS Marketplace.
+[00:19:27] So it is a full suite of Cloud applications.
+[00:19:31] Chat code, co-work, design, and they're
+[00:19:35] also launching a lot of new applications.
+[00:19:39] You get these applications across all surfaces,
+[00:19:42] desktop web mobile and slack you also get
+[00:19:46] all the built-in skills connectors and plugins
+[00:19:49] and on the governance side you have sso you have skim
+[00:19:53] you get an admin console which you can use to add
+[00:19:56] and delete users which you can use to allow models
+[00:20:00] allow certain tools set a threshold for the effort level
+[00:20:04] you can also define roles there you can use role
+[00:20:08] based access control you also get access to audit logs
+[00:20:11] and you also get access to compliance API which you
+[00:20:14] can use to programmatically embed into the other
+[00:20:18] tool to understand what happened what chat happened or
+[00:20:22] what what users activity happened under the underlying
+[00:20:26] it's you it's procured through AWS marketplace and
+[00:20:29] it lands on the AWS bill and this is not an exhaustive
+[00:20:34] list but this is to give you an idea that you get
+[00:20:38] all the Cloud applications in Cloud Enterprise on
+[00:20:42] AWS Marketplace like you get in Cloud Enterprise Direct.
+[00:20:45] So it's chat, co-work, Cloud code, Cloud design,
+[00:20:48] Cloud science, Cloud security, and much, much more.
+[00:20:54] It also comes with all the built-in skills. Skills
+[00:20:57] is a way to tell Cloud how to do a task like how
+[00:21:01] you would have done it. It comes with built-in
+[00:21:05] skills. These are the skills shipped by Anthropic.
+[00:21:08] Not an exhaustive list but these are some
+[00:21:10] of the common skills but you know you
+[00:21:13] can also build your own skills and use it.
+[00:21:17] It also comes with connectors. Connectors are a way
+[00:21:20] to connect to remote MCP servers and so you know it
+[00:21:26] comes with a lot of built -in connectors like the ones
+[00:21:28] you connect to Microsoft 365, Slack and many more.
+[00:21:33] Plugins is skills plus connectors plus
+[00:21:36] slash commands. It's that package.
+[00:21:38] So Anthropic ships a lot of plugins like it has shipped
+[00:21:42] plugins for retail, it has shipped plugins for
+[00:21:45] finance, so it also comes with all the plugins built in.
+[00:21:51] So let's summarize Cloud Enterprise in
+[00:21:54] AWS Marketplace through the lens of Pria.
+[00:21:56] Quick recap, Pria was technology leader at a large
+[00:22:01] enterprise and Cloud Enterprise on AWS marketplace might
+[00:22:04] be the right offering for her because she gets all
+[00:22:08] the cloud applications code core design science security
+[00:22:12] and whatever is coming next she gets for the whole
+[00:22:16] workforce across different surfaces desktop web
+[00:22:19] mobile slack she gets all the built-in connectors and
+[00:22:24] plugins and skills as part of it on the authentication
+[00:22:29] side she gets single sign -on scheme domain capture.
+[00:22:34] And on the governance side, she gets admin console,
+[00:22:37] she gets audit logs, she gets access to compliance API.
+[00:22:42] And on the billing and procurement side, it's
+[00:22:46] transacted through AWS Marketplace, lands on AWS
+[00:22:50] bill, and contributes towards the AWS commit.
+[00:22:54] With that, I'll hand it over to Nirmal to
+[00:22:58] take us through Claudine-Amazon-Bedrock.
+[00:23:03] Thanks, Ayn.
+[00:23:07] So that was David and Priya,
+[00:23:10] now Ayesha.
+[00:23:13] And her job is the hardest,
+[00:23:15] no offense to David and Priya.
+[00:23:17] Her requirements
+[00:23:25] are clinical product with sensitive
+[00:23:28] data and compliance needs.
+[00:23:32] and an auditor whose first question
+[00:23:34] is, who processes the data?
+[00:23:37] And answer,
+[00:23:38] Claude in Amazon Bedrock,
+[00:23:40] served and governed by AWS,
+[00:23:43] and AWS is the data processor.
+[00:23:47] Her requirement is not just the model.
+[00:23:49] Her requirements are multilayered.
+[00:23:51] She wants to use the model. She
+[00:23:53] wants to bring her data to the model.
+[00:23:56] And then all the compliance needs plus agent
+[00:23:59] that she wants to build for her clinical product,
+[00:24:01] and the control around it and that's what amazon
+[00:24:05] bedrock is essentially in three layers it serves
+[00:24:08] all her requirement first models the cloud
+[00:24:12] models are available in amazon bedrock along with
+[00:24:15] models from other leading provider in model catalog
+[00:24:19] you can go and pick any model of your choice
+[00:24:22] with built-in inference and monitoring next it provides
+[00:24:27] knowledge base where you can hook up your data,
+[00:24:30] and then also use different features for data safety.
+[00:24:34] Third, agents.
+[00:24:37] For all the agent core in Amazon Bedrock is
+[00:24:41] available, where you can use agent core to
+[00:24:44] build agent with any model and any framework.
+[00:24:47] And all these layers underpinned with the common
+[00:24:51] AWS control that you use for other AWS services
+[00:24:54] such as IEM, Identification Identity Management,
+[00:24:59] Guardrails,
+[00:25:01] all the logs through CloudTrail.
+[00:25:07] So her first requirement, data residency.
+[00:25:10] First question, where the data runs?
+[00:25:13] And that's where Amazon provides you the
+[00:25:17] service in 35 AWS regions. It's available today
+[00:25:21] in in five geolocations, including GovCloud,
+[00:25:26] for any person who need higher
+[00:25:30] compliance needs, such as FedRAMP.
+[00:25:34] You can use model with three scope of APIs.
+[00:25:37] We call them in-region, geo, and global.
+[00:25:41] When you use in-region API, the calls and data stays
+[00:25:45] within one AWS region. When you use geo, the call
+[00:25:49] stays within geo, such geos such as US or EU or
+[00:25:53] Australia and we'll see in a demo one of the geo location
+[00:25:56] that we will use and when you use global the call
+[00:26:01] can go to any AWS region global provides you the
+[00:26:05] best service availability and the most capacity next
+[00:26:12] data data residency now she need to bring the data to
+[00:26:18] the model And for that, for Cloud, that means
+[00:26:21] knowledge base and RAG, Retrieval Augmented Generation.
+[00:26:25] You use RAG with knowledge base to hook up your data
+[00:26:30] and your model stays the same. But when you invoke the
+[00:26:33] model on the fly, the knowledge base basically, it
+[00:26:38] grounds your questions answer into the data that has been
+[00:26:41] provided. The model stays the same, knowledge base
+[00:26:44] does the heavy lifting including ingestion, retrieval
+[00:26:48] and also citation so you know
+[00:26:49] where the data is coming from.
+[00:26:55] Next, now data is hooked up to her model, now next
+[00:26:58] is the data safety, how to make the response safe,
+[00:27:01] how to make the data safe and that's what bedrock
+[00:27:04] guardrail is. It allows you to block sensitive content,
+[00:27:09] sensitive topic, and prompt attacks.
+[00:27:12] You can block a topic just by describing it
+[00:27:16] in plain language or also with some keywords.
+[00:27:20] Most important to ISA, the sensitive information.
+[00:27:25] Guardrail will allow you to block sensitive information
+[00:27:28] such as customer identification numbers. it will
+[00:27:33] redact all those content and most of all when the data is
+[00:27:38] grounded automated reasoning check ensures that all
+[00:27:40] answers are correct and safe before actually it reaches
+[00:27:44] to the user so incorrect answers user never sees them
+[00:27:49] and your organization can apply the guardrail
+[00:27:53] on the your admin can apply the guardrail on
+[00:27:55] organization account so what that means is no
+[00:27:59] app which is running with that account can bypass
+[00:28:03] the guardrail. Guardrail is always applied,
+[00:28:05] and that's where your security becomes robust.
+[00:28:10] So now,
+[00:28:12] we brought in the data to model.
+[00:28:14] Now we're going to invoke the model.
+[00:28:16] How do I invoke the model with Cloud in Amazon
+[00:28:18] Bedrock? You have three ways to invoke the model.
+[00:28:21] We'll go through it. One is Invoke
+[00:28:23] Model, Converse, and Message API.
+[00:28:26] Invoke Model gives you the most flexibility.
+[00:28:29] In the invoke model, you use AWS SDK, and it gives
+[00:28:34] you the most flexibility in the sense that you
+[00:28:36] are writing the request the way Claude defines
+[00:28:39] it. So you have control to the every setting and
+[00:28:41] feature that models need, and you decide what you
+[00:28:44] want to pass on, what you want to, all the choices.
+[00:28:47] So you get the full control of your payload.
+[00:28:51] You can see how the code looks in the side.
+[00:28:54] All you have to do is use the AWS SDK and then pass
+[00:28:58] on the model ID. You can see the model ID that I'm
+[00:29:00] using has an EU prefix, that's basically the data
+[00:29:05] residency. We'll look at that in our demo in a bit.
+[00:29:09] So next is Converse. The difference is Converse,
+[00:29:14] if your application can use multiple model,
+[00:29:17] Converse is the way to go. It gives you the same
+[00:29:21] API structure for all the models. So switching
+[00:29:24] to model is just one change. You just change the
+[00:29:27] model ID, and you can switch to different model.
+[00:29:30] So that's when the apps that need multi
+[00:29:33] -model requirement, they will use Converse.
+[00:29:36] The third approach is messaging API.
+[00:29:38] Messages API,
+[00:29:40] the structure is dictated by Anthropic.
+[00:29:43] It's the same structure API shape that you will
+[00:29:46] use if you are working with Anthropic on their
+[00:29:48] first-party platform or with Cloud platform on AWS.
+[00:29:54] Same code, if you want to use Cloud in
+[00:29:57] Bedrock, you just point it to Cloud in
+[00:29:58] Bedrock, you don't have to rewrite the code.
+[00:30:00] Same code, three different platforms.
+[00:30:03] That's what the Flexibility Message API provides.
+[00:30:06] So if your team is Cloud first
+[00:30:08] development, then this is the way to go.
+[00:30:14] So now that was about the product.
+[00:30:16] Now we will talk about her people.
+[00:30:18] she type of workforce one developer other analyst
+[00:30:24] developer need to use cloud code our analyst need
+[00:30:28] to use cloud desktop here where it all comes together
+[00:30:34] their developer the both type of their workforce
+[00:30:38] they're going to use company login and when they
+[00:30:42] log in it connects to AWS IAM identity center
+[00:30:46] which gives them a short -term keys. Each developer or
+[00:30:49] each person gets their own keys, no shared keys.
+[00:30:52] All the traffic when they interact with Amazon
+[00:30:55] bedrock, all the traffic will traverse through private
+[00:31:00] network in VPC to the bedrock in Ayesha's account
+[00:31:06] in her choice of region such as here U-West1.
+[00:31:11] traffic never goes to public network never to
+[00:31:16] anthropic on the left you will see the only
+[00:31:18] anthropic component here is the admin console
+[00:31:21] which is used only to push the settings to the
+[00:31:25] desktop never prompt or response so aws is the
+[00:31:30] data processor now let's focus on cloud code
+[00:31:35] Cloud Code and Amazon Bedrock.
+[00:31:37] You start with a setup file.
+[00:31:40] It's a one-time setup. You configure
+[00:31:42] it by providing your AWS credentials,
+[00:31:45] reason of choice, and you hook up a model.
+[00:31:48] One tip,
+[00:31:50] you can pin the model config to a certain model so
+[00:31:53] that every employee in your company is using the same
+[00:31:57] model and nothing changes until you actually decide.
+[00:32:02] Your admin.
+[00:32:04] You can do all those settings and then push
+[00:32:07] the setting file to all the laptops in your
+[00:32:11] organization with just one click. We'll
+[00:32:14] see that in a demo how easy it is to set up.
+[00:32:16] So in that way, every developer
+[00:32:18] is getting common experience.
+[00:32:20] And underpinning all these, you get, you
+[00:32:23] know, same IAM policy, same guardrail, and all
+[00:32:27] the logs are getting logged in CloudTrail.
+[00:32:36] we have seen for the other product
+[00:32:39] you are being charged for just the token that you use
+[00:32:43] not for per user license
+[00:32:47] and you get one AWS bill consolidated
+[00:32:51] so here we'll see how easy it is to
+[00:32:54] use cloud code with Amazon Bedrock
+[00:32:58] in this demo.
+[00:33:00] So we'll start from Bedrock
+[00:33:01] console and we'll go all the way to
+[00:33:04] developer's laptop.
+[00:33:05] This is the model catalog where you can see all the
+[00:33:08] models available. You can pick a model, you can see
+[00:33:11] all the details including who is the provider, the
+[00:33:14] model ID, what kind of features the model provide and
+[00:33:19] you can see the inference type. That's basically what
+[00:33:21] dictates the data residency, cross-region inference.
+[00:33:27] So, we'll use one of those cross-region inference.
+[00:33:32] You can look at all the inference IP
+[00:33:34] that are available to you on the left.
+[00:33:37] Here you can see you have inference IDs such as APAC,
+[00:33:41] AU specific inference ID,
+[00:33:43] US specific inference ID.
+[00:33:45] We're going to use for ISRA's
+[00:33:48] requirement is EU and AU.
+[00:33:51] So we're going to pick one of the examples here. we're
+[00:33:53] going to use AU Enthropy Cloud model and let's test
+[00:33:57] that model in our playground just to see how it works.
+[00:34:05] So you can access the playground from the
+[00:34:07] left map. This is our model picker where you
+[00:34:10] can pick all the models. We have picked Sonnet
+[00:34:12] 4.6. We're gonna just ask one questions,
+[00:34:16] joke asked, joke provided. You can look at the
+[00:34:19] latency in within less than a second you have the
+[00:34:21] response in. You can look at all the you know how much
+[00:34:24] your input token was consumed and how much output
+[00:34:28] token was used for the process. You can look at on
+[00:34:31] the right side on the top all those information.
+[00:34:36] Then next now we will use that
+[00:34:39] AWS profile model with Cloud Code.
+[00:34:44] I start with my AWS credential
+[00:34:47] which is there on my laptop.
+[00:34:48] I'm going to log in into cloud code and
+[00:34:52] I'm going to pick, instead of cloud,
+[00:34:56] I'm going to pick Amazon Bedrock.
+[00:34:59] I saved my setting, I provided my AWS credential,
+[00:35:04] it picks the model of choice and then I restart.
+[00:35:10] Once I restart, you can see now in the banner. It's
+[00:35:16] connected to Amazon Bedrock. It's using Opus 5 model.
+[00:35:20] Let's do a quick test. I'm gonna give it a small job
+[00:35:23] where I build a Python code for Toodoo application.
+[00:35:27] That's building the application.
+[00:35:29] While it's running, let me explain you
+[00:35:31] what's happening in the background.
+[00:35:34] It has built a plan and executing
+[00:35:39] that plan. And as part of that,
+[00:35:41] Cloud Code is going to execute multiple calls. We
+[00:35:44] call them term. Each term is a call to bedrock.
+[00:35:48] So each of those calls is actually going to the
+[00:35:51] bedrock and being authenticated with my AWS credentials
+[00:35:54] that I had provided earlier. And all those calls are
+[00:35:58] being logged on the bedrock side with CloudTrail.
+[00:36:02] we saw it ask for a question those are the settings
+[00:36:06] that admin has configured admin can change
+[00:36:09] those permissions and then push all those permissions
+[00:36:12] to the whole developer group so that everybody
+[00:36:16] has common experience and developer stage in
+[00:36:18] control so now it's also building a test suite same
+[00:36:28] question asked question answered doing
+[00:36:46] all the real work that is happening on
+[00:36:49] your local desktop and all the calls
+[00:36:52] is only going to the Amazon bedrock.
+[00:36:55] Prompts goes to the bedrock, locks and everything,
+[00:36:58] history, all will stay on your desktop.
+[00:37:04] It has built the application, now
+[00:37:06] it's going to test the application.
+[00:37:21] Behind the scene,
+[00:37:22] CloudTrail is logging all these events in its
+[00:37:26] history, so you can access the event history
+[00:37:28] management in CloudTrail and actually see all the
+[00:37:31] API calls that has been made, who has made them,
+[00:37:35] that's your auditor or security person.
+[00:37:38] Now we saw the setting now we
+[00:37:41] have this is the admin view.
+[00:37:42] Here we are we're gonna use cloud apps gateway to
+[00:37:47] configure the similar setting file that we did manually
+[00:37:50] and we're gonna push that to the whole developer group.
+[00:37:55] So just one just one command and now the whole
+[00:37:59] developer group is using the same model that your
+[00:38:01] company had decided to use and approved as you
+[00:38:05] can see in the banner it's connected next time
+[00:38:09] once the setting has been pushed developer is
+[00:38:12] this is developer experience they are coming in
+[00:38:14] they are logging into it to use the cloud when
+[00:38:23] they are logging in they are getting the
+[00:38:25] short-term keys that we talked about earlier
+[00:38:27] and you can see in the banner it's configured
+[00:38:30] to Amazon Bedrock using Opus 5.5 now
+[00:38:40] okay admin can also set other type of configurations
+[00:38:43] such as you know model tools or spending budget here
+[00:38:48] we're going to show you an example of setting the
+[00:38:50] spending budget $50,000 at organization level you
+[00:38:54] can admin can also set per account limit which is $5
+[00:38:57] ,000 or for a group of people so spending budget has
+[00:39:02] been set just validating what kind of budget applies
+[00:39:08] and all these settings had been
+[00:39:10] pushed to your whole organization.
+[00:39:12] That's it,
+[00:39:23] $5,000 for the account, $50 ,000 for the organization.
+[00:39:30] So that was cloud code. Now
+[00:39:32] let's focus on cloud desktop.
+[00:39:35] With cloud desktop you get a admin console.
+[00:39:39] There if you noticed with cloud code you has the
+[00:39:42] cloud app gateway through which you configured the
+[00:39:44] cloud code for cloud desktop you have an admin
+[00:39:47] console where you can go and configure the it to talk
+[00:39:50] to Amazon Bedrock and also pick connectors models
+[00:39:53] tools spending budget limits once you have configured
+[00:39:59] the model your employee when they login the call
+[00:40:04] is using their individual employee credentials.
+[00:40:09] It's one app for three interface, chat, co-work,
+[00:40:13] code, chat to question -answer, co-work for more
+[00:40:16] complex workflow, and code for cloud code on
+[00:40:21] their desktop.
+[00:40:25] And these are all underpinned by the same AWS
+[00:40:28] bill, you are only being charged for the model
+[00:40:31] token you use, not for the seat or user license.
+[00:40:36] so we'll see again in this demo how to
+[00:40:38] configure cloud code using admin console and
+[00:40:43] also how to apply guardrail for data safety
+[00:40:51] so similarly we start with AWS credentials the AWS
+[00:40:56] profile that every developer has on their desktop.
+[00:41:02] This is the admin view.
+[00:41:05] I have configured it to talk to bedrock.
+[00:41:09] You can pull the setting and actually here
+[00:41:12] in this UI you can go and choose the
+[00:41:16] model. This is my AWS profile credentials.
+[00:41:19] I'm gonna hook my cloud code desktop.
+[00:41:27] I I provided my aws credentials I
+[00:41:30] picked the model that I want to use
+[00:41:32] and you can see on that up top it's it's
+[00:41:36] mentioning that you are using bedrock
+[00:41:39] similarly we'll just give it a quick question
+[00:41:41] you know tell me a joke joke asked joke answered
+[00:41:48] now cloud code in the app similar to what we did there
+[00:41:53] I'm gonna quickly ask it to build an app to do app
+[00:41:56] now similar experience behind the scene what is
+[00:41:59] happening is individual calls are traveling to Amazon
+[00:42:02] Bedrock and being authenticated with the credentials that
+[00:42:06] I had picked in my setting earlier testing the app
+[00:42:20] similarly all the control supplies I am guardrail
+[00:42:25] logging through cloud trails now I'm gonna pick AU profile
+[00:42:31] to show how to use AU with you know the geolocation
+[00:42:34] with cloud desktop so here in my admin console I
+[00:42:42] have selected which region I want to use which is Sydney
+[00:42:45] in Australia and then I can add my choice of inference
+[00:42:50] profile I have added AU now my user doesn't need
+[00:42:54] to know what the inference profile is what the IP is
+[00:42:56] and all those I give them a user friendly name which
+[00:42:59] they are more familiar with I will apply the change
+[00:43:03] Relaunch Cloud, and now my Cloud desktop is ready to
+[00:43:08] talk to Sydney Influence Profile in Amazon Bedrock.
+[00:43:15] The experience stays the same.
+[00:43:17] The data, the calls, all will be limited
+[00:43:21] to AU geolocation. It means it will only go
+[00:43:25] to either Sydney or Melbourne. Those are
+[00:43:27] the two AWS region within that geolocation.
+[00:43:30] now let's apply a guardrail to what we did
+[00:43:34] guardrail if you remember it blocks harmful content
+[00:43:39] and a choice of your topics I have already
+[00:43:42] built a guardrail here that's going to block
+[00:43:45] investment recommendations I'm going to open my
+[00:43:48] admin console I'm going to hook that with this
+[00:43:53] guardrail. So I have that guardrail details.
+[00:43:56] I have applied it. Now we'll
+[00:43:59] see how it works in practice.
+[00:44:00] I ask the same question, jokes,
+[00:44:04] it answers. Now I'm going to
+[00:44:06] ask investment related questions
+[00:44:09] blocked by the guardrail.
+[00:44:11] Same guardrail applied to all organization,
+[00:44:15] all app running within your account.
+[00:44:20] So let's look at how Claude in Amazon
+[00:44:23] Bedrock meets all of Aisha's needs.
+[00:44:27] First, her requirements.
+[00:44:30] Clinical products.
+[00:44:32] Sensitive data.
+[00:44:34] Who is the data processor?
+[00:44:36] Answer, AWS.
+[00:44:39] The data stays in the respective
+[00:44:42] geolocation. EU data stays in EU.
+[00:44:44] Australia data stays in Australia.
+[00:44:47] Data travels through private link on
+[00:44:50] VPC, never goes to public internet.
+[00:44:54] For her compliance, Bedrock has HIPAA and SOC too.
+[00:44:59] For her auditor and security,
+[00:45:02] we have all the calls being logged in
+[00:45:03] CloudTrail and all the responses are
+[00:45:07] being safeguarded through guardrails.
+[00:45:10] Same cloud being used by her clinical
+[00:45:12] product and by her employee, developer,
+[00:45:16] as well as analyst.
+[00:45:21] But here is the twist. We talked
+[00:45:23] about David, Priya and Aisha.
+[00:45:26] Three different person, three different use case.
+[00:45:30] But they all work at same company.
+[00:45:32] When their CEO decided to start the AI program,
+[00:45:36] the intention was to pick one AI platform, but
+[00:45:41] there isn't one that meets the need of everyone.
+[00:45:44] In practice,
+[00:45:46] the most common answer is hybrid. You decide
+[00:45:49] which platform to use workload by workload.
+[00:45:53] For Aisha, her clinical products and her developer
+[00:45:57] and analyst runs use Cloud in Amazon Bedrock.
+[00:46:02] For David, his customer assistant app and
+[00:46:07] agents, runs in Cloud Platform on AWS.
+[00:46:12] For Priya,
+[00:46:14] she has bought Cloud Enterprise from AWS Marketplace.
+[00:46:19] Three different products, three different
+[00:46:21] ways to use Cloud with one question to answer,
+[00:46:25] who can be the data processor?
+[00:46:27] However, it doesn't feel like
+[00:46:28] three different products.
+[00:46:30] It's common experience underpinned
+[00:46:32] by same identity fabric,
+[00:46:35] one company login, one network, and
+[00:46:38] one consolidated bill served by AWS.
+[00:46:43] So you decide workload by workload. One common AI
+[00:46:47] platform is how most of the enterprise AI program fails.
+[00:46:51] But to be fair to David,
+[00:46:53] not all the features are available on day
+[00:46:57] one of the launch in Amazon Bedrock. That's
+[00:46:59] why David is using Cloud Platform and AWS,
+[00:47:02] for example, for the Cloud Managed Agent.
+[00:47:05] But all the features that are important to our
+[00:47:07] enterprise customer, we strive to make it
+[00:47:10] available in Amazon Bedrock as soon as possible.
+[00:47:13] For example,
+[00:47:14] yesterday, we made Cloud Managed
+[00:47:17] Agent available in public preview.
+[00:47:19] Now, Aisha can also use Cloud Managed Agent, but
+[00:47:22] within her own trust boundaries through Amazon Bedrock.
+[00:47:26] So if you try it for yourself, you can
+[00:47:30] try our code samples, which are ready to
+[00:47:32] run examples for cloud platform on AWS,
+[00:47:35] Bedrock and Cloud Code.
+[00:47:38] Our workshops are available run by Anthropic and
+[00:47:42] AWS. We'll leave it up to you scan later also.
+[00:47:47] Yeah, so with that, I thank you for spending
+[00:47:51] your hour with us and I will love to connect
+[00:47:54] with you. So please find us on LinkedIn.
+[00:47:57] We'll be around to answer any questions. We would
+[00:48:00] love your feedback for this session. So please help
+[00:48:03] complete the session survey in your mobile app.
+[00:48:05] Thank you.

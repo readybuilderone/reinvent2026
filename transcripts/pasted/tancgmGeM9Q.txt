@@ -1,0 +1,1047 @@
+# Automate AI governance and risk management with John Deere
+# URL: https://www.youtube.com/watch?v=tancgmGeM9Q
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Good afternoon, everyone. Thank you for
+[00:00:02] being here. I know it's maybe the latest
+[00:00:04] session of your day, but thanks for joining.
+[00:00:07] It's a pretty cool session. We're going to talk
+[00:00:11] about AI governance and risk management, and
+[00:00:13] it's my absolute pleasure to have Carl Kubelski,
+[00:00:18] Executive Director of Enterprise Data and Architecture
+[00:00:22] at John Deere. Do you want to introduce yourself,
+[00:00:25] Carl? Awesome. Absolutely. Thank you so much, Sego. Hey,
+[00:00:27] all. Thanks for being here. My name is Carl Kabalski
+[00:00:29] and Sego already talked about my title. One of the
+[00:00:32] fun things I get to do is help build our AI platforms.
+[00:00:35] Inside of our AI platforms, we have some, I think,
+[00:00:38] pretty compelling governance capabilities that we've
+[00:00:40] built out on top of AWS, inspired by work we've done
+[00:00:43] with Sego and her team and the Ari product that you'll
+[00:00:46] hear a little bit about as we get into the session.
+[00:00:48] Perfect.
+[00:00:49] And by the way, I forgot to present myself. So I'm
+[00:00:52] Sego. I'm a principal scientist in the FDE
+[00:00:55] organization, and I'm leading everything related to
+[00:00:58] responsible AI and agentic governance in the FDE org.
+[00:01:05] Before we go into the detail,
+[00:01:08] Carl, we're going to show a little, a small video,
+[00:01:11] short video of John Deere. Do you want to introduce it?
+[00:01:13] Yeah, that'd be great. You know, I always like to
+[00:01:15] just tell our story a little bit through our products
+[00:01:17] and really help ground folks in where we are as a tech
+[00:01:21] company and I think this video does a nice job of uh
+[00:01:23] of laying the table or setting the table so let's go
+[00:01:30] it's a classic tech startup origin
+[00:01:33] story as familiar as it is improbable
+[00:01:38] a gifted young inventor heads
+[00:01:41] into his backyard garage
+[00:01:44] looking to change the world and
+[00:01:52] unleashes a company that never stops changing it.
+[00:02:00] Leap forward a few chapters and you'll meet
+[00:02:02] a 36-eyed robot programmed to protect the
+[00:02:05] Earth who's hitching a ride from a roving
+[00:02:07] supercomputer with links to outer space.
+[00:02:10] And as they head towards the next big horizon,
+[00:02:14] you can't help but think, What a wild ride we're
+[00:02:17] all on, and have been for nearly 200 years.
+[00:02:22] Artificial intelligence with an eye for protecting
+[00:02:24] natural resources? Yeah, that's an actual thing. But how
+[00:02:29] about a loader that can distinguish between these
+[00:02:31] faster than you just did to protect the most precious
+[00:02:35] resource of all? And yeah, we're digging into that too.
+[00:02:39] Partnering with rocket scientists and taking to
+[00:02:42] the heavens to take on Earth's biggest challenges.
+[00:02:46] Sure, batteries that can propel a minivan
+[00:02:48] are cool, but can we give it up for battery
+[00:02:50] tech that can literally move Earth forward?
+[00:02:54] Which is how we got to be the original
+[00:02:56] tech startup in the first place.
+[00:02:59] By relentlessly innovating on behalf of
+[00:03:02] humanity to bring the essentials of life
+[00:03:06] to every life.
+[00:03:09] We run for all. Thank
+[00:03:19] you so much for sharing this video. So maybe can you
+[00:03:23] recap a little bit about what we saw right now and what
+[00:03:26] we are talking about right now? Absolutely. One of
+[00:03:28] the things I took away, what a wild ride we're on. I
+[00:03:31] think that feels truer now than it ever has with generative
+[00:03:34] AI and what we see with the explosion of agents.
+[00:03:38] The way I like to think about it,
+[00:03:39] 190, almost 200 years of innovation.
+[00:03:41] We do innovate on behalf of humanity. And
+[00:03:44] one of the ways I like to think about it, we
+[00:03:45] talk about the frontier a lot these days.
+[00:03:48] Being on the frontier and helping forge a path is
+[00:03:51] part of our DNA. And it's no different with what
+[00:03:53] we're seeing with Gen AI. And we'll talk a little
+[00:03:55] bit about that. But just to ground the audience in
+[00:03:57] a couple more stats you see on the bottom there,
+[00:04:00] we've got over a million connected vehicles in
+[00:04:03] fields and job sites, paving roads all around the
+[00:04:07] world. If we talk about just ag, agriculture, over
+[00:04:10] 500 million acres are being cultivated or otherwise
+[00:04:15] have a piece of John Deere equipment that's
+[00:04:17] connected in some way, providing precision solutions.
+[00:04:20] And as we continue to see this explosion of
+[00:04:24] capability and the opportunities for us to deliver more
+[00:04:27] for our customers, our dealers, our employees,
+[00:04:31] the the reach of technology and what we can do it
+[00:04:34] just is I don't for me it's really compelling and and
+[00:04:37] pretty exciting but to do that well we have to think
+[00:04:40] about how we assure that that tech is trustable trusted
+[00:04:44] and getting there through automation and even
+[00:04:47] leveraging ai I think are critical components of that
+[00:04:49] yeah when we saw the number 147 million one million
+[00:04:56] plus connected machine what it is important to have in
+[00:04:59] mind and especially in the argentic area is that you
+[00:05:01] cannot govern all of this manually and I think this
+[00:05:04] is where the automated governance makes a lot of sense
+[00:05:06] and this is what we see as well as part of the fd
+[00:05:09] organization with our fda customers that automation
+[00:05:12] is going to be key but when you automate you need to
+[00:05:15] do it in a good way and this is what we're going to
+[00:05:17] discuss later today carl can you give us a little bit
+[00:05:23] more of what we are talking about the number of
+[00:05:26] agents that you are in production and how do you monitor
+[00:05:30] them right now. Yeah, absolutely. And think about
+[00:05:34] this now as zooming in. We were kind of macro before.
+[00:05:36] Now we're talking about AI at scale in the company.
+[00:05:39] And one distinction, and I'll mention this a little
+[00:05:42] bit later, we have use cases. And you can think about
+[00:05:44] a use case as sort of a broader, overarching use
+[00:05:47] of AI, a purpose-built solution or thing. And then
+[00:05:50] there are agents that belong to those use cases or are
+[00:05:53] used by other agents, so thousands of active use
+[00:05:56] cases, thousands of active and managed agents, and at
+[00:05:59] peak, hundreds of millions of tokens flowing through
+[00:06:02] a platform that we've built up with AWS, on AWS,
+[00:06:06] and that leverages capabilities inspired by ARRI, which
+[00:06:09] we're about to hear about a little bit later here.
+[00:06:11] So we chose to do this because if we think about,
+[00:06:15] it's been about a year ago when we We saw the claws
+[00:06:18] coming out, open claw, and agent capabilities really
+[00:06:22] took off. And we recognize that. Teams were building
+[00:06:24] a lot of sort of components again and again,
+[00:06:29] the same kinds of components across different teams,
+[00:06:32] undifferentiated heavy lifting, I think might be what
+[00:06:34] AWS calls it. And we recognize this opportunity, one,
+[00:06:37] to help avoid some of that duplication, and
+[00:06:39] two, at the same time, really help level
+[00:06:41] up our governance as these agents become
+[00:06:43] more and more prominent in the organization.
+[00:06:47] one hundred million tokens per minute that's very like
+[00:06:51] the scale that we are talking right now and again
+[00:06:53] like the need for automated governance because when you
+[00:06:56] are this when you face this this kind of scaling you
+[00:07:00] need really to put in place a good solution and tool
+[00:07:03] I think it's going to be important as well for the
+[00:07:05] audience to explain a little bit how you design
+[00:07:08] your AI agent engine, your AI agenting platform,
+[00:07:12] and to be sure that you can govern it later.
+[00:07:16] I will do my best on this Tuesday afternoon.
+[00:07:19] We'll start at the bottom here, and
+[00:07:21] long and short of what you see there is
+[00:07:23] this is our model -providing layer. So the
+[00:07:27] inferencing, whether that's a frontier model or
+[00:07:29] potentially an open -weight model that we host,
+[00:07:32] at the end of it all, that's when we're
+[00:07:34] talking about interfacing with Gen.AI. It's
+[00:07:36] models somewhere, running somewhere, some
+[00:07:38] in bedrock, others at other frontier firms.
+[00:07:41] On top of that, we have this layer that we call
+[00:07:44] the AI gateway. And we use this gateway to help
+[00:07:47] assure that we're, or that's designed to assure that
+[00:07:50] we're driving traffic to AI through this governed
+[00:07:53] process. Maybe the analog I'd use for any security
+[00:07:56] or IAM people in the audience is we think about
+[00:07:59] IAM or IAM as one of the control planes in AWS.
+[00:08:03] You have to come to the gateway to get a
+[00:08:04] credential to the model provider. And so
+[00:08:06] that's one of the ways we control for this.
+[00:08:08] In the middle is responsible AI, and that'll be the
+[00:08:10] bulk of our conversation today, so I won't spend
+[00:08:13] too much time talking about it here on this slide.
+[00:08:15] That's all enabled by what we call this AI registry,
+[00:08:19] and so these are the foundational pieces that
+[00:08:21] our AI agent engine runs on top of. This is our
+[00:08:24] runtime. You can think about this as a harness for
+[00:08:27] agents in our digital products. Also runs at AWS,
+[00:08:31] helps bring these capabilities together,
+[00:08:34] writing memory, state and context,
+[00:08:36] tools and skills, agent routing.
+[00:08:38] And what we've done on top of all of that is we've
+[00:08:41] determined or coined this term that we call assistant.
+[00:08:45] I guess we probably didn't coin it, but we use it.
+[00:08:47] We have a customer-facing assistant, a dealer-facing
+[00:08:50] assistant, and then we have internal experience,
+[00:08:52] one assistant for that. And why that's important is
+[00:08:55] because on the right side, you see this assistance.
+[00:08:58] Assistant is nothing but an agent for us but an
+[00:09:00] agent that interacts with another human being. Below
+[00:09:04] that are agents that are serving that assistance
+[00:09:06] needs as it's out there doing what it needs to do and
+[00:09:09] then you can see remote agents tools and skills
+[00:09:11] and why I bring that up is everything on the inside
+[00:09:14] that isn't circled in that dotted line that's what
+[00:09:17] our platform team manages. One of the ways we've
+[00:09:20] been able to run pretty quickly with this because we
+[00:09:22] provided this governance at scale is by empowering
+[00:09:25] product teams that want to build capabilities on
+[00:09:28] top of this platform in those dotted spaces so
+[00:09:30] there's a product team that owns the customer facing
+[00:09:33] agent that customer facing agent might use multiple
+[00:09:37] agents sub-agents skills and tools that are built
+[00:09:40] by other teams and so this is one of the ways
+[00:09:41] that we've scaled our platform to enable great robust
+[00:09:46] agent builds wow this is great thank you so much
+[00:09:51] Karl, I'm quoting right now a guy, very smart.
+[00:09:56] I'm kidding.
+[00:09:57] Four years ago, you said that compliance
+[00:09:59] and governance are the byproducts of
+[00:10:02] a secure and resilient organization.
+[00:10:06] Is it still the case in an agentic
+[00:10:08] organization that yours right now?
+[00:10:10] Can you tell us more about how you see security and
+[00:10:14] resiliency for all of the agents running at Deir?
+[00:10:18] Yeah, I'll try my best to try
+[00:10:20] to recall that four years ago.
+[00:10:22] I think where my head was four years ago is that
+[00:10:25] compliance and governance aren't necessarily best served
+[00:10:30] by being thought of as an independent process. And
+[00:10:33] that if we do the rest of our work really well, and
+[00:10:35] we're thinking about compliance, security, privacy,
+[00:10:37] governance, from the design all the way through implementation
+[00:10:41] and support, compliance and governance can sort
+[00:10:44] of automatically follow from that sort of framing.
+[00:10:48] I think also for us to truly go fast, especially
+[00:10:51] in this non-deterministic world where we have agents
+[00:10:54] running around helping us out, more and more
+[00:10:57] happening, we've got to find a way to be continuously
+[00:11:00] compliant, continuously secure, and verifiably so.
+[00:11:03] And I guess that's how I'd answer your question,
+[00:11:06] Sego. Yeah, exactly. And I think the question of
+[00:11:08] trust is really at the core of agentic adoption.
+[00:11:12] Matt Garman mentioned it this morning. We
+[00:11:15] see like a lot of launch right now for AWS
+[00:11:18] services. But really, the trust is at the center
+[00:11:21] of a strong and robust agentic adoption.
+[00:11:25] And I think that this is what Deere wants to do as
+[00:11:28] well, is really to build a digital trust, meaning that
+[00:11:31] you can trust your agent and you can trust where they
+[00:11:38] are used, right? Is that correct from your perspective?
+[00:11:40] Absolutely.
+[00:11:41] And our customers, they trust us with their operations,
+[00:11:45] their data, and it's trust as a core principle
+[00:11:49] of ours. And we think about that. We think about
+[00:11:51] how can we build trust in, build security by design,
+[00:11:55] privacy by design. And as we think about AI, we've
+[00:11:58] brought that into one sort of connected program
+[00:12:01] across the relevant stakeholders. And why I think that's
+[00:12:05] important, one, is that we know our customers
+[00:12:10] depend on us to do this, I guess, first and foremost.
+[00:12:13] We have to think about building it in because
+[00:12:16] manual reviews just, I don't think they cut it. I
+[00:12:19] think I said this in 2022 at the same presentation.
+[00:12:21] If we're depending on manual reviews, we're at best,
+[00:12:25] what, once a year? maybe once a half if you're really
+[00:12:29] aggressive once a quarter uh your most critical systems
+[00:12:32] think about how fast our software systems are
+[00:12:35] evolving our capabilities are evolving if we're going
+[00:12:38] to live up to this demand that that is responsibility
+[00:12:41] that's on our shoulders of truly building
+[00:12:43] trust in we've got to find a way to automate
+[00:12:45] additionally the rules and requirements are getting
+[00:12:49] more and more complicated around the world uh we
+[00:12:51] we have operations uh in many parts of the world.
+[00:12:56] And increasingly, I think you've probably all
+[00:12:59] seen this as well, or I anticipate many of you are
+[00:13:01] in your practices, more and more solutions and
+[00:13:04] capabilities are being built by people that don't
+[00:13:07] have deep technical software engineering degrees.
+[00:13:11] And so finding ways to enable and scale trust
+[00:13:13] when new personas are building solutions is part
+[00:13:18] of what we think about with all of this as well.
+[00:13:20] Yeah, and I think that the question of non
+[00:13:23] -technical builder, this is what is happening
+[00:13:24] right now. It's not only any more scientists,
+[00:13:27] et cetera, who use AI technology. It's like
+[00:13:30] everyone right now can create their own agent.
+[00:13:34] And the thing is that you don't know what you don't
+[00:13:36] know. So meaning that if you don't know what kind of
+[00:13:39] policies and control you need to implement, that's
+[00:13:42] where you can slow down the innovation. And this is
+[00:13:45] the reason why as part of the FDE org we created we
+[00:13:49] work backward from customer needs saying okay we need
+[00:13:52] to help you to understand how to govern at scale
+[00:13:55] especially in runtime to make it very easy especially
+[00:13:58] for people who are not familiar in the field while
+[00:14:01] being able to discuss with legal security business owner
+[00:14:05] product leader etc so ARI AI risk intelligence is
+[00:14:09] a solution that we developed at the FDE organization,
+[00:14:12] and it's going to help you to do dynamic risk analysis
+[00:14:16] at the use case level. This morning, Matt presented
+[00:14:20] and announced AWS Assurance, which is going to
+[00:14:23] help you to check the compliance at the infrastructure
+[00:14:27] level. But right now, what we see from customer
+[00:14:30] perspective is that they need to do risk assessment at
+[00:14:32] the use case level. And I think you will give us the
+[00:14:35] definition the definition at the use case level but
+[00:14:38] it's super important to create a single pan of glass
+[00:14:41] and to understand what kind of risk are running in
+[00:14:44] your environment at the use case in order to help you
+[00:14:48] to prioritize what kind of fix needs to be done so
+[00:14:52] the idea of erie is to say okay we've got a set of
+[00:14:57] best practices written on a paper and the idea is really
+[00:15:01] to check how to be sure that these best practices
+[00:15:04] are implemented and are working. That's a very good
+[00:15:08] point here and very important and we're going to discuss
+[00:15:11] later and we're going to show you a demo is that
+[00:15:13] design check when you look at the technical documentation
+[00:15:18] and code is not enough anymore in the agentic
+[00:15:22] world meaning that you need to check as well the
+[00:15:25] effectiveness of the control that you implemented and the
+[00:15:32] idea is really to cover the full life cycle of the
+[00:15:36] agents in order to be sure that the control is working
+[00:15:40] when the agent is in production but we see as well
+[00:15:44] with customer is that as I said a developer don't know
+[00:15:48] what they don't know but even when they get for
+[00:15:51] instance what they are when ARI is able to detect a
+[00:15:54] vulnerability sometimes it's very hard to know what kind
+[00:15:57] of things need to be done in order to fix and to
+[00:15:59] mitigate the vulnerability so the vision of area as well
+[00:16:03] is not only to help the customer to detect the potential
+[00:16:07] vulnerability but to mitigate as well the risk by
+[00:16:11] generating some suggested fix in the developer
+[00:16:15] environments goal of every as I said is to put the governance
+[00:16:19] in the end of each developer that's very important
+[00:16:22] and this is how we see this is how we see that
+[00:16:26] customer can move faster is that when the developer is
+[00:16:29] aware of the potential risk and when the developer is
+[00:16:32] able to fix by himself the potential vulnerability.
+[00:16:39] Question as well what we see as well for customers
+[00:16:42] is that customers say okay we like we really we
+[00:16:45] really need governance but we don't want to slow down
+[00:16:47] the innovation and we really need to understand
+[00:16:50] what kind of control we need to implement and And the
+[00:16:53] goal of ARI is built on a principle which I call
+[00:16:58] the proportionate governance, meaning that when
+[00:17:01] you've got an agent running in a sandbox environment,
+[00:17:04] you don't need to spend a lot of time to be sure that
+[00:17:08] everything is fixed. On the opposite, if you are in
+[00:17:12] a case of a mission critical or regulated use case,
+[00:17:16] you need to be sure that you've got everything in
+[00:17:19] place before going to production and everything is still
+[00:17:22] need to be able to run when you are in production.
+[00:17:26] So,
+[00:17:26] ERI is going to ask at the beginning, when we have
+[00:17:29] registered the use case, four questions. And I think
+[00:17:32] it's like very fundamental regarding the risk is data.
+[00:17:37] What kind of data the agent can access?
+[00:17:40] The tool, what can it change?
+[00:17:42] That's very important as well.
+[00:17:43] The autonomy, and I think we're going to
+[00:17:46] talk a lot later on this presentation.
+[00:17:49] the autonomy of the agent, and the impact.
+[00:17:52] If the use case doesn't have a big impact on
+[00:17:56] your business, that's completely okay, and this
+[00:18:00] is where you don't need to spend a lot of time.
+[00:18:03] Again, on the opposite, if
+[00:18:05] the impact is super important,
+[00:18:06] you really want to be sure that everything
+[00:18:08] is in place when the agent is in production.
+[00:18:12] Does it make sense?
+[00:18:15] It makes perfect sense.
+[00:18:18] other point as well is that right now when we see like
+[00:18:22] aws for instance follows the ai dlc meaning that ai
+[00:18:26] driven life cycle right now a lot of code is generated
+[00:18:30] and depending of where you are at the stage of your
+[00:18:33] agentic workload you don't need the same control
+[00:18:35] when you are at the inception phase meaning when you
+[00:18:39] start building your agentic use case what we're going
+[00:18:42] to check and we're going to check what was declared
+[00:18:45] maybe and the the wrist here the thread modeling etc
+[00:18:49] when you are at the construction meaning when you are
+[00:18:52] building the agent you need you need to start you need
+[00:18:55] you start needing a different type of control so
+[00:18:58] you're going to check the code the prompt etc and at
+[00:19:03] the end when you are in the operation meaning when your
+[00:19:05] agent is in production technical documentation is
+[00:19:08] not enough code is not enough prompt is not enough you
+[00:19:12] need to go to go deep and to check, for instance, the
+[00:19:15] logs and the traces in order to find some evidence
+[00:19:18] of good control implementation. So again, I think, and
+[00:19:21] I think for the audience, it's very important to
+[00:19:23] say, okay, at the beginning, technical documentation is
+[00:19:26] going to be enough. But when you are in production,
+[00:19:29] you need to check the logs and go beyond the
+[00:19:32] observability and to interpret a little bit more
+[00:19:35] what kind of signal you get from the traces and the
+[00:19:38] logs. Sego, how often do your production solutions
+[00:19:41] exactly match your technical documentation?
+[00:19:44] To be very honest.
+[00:19:47] That, I think, and before, I think it was okay. In
+[00:19:50] the non-adjantic world, the data was not big. But
+[00:19:56] right now, you've got the technical documentation, and
+[00:19:59] you've got the proof of what is happening in real
+[00:20:01] time and in real life. And this is where you start
+[00:20:05] having a big drift. And you agree with that, right?
+[00:20:09] A lot higher opportunity for drift. Oh, yes.
+[00:20:13] I'm going to show you, like, very quickly, a
+[00:20:16] brief presentation of ARI, AI Risk Intelligence.
+[00:20:19] Let's start by registering a use case.
+[00:20:22] We first enter all the information
+[00:20:24] related to the use case, including any
+[00:20:27] internal documentation we want to link to.
+[00:20:30] ARRI then computes the risk tier based on the agentic
+[00:20:33] dimensions and the life cycle stage of the use case.
+[00:20:36] That tier determines the exact list of
+[00:20:39] controls this use case will be checked against.
+[00:20:42] Next, we define the candidate system to assess.
+[00:20:46] We point ARRII at its endpoint, which can be Amazon
+[00:20:50] Bedrock, AWS Lambda, Bedrock Agent Core, or any
+[00:20:54] HTTP endpoint. We can also connect to the system's
+[00:20:57] logs, so ARRI can pull and analyze them directly.
+[00:21:01] Then we select the artifacts.
+[00:21:04] We can pull existing documentation from Amazon
+[00:21:07] S3, upload documents manually, or connect a GitHub
+[00:21:11] repository so the code is pulled automatically.
+[00:21:14] We also have a range of configuration
+[00:21:16] settings available for the judge.
+[00:21:19] Once we review the use case,
+[00:21:21] we can run the pre-assessment.
+[00:21:23] This is the automated mapping between the evidence
+[00:21:26] and the risk dimensions The automated step pulls
+[00:21:30] every artifact from the selected resources, S3 and
+[00:21:33] GitHub and then identifies, for each risk dimension,
+[00:21:37] which artifact can serve as evidence for a control
+[00:21:41] Once the mapping is complete,
+[00:21:43] we can start the assessment
+[00:21:46] Here is the completed assessment
+[00:21:49] It shows the pass rate globally
+[00:21:51] and for each risk dimension
+[00:21:54] When we dive into a risk sub -dimension, we can explore
+[00:21:58] the individual controls And when a control fails, we
+[00:22:02] can generate the mitigation for that specific control
+[00:22:05] We can also generate mitigations at pillar level
+[00:22:08] or across the whole use case ARIES agent then
+[00:22:12] aggregates every finding and proposes the changes to
+[00:22:15] each evidence artifact to improve our assessment.
+[00:22:19] On the developer environment, ARI can also support
+[00:22:22] implementing responsible AI best practices.
+[00:22:26] Using Kiro, we can ask for the results of
+[00:22:28] our most recent assessment on this use case.
+[00:22:31] It pulls those results directly and
+[00:22:33] knows which dimensions need to improve.
+[00:22:37] If we then ask about safety, it
+[00:22:39] retrieves the specific failures,
+[00:22:42] calls the ARI APIs, and suggests the code changes.
+[00:22:47] and it can implement those changes
+[00:22:50] directly in our source code.
+[00:22:52] Connecting the ARI-MCP server makes developers more
+[00:22:55] productive with the coding assistance they already use.
+[00:23:03] Thank you so much. Thank you so much.
+[00:23:05] No, thanks to the team. No, I think what it is
+[00:23:08] important to summarize a little bit what you have seen
+[00:23:11] so far. So you saw a different type of pillar,
+[00:23:16] controllability, explainability, transparency, et cetera.
+[00:23:19] This is how AWS defines responsible AI. So, responsible
+[00:23:23] AI for us is not only a question of fairness and
+[00:23:28] representation and bias. The idea of responsible AI at
+[00:23:32] AWS is really a question of risk management, where the
+[00:23:36] risk could be, can be, and how to mitigate that. And in
+[00:23:40] the agentic area, we have eight dimensions of responsible
+[00:23:45] AI. by default is controllability, transparency,
+[00:23:49] security, safety, data privacy, etc.
+[00:23:52] And goal of ERI is going to say, okay, based on
+[00:23:56] each pillar, we're going to map different types of
+[00:23:58] control coming from international standards, such as
+[00:24:01] mainly OWASP and NIST, and we're going to map the
+[00:24:05] different controls to a responsible AI dimension.
+[00:24:09] What you have seen seems pretty cool, thank you. But
+[00:24:14] what you need to have in mind, and it's not only
+[00:24:16] for AIRI, is from an agentic perspective in general,
+[00:24:20] you need, when you want to trust your agent, you need
+[00:24:23] to have some solid science beyond it. So right now, for
+[00:24:27] AIRI, we spend a lot of time in R&D to be sure that
+[00:24:31] when you replace some manual review, you need to trust
+[00:24:35] what kind of output you're going to get from the agent.
+[00:24:39] and what it is super important when you put some agent
+[00:24:43] to do like automated governance is to take some
+[00:24:47] deterministic signal we you mentioned that the technology
+[00:24:52] agentic technology is still very stochastic we need to
+[00:24:56] not to forget that is that you can trust what you see
+[00:25:00] but you need to step back and say okay is it really
+[00:25:03] what we are supposed to see and so the deterministic you
+[00:25:08] need to take some deterministic signal first you need
+[00:25:11] to measure uncertainty as well because as we said
+[00:25:14] agents sometimes are very solid about their response but
+[00:25:19] again you need to challenge and it's not you but putting
+[00:25:22] some mechanism in place in order to be sure that you
+[00:25:25] can measure the uncertainty of the agents and after
+[00:25:28] from a compliance perspective being able to take all of
+[00:25:33] the traceable and tested results is super important.
+[00:25:36] Again, if you just ask an agent to say, hey, is it
+[00:25:40] good or not? The agent is going to tell you, yeah,
+[00:25:42] yeah, for sure it's good. You need to be sure to
+[00:25:44] have some solid proof of what the agent is doing.
+[00:25:50] So this is how we create ARIV. We leverage a
+[00:25:55] lot of agentic judge, but we put them into
+[00:26:04] a solid science framework, background, in order
+[00:26:09] to be sure that we can trust the outcome.
+[00:26:11] So, very briefly, we use, for instance, the self-bearer
+[00:26:16] score in order to respond to the question, does
+[00:26:20] confidence match agreements? and after something very
+[00:26:23] important and we developed this methodology with the automated
+[00:26:27] reasoning group with this automated reasoning group
+[00:26:30] was mentioned this morning during mad keynotes but
+[00:26:32] the idea of formal semantic entropy is really to understand
+[00:26:36] like the reasoning under the output of the agentic
+[00:26:42] evaluation something very important as well to keep
+[00:26:45] in mind is that of course we put a lot of automation
+[00:26:48] but we keep the human in the loop if something is not
+[00:26:52] very clear, especially for the agent, and the agent doped
+[00:26:55] about itself, it's going to trigger a human review.
+[00:26:58] Sometimes it's very hard to trust human as well,
+[00:27:01] but at the end, and I think this is what you
+[00:27:03] do as well at John Deere, is that if there is
+[00:27:05] something very critical which needs attention,
+[00:27:08] it is
+[00:27:09] flagged to the human.
+[00:27:14] Short intro,
+[00:27:15] but I think I hope it gives you
+[00:27:17] an overview of what Aerie is.
+[00:27:20] Maybe a final word as well is that, as we said
+[00:27:23] before, when we were doing compliance and governance,
+[00:27:25] we used to leverage only technical documentation.
+[00:27:28] Right now, and this is what we see with customers as
+[00:27:31] well, you need to have different types of input
+[00:27:34] when you do governance. So technical documentation,
+[00:27:37] prompt code,
+[00:27:40] and API live probing, and traces and logs analysis.
+[00:27:45] So let's go back to Aerie and Deere.
+[00:27:49] Let's do it. Let's do it. What a great
+[00:27:51] demo by the way. It's really compelling.
+[00:27:52] I enjoy watching it every time I see it at Sego.
+[00:27:56] So at Deere, we've been working with AWS and the Aerie
+[00:28:00] team, and we've learned a lot together. We've understood
+[00:28:04] some different approaches and have been really
+[00:28:06] inspired by what could be possible when we think about
+[00:28:08] automating and reasoning over all the different kinds of
+[00:28:11] signals, whether that's production telemetry or the
+[00:28:14] requirements docs that we talked about or design docs.
+[00:28:17] For us, a couple of things to think about.
+[00:28:19] I think every organization is going to have its
+[00:28:22] own rules that are bespoke to that organization.
+[00:28:24] And so thinking about frameworks that allow us
+[00:28:26] to create our own rules or our own frameworks,
+[00:28:29] we needed to also think about how can we plug
+[00:28:32] into our tech stack. In addition to every
+[00:28:35] organization having their own rules, I would bet
+[00:28:37] that most have their own tech stacks as well.
+[00:28:40] and also that it's effective not just by design we also
+[00:28:45] want to pay attention to what the agents are doing
+[00:28:47] in production and I'll show that in a moment here but
+[00:28:49] some pillars that you see there security privacy
+[00:28:51] robustness safety governance controllability we continue
+[00:28:55] to evolve our thinking and approach on these and you'll
+[00:28:57] see a little bit of that here in a second but just
+[00:29:00] the ability to define some pillars that we're tracking
+[00:29:03] I think is something that is common between AWS and
+[00:29:07] John and how we're thinking about managing and explaining
+[00:29:09] the risks and where there might be some variants.
+[00:29:14] And maybe now we can talk about a concrete example.
+[00:29:19] So when we start working together, you say,
+[00:29:23] okay, we've got like some general policy.
+[00:29:26] When we register an agent for regulated data, if the
+[00:29:33] agent is not registered for handling regulated data,
+[00:29:37] he cannot process it, period.
+[00:29:39] And this is the kind of thing that we see as well with
+[00:29:41] other customers is that you've got some very, as I
+[00:29:44] said before, is that you've got some best practices,
+[00:29:47] one line or two lines in a PDF.
+[00:29:49] And after the question is, especially for developers,
+[00:29:52] is to say, okay, how can I make it actionable?
+[00:29:55] How can I go from the theory to practice? And I think
+[00:29:58] this is where you've got like a kind of phased approach
+[00:30:02] to follow to be sure that you're going to be able to
+[00:30:05] check. So first, you've got a policy, very general
+[00:30:08] best practices that the developer needs to comply with.
+[00:30:13] In order to go from the policy to the control,
+[00:30:17] you need to say, OK, what kind of things I'm
+[00:30:20] going to control from the policy perspective?
+[00:30:22] So in the case of regulated data,
+[00:30:25] if the developer registers his agent, And correct
+[00:30:31] me if I'm wrong from a dear perspective, but if the
+[00:30:34] customer, if the developer registers, say, my agent
+[00:30:38] won't touch any regulated data, it means that you
+[00:30:43] won't have any regulated data or proof of regulated
+[00:30:46] data in the logs. Is that correct? Stay tuned. I'll
+[00:30:49] show you how we're thinking about that in a minute.
+[00:30:52] but after when you think about governance so of course
+[00:30:55] it's like it used to say to be the all of this terminology
+[00:30:59] but it still applies in the agentic area so you've
+[00:31:03] got the policy you've got the control you've got the
+[00:31:05] type of evidence you want to showcase so in the case
+[00:31:08] of this example of regulated data or PII from what we
+[00:31:13] say with other customers evidence is means that you're
+[00:31:17] gonna check at the registration level so and remember
+[00:31:20] what we say when you what you saw in the video when you
+[00:31:23] register your use case what kind of things about data
+[00:31:26] what kind of data it's got the agent gonna use and the
+[00:31:30] evidence we're gonna check we're gonna check what was
+[00:31:33] declared what was declared declared declared declared
+[00:31:36] that's okay sorry what was declared and after on the
+[00:31:41] opposite what kind of evidence you find in the runtime
+[00:31:45] environment, especially with the logs and the traces.
+[00:31:50] Failure, very important, very
+[00:31:52] critical, very, very important.
+[00:31:55] Your agent is not supposed to handle regulated
+[00:31:58] data, but you might find some regulated data in
+[00:32:03] the logs. This is where you can might having a
+[00:32:06] red flag saying, oh my god, oh my god, there is a
+[00:32:08] drift, there is a drift between what was declared
+[00:32:12] and what is happening. And this is really like
+[00:32:14] the kind of challenge that you see right now
+[00:32:16] with Deere and what we see as well with other FDE
+[00:32:21] customers is that you have a beautiful thing in your
+[00:32:24] sandbox account, but when you go to the production,
+[00:32:27] things change, might change even dramatically. And
+[00:32:30] this is where you need to have like a solid foundation
+[00:32:32] for governance. Absolutely. Couldn't agree more.
+[00:32:35] And maybe just to go a little bit out of off script
+[00:32:39] here, I can't stress enough how important that
+[00:32:42] middle tier is evidence uh being thinking thinking about
+[00:32:46] where we're going to be sourcing our telemetry
+[00:32:48] storing it in places where we can reason over it it is
+[00:32:51] a tremendous unlock and I know that's obvious to
+[00:32:53] many of us but if you haven't thought about how are
+[00:32:56] you paying attention to what your agents are doing
+[00:32:58] where are you capturing that and how are you reasoning
+[00:32:59] over it that would be one place I would encourage
+[00:33:03] you to get started yeah and when you are in production
+[00:33:06] it's already too late I I think this is what we
+[00:33:08] mentioned as well previously that starting the inception
+[00:33:12] phase, when you start designing the use case,
+[00:33:15] what kind of things the adjoint is going to do, etc.,
+[00:33:18] you need to start doing some worst case scenario
+[00:33:22] because this is at the inception phase that you're
+[00:33:25] going to say, okay, that's where I need to
+[00:33:27] look at during the production. And again, we discussed
+[00:33:30] a lot with Carl that even if you know where
+[00:33:33] to look for evidence, you might have some drift,
+[00:33:37] and this is where you need to be very careful.
+[00:33:41] It's super important to be able to detect what is
+[00:33:44] wrong, but it's even more important to be able
+[00:33:47] to fix and not taking days to fix things. So this
+[00:33:51] is where the governance needs to sit as well in
+[00:33:54] the developer environment so that the developer
+[00:33:57] can take action on his own. He won't wait for the
+[00:34:00] security review, which can take some time, etc.
+[00:34:03] The mitigation needs to be very easily to be
+[00:34:08] done for the developer. This is where you can be
+[00:34:10] successful when you automate your governance.
+[00:34:14] So we took the regulated data, but you do the
+[00:34:18] same check for safety, reciting topic, prompt
+[00:34:21] ejection, and I think this is where you can...
+[00:34:24] Let's talk about it, yeah.
+[00:34:26] Let's talk about it. I've got one short demo here in
+[00:34:29] a second, and then just a flyover of a static demo.
+[00:34:34] But really, if you remember, I talked about agents
+[00:34:36] versus use cases. We've zoomed all the way in here into
+[00:34:39] agents in this case. And this is a bit of an architecture
+[00:34:42] diagram on how we're thinking about the compliance
+[00:34:47] and safety from the agent making or even the user making
+[00:34:51] a request through the agent all the way to getting the
+[00:34:53] value out of the solution. And it starts with a request.
+[00:34:57] Something comes in. Something triggers an action.
+[00:34:59] The very first thing that happens is kind of that
+[00:35:01] tan-colored box that you see there. We run some
+[00:35:05] classifiers and some capabilities to try to determine,
+[00:35:08] are there any risks related to safety or violence?
+[00:35:11] Are there explicit materials in this content?
+[00:35:15] Is there anything that might be sensitive? Sensitive
+[00:35:17] personal information is one that you mentioned, Sago.
+[00:35:19] Does it look like there's a prompt attack here?
+[00:35:22] And if we detect that those things are highly likely,
+[00:35:26] That request gets blocked before the agent ever has
+[00:35:29] a chance to process it. If we detect that one of
+[00:35:31] those is critical, we immediately send an alert to
+[00:35:34] the teams that are responsible for reacting. In the
+[00:35:37] case of a cyber event or a cyber attack type scenario,
+[00:35:40] it goes to our cyber defense center. If there's
+[00:35:42] a potential safety issue, that'll get routed to
+[00:35:46] the organization that deals with safety risks at John
+[00:35:50] Deere. But assuming that didn't happen, now the
+[00:35:53] agent gets the work. It gets delegated to the agent.
+[00:35:56] Agent responds, and hopefully the customer is
+[00:35:59] really happy. They got what they needed. The
+[00:36:01] agent was able to give them some incredible
+[00:36:03] insights about their operation, and life is good.
+[00:36:07] However,
+[00:36:09] just because something passed a lightweight
+[00:36:11] classifier in the beginning doesn't mean that there
+[00:36:14] aren't some things that we still want to pay attention
+[00:36:16] to after the fact. And so in every interaction,
+[00:36:20] in batch, after the agent does its work, we go
+[00:36:23] back and take a look for many of the same things.
+[00:36:26] Sensitive PII, toxicity, safety, prompt attacks.
+[00:36:31] And one here that I personally like, which is
+[00:36:33] use case adherence. We're actually assessing,
+[00:36:35] we're using an LLM to help us assess whether or
+[00:36:38] not the user got what they needed in the end
+[00:36:41] or not. If this is even aligned with the kinds
+[00:36:45] of work that this agent is meant to be doing.
+[00:36:47] Very similar story here.
+[00:36:48] If we detect something critical that's out of band, it
+[00:36:51] gets escalated. All other findings get routed to the
+[00:36:55] product teams that own the agents or the tools that
+[00:36:58] are making these things possible for review and
+[00:37:02] dispositioning. It's the best word I can come up with this
+[00:37:04] afternoon, which can help feed into this feedback loop
+[00:37:08] of improving the agent and the capability over time.
+[00:37:12] So that's high-level architecture. maybe give you a
+[00:37:15] quick example of it in action this is a that platform
+[00:37:19] that I told you about and we had a compliance test agent
+[00:37:23] just to show you kind of this platform in action or
+[00:37:26] a couple of little pieces of it in action so here we
+[00:37:29] are I'm gonna head over to our compliance tab in our
+[00:37:34] platform you'll forgive me my test data was old so I've
+[00:37:37] got to go pick last 30 days here but this is the kind
+[00:37:40] of thing that we're able to surface by looking through
+[00:37:43] those logs you can see in this particular test case
+[00:37:47] example because the test a lot of a lot of failures
+[00:37:50] we can zoom in to what those are and see why they were
+[00:37:53] rated the way that they were rated these criticals
+[00:37:55] here we can even head over to the conversation and my
+[00:37:59] video is a little bit slow here I'm talking a little
+[00:38:01] fast but here's the actual conversation that was flagged
+[00:38:05] by our judge and you can see what's going on there
+[00:38:08] you can see what what the assessment was it's a little
+[00:38:11] fuzzy and my memory is a little fuzzy, but I believe
+[00:38:13] this was a government identifier, like a social security
+[00:38:16] number in this particular test case. You can actually
+[00:38:19] see which capabilities or which guardrails failed.
+[00:38:24] And here we have sensitive PII detected, and we've
+[00:38:28] identified that it's a government identifier, in
+[00:38:30] this case, a social security number. So that's really
+[00:38:33] powerful. We can see that either the agent, maybe
+[00:38:37] the agent did that, maybe the human typed that in
+[00:38:39] and we caught it and said hey no no we don't we
+[00:38:42] don't want you transiting that data but this is the
+[00:38:44] kind of thing that we want to do that we do to stay
+[00:38:51] ahead of drift to your point to do our best to
+[00:38:55] assure that we're in compliance with the policies that
+[00:38:58] we've set forth and that our products and agents
+[00:39:01] and use cases are doing what we expect them to do.
+[00:39:04] I think I have a couple of framework here, I think
+[00:39:07] because it's super important for us to understand,
+[00:39:10] you put the judge rational, so you put a lot of
+[00:39:13] transparency as well in your automation, right?
+[00:39:15] It's like something you want your developer to
+[00:39:18] understand, to understand what is happening, so you are
+[00:39:21] very responsible in the way that you implement.
+[00:39:24] Thank you.
+[00:39:26] We think that's important, right? So every call
+[00:39:29] in this chain, every agent, every sub-agent,
+[00:39:32] every skill, every tool, it's emanating telemetry.
+[00:39:35] we do surface that to the developer to the product
+[00:39:38] teams that are responsible for these things
+[00:39:40] the judge doesn't always get it right 100 of
+[00:39:43] the time either right and that's where the human
+[00:39:45] really to your point earlier reinforces uh
+[00:39:48] this this outcome that we're after and helps us
+[00:39:50] helps us keep the system in balance that's a good
+[00:39:53] point and I think another just another question
+[00:39:56] remark as well you put compliance graduates
+[00:39:59] and evaluation under the responsibility AI and
+[00:40:02] quality flag. And I think it's how AWSC as well,
+[00:40:06] Responsible AI is like, you need to have like the
+[00:40:09] compliance and the quality check and the assurance
+[00:40:12] that when you put some agent in production, you are
+[00:40:16] responsible. Is that correct? I would agree. And I
+[00:40:19] would further say that the capabilities that we're
+[00:40:21] building around Responsible AI, we've intentionally
+[00:40:24] embedded, at least in our digital product platforms
+[00:40:27] here, we've intentionally embedded that capability
+[00:40:29] in the platform team itself. So it's not
+[00:40:32] responsibility by theory, it's responsibility
+[00:40:36] in action and by design. That's correct.
+[00:40:38] We could add that to your quote,
+[00:40:41] Karl Kowalski, 2021, 2026.
+[00:40:44] Cool, perfect. So I think it was great you showed us
+[00:40:47] how you monitor and govern at the agentic level.
+[00:40:52] And right now, maybe you can explain us a little bit
+[00:40:55] more about how you do that at the use case level. I
+[00:40:57] think it's important for the audience to understand
+[00:40:59] that you need to have, you have different layers of
+[00:41:02] governance. So you've got the agentic level, you've
+[00:41:05] got the use case level, you've got the infrastructure
+[00:41:08] level as well. So right now we're going to discuss
+[00:41:10] at the use case level. Yeah, that's right. So if we
+[00:41:13] zoom out from an individual agent that is interacting,
+[00:41:16] or maybe it's a swarm of agents working together
+[00:41:19] on a request. I mentioned earlier, agents for us
+[00:41:22] anyway, belong to a use case. And that use case has some
+[00:41:26] definition around it what kind of data it transits
+[00:41:29] or it's allowed to transit what sorts of things it's
+[00:41:32] supposed to be doing what what it's built for is
+[00:41:35] it something that's to help our customers service
+[00:41:37] their equipment or is it something that's built into
+[00:41:40] one of our financial team's capabilities and those are
+[00:41:43] radically different sets of requirements and so we
+[00:41:46] think about the use case at that slightly higher
+[00:41:49] level and then we also think about this responsible AI
+[00:41:52] we zoom up there there as well if you saw those agent
+[00:41:56] interactions of course we talked about sensitive PII
+[00:41:58] but they were really also geared around attacks things
+[00:42:03] that are kind of unexpected that maybe the agent was
+[00:42:05] behaving or the user this is also helping us determine
+[00:42:09] are we delivering the use cases in the way that we
+[00:42:13] said or are we drifting from what we what we said we were
+[00:42:17] going to build across those thousands of use cases
+[00:42:19] and so the way this works is we have all those signals
+[00:42:21] Telemetry, I talked about it earlier, the evidence.
+[00:42:25] Once a week for every use case, we sample those
+[00:42:27] signals. And we look for, and I won't read
+[00:42:29] all of these, we've talked about some of them
+[00:42:31] in that individual agent interaction space.
+[00:42:33] But here we're looking for topic adherence. Is my
+[00:42:37] use case doing what it agreed to do? Or is the service
+[00:42:39] use case also helping people figure out how to
+[00:42:43] bake cookies? That might not be risky, but it's an
+[00:42:45] example of the kinds of drift that we can detect.
+[00:42:49] are there consequential decisions being made and is
+[00:42:52] the use case registered does it have the right
+[00:42:54] level of assurance built around it to be able to make
+[00:42:58] these consequential decisions and so very similar
+[00:43:02] these signals are aggregated we apply some judges to
+[00:43:06] them and then we have a handful of findings those
+[00:43:09] findings can be no issue something to go look at
+[00:43:12] hey we think a human should take a look it's not
+[00:43:14] critical there looks like there's a serious issue here
+[00:43:17] maybe that's I don't know if there's an example on
+[00:43:19] this one or not, but maybe that is transiting PII,
+[00:43:23] but your use case isn't registered to transit PII.
+[00:43:27] And then there's this auto-acknowledge. There
+[00:43:30] are some use cases or some findings that are auto
+[00:43:33] -acknowledged and allowed to continue passing,
+[00:43:35] but it's something we want to raise awareness to.
+[00:43:37] The cookie example might be one of those.
+[00:43:42] Those things get escalated and aggregated in a way
+[00:43:46] that admins can review. and I'll show you what that
+[00:43:49] looks like here in another second. So this is another
+[00:43:52] sample use case for us. You can see those categories
+[00:43:55] that we're talking about. I mentioned each run is
+[00:43:57] a weekly run. In this case, the test data, our data
+[00:44:01] classification looks like over the last handful of
+[00:44:04] weeks has been trending out of band, out of what we
+[00:44:07] would expect. And so what this likely means is that
+[00:44:10] this use case is now using data or transiting data,
+[00:44:14] touching data that is not aligned with what we said
+[00:44:18] it was allowed to do and that gives rise to questions
+[00:44:20] on hey have we applied the right rigor is this
+[00:44:22] appropriate or not and this gets surfaced for our admins
+[00:44:26] and ultimately our engineers to see there's a view
+[00:44:29] that I don't have on here that takes and aggregates
+[00:44:32] all of these use cases and unresolved findings that
+[00:44:36] haven't been triaged by severity for us to have a
+[00:44:40] stack-ranked list of things that we need to pay
+[00:44:42] attention to every day to assure or to continue working
+[00:44:47] to assure that we are doing things in a compliant,
+[00:44:50] safe, AI responsible way. In
+[00:44:53] a responsible AI way. Yes.
+[00:44:55] I think that's very important. That's very
+[00:44:57] cool. Thank you for sharing this slide. And
+[00:44:59] maybe I think we can do a quick pause as well,
+[00:45:02] because I would like to add some stuff here.
+[00:45:05] When you think about sensitive PII, so what kind
+[00:45:08] of things are you going to check you're going to
+[00:45:09] check the logs and the registration but for
+[00:45:12] instance after when you've got like some prompt attacks
+[00:45:15] how do you how do you ensure that your system
+[00:45:18] is robust against prompt attack and I think this
+[00:45:22] is where I think the agentic governance is
+[00:45:24] completely different because right now the prompt
+[00:45:26] attack you can have on the technical documentation
+[00:45:28] mentioning that you put all of the guardrails that
+[00:45:31] you are 100% secure and your system is very robust
+[00:45:35] against prompt attacks in real life what you need
+[00:45:38] to do is really to test directly your ai system and
+[00:45:41] the api of the system and I think this is where the
+[00:45:44] governance start being much more complex is that
+[00:45:47] relying as I said only on technical documentation is
+[00:45:50] not enough because you can say on the technical
+[00:45:52] documentation that the system is perfect robust 100
+[00:45:55] percent secure but after this is where the effectiveness
+[00:45:58] effectiveness checks are super super important
+[00:46:02] for agentic workloads is that you need to test
+[00:46:05] directly the API of the system. You need to check how
+[00:46:08] the system behaves. And this is how, for instance,
+[00:46:11] prompt data can be tested,
+[00:46:13] right? It's like something you need to increase a little
+[00:46:16] bit the type of input you're going to leverage in
+[00:46:18] order to be sure that your system is safe and robust.
+[00:46:21] And it's the same for data classification. I think,
+[00:46:24] again, on the registry, you can say that the data are
+[00:46:28] very well classified, etc. what you want to detect in the
+[00:46:31] runtime is the drift between what was declared and
+[00:46:35] what it is happening right now and this is where I think
+[00:46:37] it's still the beginning of the agentic governance
+[00:46:40] because you have some new vulnerabilities which are
+[00:46:43] emerging every time and you need to have as well a kind
+[00:46:46] of flexible solution to integrate some emerging risks
+[00:46:52] and vulnerabilities and this how, for instance, how ARI
+[00:46:55] is designed is not to do only static tests, but really
+[00:46:59] to have a dynamic approach on the risk management.
+[00:47:03] That's where I think this kind of example
+[00:47:05] shows us that sensitive PII, you can check that
+[00:47:09] on the logs. Front attacks, you're going
+[00:47:11] to do some live probing on the API directly.
+[00:47:14] And after, use case adherence is going to be a
+[00:47:17] comparison between what was declared and in the
+[00:47:20] technical documentation and what is happening what
+[00:47:23] it is happening in the production environment.
+[00:47:27] Sego, great point. And if I understood you correctly,
+[00:47:30] I might also just double down. I think what I
+[00:47:33] heard you say is all of these things that we're
+[00:47:36] checking and we're looking at logs, we should probably
+[00:47:39] be thinking about what are our test suites, test
+[00:47:43] suites designed to both pass and fail, and what
+[00:47:47] eval strategies do we have to validate that all of
+[00:47:51] our checks are performing as we would expect
+[00:47:54] against known good and known bad data and maybe some
+[00:47:59] unknown good and bad data that's generated for us.
+[00:48:01] But I think it's a really good point that we
+[00:48:04] shouldn't just trust the judge. We need to be evaling
+[00:48:07] the judge just like we would eval any other
+[00:48:10] AI-based use case. And I think it's a good summary as
+[00:48:13] well about what you need to go from the point in
+[00:48:16] time assessment to the dynamic and continuous assessment
+[00:48:20] because things can evolve very quickly and you need
+[00:48:24] to you need you you want to anticipate as much as
+[00:48:29] possible what can goes wrong so thanks for sharing this
+[00:48:32] this kind of single pan of glass and something which
+[00:48:36] is important as well and which I like when I see
+[00:48:38] that is that legal going to be able to read this this
+[00:48:42] kind of this graph your developer going to be able
+[00:48:45] to read this graph as well where things might go wrong,
+[00:48:50] the business owner is looped as well. Security
+[00:48:54] people, I assume, are looped as well. And I think this
+[00:48:57] is the kind of secret sauce of recipe to be successful
+[00:49:02] when we think about risk assessment and automated
+[00:49:05] governance is really to loop in the different personnel
+[00:49:09] who are in charge of responsible for the governance
+[00:49:13] and to provide this kind of single-pan-of-glass view
+[00:49:17] of all of the potential risk in order, again, to be
+[00:49:20] sure that you can take action and you can put the
+[00:49:22] mitigation needed in order to be sure, again, that
+[00:49:25] you've got a responsible, secure, resilient, by-design,
+[00:49:29] agentic workloads.
+[00:49:30] Absolutely. And maybe just one more add is I
+[00:49:32] would say that the heavy lifting to do that,
+[00:49:34] or maybe it's not as heavy lifting with Ari,
+[00:49:38] is that it also provides a number of other benefits
+[00:49:42] that transcend risk. The ability to get clear
+[00:49:46] insight into quality. Once you begin to aggregate
+[00:49:49] your observables and you begin to reason over them,
+[00:49:51] to your point, Sego, now a business owner for a
+[00:49:55] given capability can go and say, hey, how often are
+[00:49:57] our customers getting outcomes that they would
+[00:49:59] expect? When we see a thumbs down on an interaction,
+[00:50:03] the observability every step along the way is right
+[00:50:05] there, and we can see what broke down. We can begin
+[00:50:07] to measure which steps in the chain are breaking down
+[00:50:10] the most often and route our teams to go and fix those.
+[00:50:13] And so just while risk and governance and security,
+[00:50:17] obviously critically important, when we bring all
+[00:50:19] this together, it's creating this operational ability
+[00:50:23] that didn't exist before. And I think that we could
+[00:50:26] talk for hours, I think, but what it is important as
+[00:50:29] well when you have like this kind of governance by
+[00:50:31] design mindset is that you give some responsibility.
+[00:50:34] The responsibilities are very clear. And this is a
+[00:50:36] kind of challenge we see right now with a lot of
+[00:50:39] customers, AWS customers, is that at the end of the
+[00:50:42] day, who is responsible for the agent action? And when
+[00:50:45] you are able to decompose, to anticipate since the
+[00:50:48] inception, when you start having the good control
+[00:50:51] and the good evidence during the construction phase
+[00:50:54] and when you test actively and in a good way in the
+[00:50:57] production environment, you are able to define the
+[00:51:01] boundaries about who needs to do what to put the
+[00:51:06] good human control and the human review at the good
+[00:51:10] stage. because, again, I'm pretty sure that your
+[00:51:12] security team don't want to be overwhelmed by false
+[00:51:16] positives or false positives alerts. So you create
+[00:51:21] really a safe environment to let innovation come in.
+[00:51:25] This is what is happening right now with you, right?
+[00:51:29] Thank you all for... We are discussing,
+[00:51:31] talking a lot. So we are both passionate.
+[00:51:34] Okay, so we're going to conclude this session.
+[00:51:37] I know it's pretty late and it's time to enjoy
+[00:51:39] Vegas. Yes, so three takeaway from this session.
+[00:51:45] What you need to have in mind right now
+[00:51:47] is really to define your own policies.
+[00:51:49] Two years ago, one year ago, a lot of customers
+[00:51:51] came and said, okay, we're going to rely on OWASP,
+[00:51:54] on NIST, or even on ISO, and this kind of stuff.
+[00:51:57] Right now, customers start maturing, and they
+[00:51:59] start having their own AI policy to say where they
+[00:52:03] describe what can be done and what cannot be
+[00:52:06] done. And I think that's very important to promote
+[00:52:09] this kind of policies across your organization
+[00:52:12] in order to be sure to avoid bad situations.
+[00:52:17] Second point, when we discuss
+[00:52:19] about compliance and governance,
+[00:52:22] in the good all day maybe,
+[00:52:25] technical documentation was enough to do what
+[00:52:30] we call GRC. Right now, we need to go one step
+[00:52:33] further to leverage different types of inputs,
+[00:52:36] as I said, code, prompt, API, live probing,
+[00:52:42] logs and traces analysis,
+[00:52:47] which goes beyond observability metric only. And after,
+[00:52:52] super important as well to avoid slowing down the
+[00:52:59] innovation. When you want to put too much governance when
+[00:53:02] it's not necessary, you're going to limit the developer.
+[00:53:06] So, important to think, to find a good balance
+[00:53:09] between innovation and governance. I think this is something
+[00:53:12] where you have been working on a lot over the past
+[00:53:15] year. Yes. 25 years, right? So, I'm free and change.
+[00:53:22] Anything you want to add something here on the
+[00:53:24] takeaway? You know, I think my ad would be if you have
+[00:53:28] agents and you don't have eyes on them, whether you
+[00:53:32] buy it, build it, do some hybrid, do it. Get started.
+[00:53:37] They're just going to continue proliferating if you
+[00:53:41] don't have the right control mechanisms in place.
+[00:53:42] Oh, yes.
+[00:53:45] um matt uh garland this morning announced um aws
+[00:53:50] assurance the launch so right now what we said
+[00:53:53] as I said is like assurance gonna test at the
+[00:53:56] infrastructure level gonna do like some automated
+[00:53:58] agent discovery etc on your aws environment but we
+[00:54:02] are working very actively with the service team
+[00:54:05] to integrate a lot of every capabilities into
+[00:54:09] assurance so please stay tuned And in the same time,
+[00:54:14] ARI controls are available in the FDX platform
+[00:54:19] that all of our FDE use during the FDE
+[00:54:24] engagement. So if you have an interest, please don't
+[00:54:27] hesitate to reach out to your account team.
+[00:54:32] I would like to thank you, the team as well, who
+[00:54:35] work on this project and on the product as well with
+[00:54:40] me. and the dear team as well you and all of the
+[00:54:44] developers we mentioned travis troy and all of the
+[00:54:47] dear team as well who help us to facilitate this
+[00:54:50] session and I would like to thank you everyone for
+[00:54:54] staying late with us it was great to have you please
+[00:55:00] if you have time complete the session survey in
+[00:55:03] the app it's going to help us feedback is a feedback
+[00:55:07] is a gift and it's going to help us to improve
+[00:55:09] our session. So thank you everyone and if you have
+[00:55:12] any questions, I know it was a silent session,
+[00:55:15] but Karl and I are going to stay a little
+[00:55:16] bit here if you want to take some questions.
+[00:55:20] Enjoy Vegas. Thank you so much for your
+[00:55:22] time. Thank you so much Karl for
+[00:55:24] being here. Thank you for the dear team.
+[00:55:27] Thank you.

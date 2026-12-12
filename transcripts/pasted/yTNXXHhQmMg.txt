@@ -1,0 +1,1061 @@
+# Best practices for production agents on AgentCore, with Nasdaq
+# URL: https://www.youtube.com/watch?v=yTNXXHhQmMg
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] All right. Welcome, everybody. Hope
+[00:00:03] everyone's having an excellent re-invent.
+[00:00:04] My name is Isaac Privatera. I'm a principal scientist
+[00:00:08] in the new Forward Deployed Engineering Organization.
+[00:00:11] I'm going to be talking to you today about best
+[00:00:14] practices for production agents on AsianCore. We also
+[00:00:17] have some other excellent speakers who are going
+[00:00:19] to be joining us. So we have Mike O'Rourke, who
+[00:00:21] is head of AI and emerging tech at NASDAQ, as well
+[00:00:26] as Anila Joshi, senior manager, and my manager,
+[00:00:29] and the Forward Deployed Engineering Organization.
+[00:00:33] So quickly, show of hands, how many
+[00:00:35] of you folks here have used AgentCore?
+[00:00:39] Okay, we have a smattering of
+[00:00:40] folks. All right, good, good.
+[00:00:42] All right.
+[00:00:43] If you're trying to learn more about
+[00:00:45] AgentCore, you're in the right place.
+[00:00:47] So we're going to talk a little bit about
+[00:00:50] best practices when it comes to AgentCore.
+[00:00:52] Then we're going to have Mike tell us about the
+[00:00:55] real world use cases they are building at NASDAQ,
+[00:00:58] scaling AI at NASDAQ, using AgentCore as part
+[00:01:01] of their platform. And then we're going to close
+[00:01:04] talking a little bit about how you can build with
+[00:01:08] AgentCore and especially build with the help of
+[00:01:11] the forward deployed engineering organization.
+[00:01:14] All right, so we are going, at least my portion
+[00:01:17] is going to be five different components. So we're
+[00:01:19] going to talk about how you pave the road for
+[00:01:22] your organization, how you lock every door, and this
+[00:01:25] is really important when it comes to agents, is
+[00:01:27] making sure that security at Amazon is job zero.
+[00:01:32] How you govern your toolboxes,
+[00:01:34] feed the right context, and then close the loop.
+[00:01:39] So we're going to start by the paving of the road.
+[00:01:43] So when I say pave the road,
+[00:01:47] when organizations get started with agents,
+[00:01:49] usually it's some kind of internal assistant. It's
+[00:01:52] like read-only tools. The tools usually are not
+[00:01:54] even deployed as MCP servers. They're just local.
+[00:01:58] So you're in that proof of concept phase. But as
+[00:02:02] you start to scale, you begin to have agents that
+[00:02:09] not only are able to advise, then they're able
+[00:02:12] to actually take actions on databases. And then
+[00:02:14] you can get to the point where you even have digital
+[00:02:16] workers that operate fully autonomously. So as
+[00:02:19] you can imagine, when we scale to that point and
+[00:02:24] when we are actually letting agents go and operate
+[00:02:28] autonomously, this increases our risk surface.
+[00:02:30] And then when we think about maturity, as we go
+[00:02:34] from sandbox to pilot to production to actually scaled
+[00:02:40] usage, this also can increase our risk surface.
+[00:02:43] And then finally, just the pure number of agents.
+[00:02:46] The more agents you have touching your systems,
+[00:02:48] the more autonomous they are, and the more
+[00:02:52] sensitive those systems are, this makes it so that
+[00:02:55] you really need to be very thoughtful about how
+[00:02:58] you're building your agentic platform and what
+[00:03:01] your AI strategy is across your organization.
+[00:03:04] so just to kind of recap you want to think about
+[00:03:08] what level maturity are agents how many agents do
+[00:03:11] you have and what level of autonomy are you giving
+[00:03:14] these agents and one of the things you really want
+[00:03:18] to make sure that you avoid is this kind of one
+[00:03:21] -off trap so right now every I like to call it agent
+[00:03:25] sprawl every organization has teams building agents
+[00:03:29] often in silos and it's it's pretty difficult. I
+[00:03:33] think a lot of organizations are going through this
+[00:03:34] right now to put that genie back in the bottle.
+[00:03:37] So what you want to avoid is you want to avoid every
+[00:03:41] one of your lines of business having different
+[00:03:43] ways to deploy their agents and build their agents.
+[00:03:46] So you want them to be able to have that. And
+[00:03:50] really the way that you build your agents in terms
+[00:03:52] of the framework, you don't necessarily want to
+[00:03:56] limit it there because I've seen organizations
+[00:03:59] tried to implement one single agentic framework,
+[00:04:02] like maybe their own distribution
+[00:04:03] of LandGraph, for example.
+[00:04:05] But then you kind of get in your own way because
+[00:04:08] every time there's a new update for LandGraph, you
+[00:04:11] become the bottleneck. So when I'm talking about
+[00:04:14] AgentCore, we like to talk about it from kind of the
+[00:04:16] infrastructure perspective. So you'll notice the
+[00:04:18] categories that I have here are runtime, memory,
+[00:04:22] tools, guardrails. So you want to think about these
+[00:04:26] really important underlying pieces of infrastructure
+[00:04:28] and not make it so that every developer has to
+[00:04:31] recreate this. You have 50 different versions of
+[00:04:35] your agentic infrastructure over your organization.
+[00:04:38] So this is where this kind of building, paving the
+[00:04:41] road for your agentic developers is really important.
+[00:04:44] So what you want to do is you want to just pave that
+[00:04:48] road once. You don't want to be repaving constantly.
+[00:04:50] And not to say that you're not going to update
+[00:04:53] these kind of your core platform infrastructure, but
+[00:04:56] you want to think about how are my agents going to
+[00:05:00] deploy their, or how are my developers going to
+[00:05:02] deploy their agents with runtime, with the right security
+[00:05:06] and identity, with the right memory infrastructure
+[00:05:09] tools? How am I applying my policies? What is my
+[00:05:14] observability solution? How about my evaluations?
+[00:05:17] And then registry. A really important topic that I
+[00:05:21] think gets overlooked is, you know, how do I register
+[00:05:23] my agents? How do I know what agents exist in
+[00:05:26] production? And the same goes for my tools, my skills,
+[00:05:29] because ultimately what you want to do is you want
+[00:05:32] to give your developers the freedom to develop agents
+[00:05:36] and tools that are going to be differentiators for
+[00:05:38] your organization, but you don't want them to be
+[00:05:41] duplicating their efforts all over. So thinking about
+[00:05:44] how do I build this infrastructure in a way where I
+[00:05:48] can have that single paved road where I allow my
+[00:05:51] developers to really focus on the functionality of the
+[00:05:54] agent as opposed to the underlying infrastructure.
+[00:05:57] And so this is where Amazon Bedrock Agent Core comes
+[00:06:00] into play. So Agent Core is a set of services and
+[00:06:05] underlying primitives that handle each one of these pieces
+[00:06:09] of agentic infrastructure. So when you think about
+[00:06:12] Agent Core runtime, this can be, I used to use the analogy
+[00:06:17] of a Lambda for agents, but now that we actually
+[00:06:19] have support for EKS and EC2 using agent core runtime,
+[00:06:23] that analogy isn't the best anymore, but it's giving
+[00:06:27] your agent specialized compute where it's able to have
+[00:06:31] session isolation and it's able to have that observability
+[00:06:37] built in that can work with, regardless if you're
+[00:06:40] using agent core observability, You can send that
+[00:06:43] to whatever your observability platform of choice is.
+[00:06:46] And one of the really great things about AgentCore
+[00:06:49] is it's built to be modular. And so you'll
+[00:06:51] see that when Mike talks about what they're
+[00:06:53] doing in NASDAQ is they're only using pieces of
+[00:06:56] AgentCore. They're not using the entire stack.
+[00:06:59] Obviously, you know, we at AWS are very fond of
+[00:07:02] our stack and think that you should use the entire
+[00:07:03] stack. But it's built to work with whatever
+[00:07:08] other services that you have in terms of if you
+[00:07:11] have a, like, let's say you're using MemZero as
+[00:07:13] your memory solution, 100 % able to be integrated.
+[00:07:16] And another thing that I think is really powerful
+[00:07:18] about AgentCore Runtime is that it supports
+[00:07:22] any kind of framework that you want to use. So
+[00:07:25] let's say we at AWS use strands often, but if you
+[00:07:28] want to use Langchain, you want to use Crew AI,
+[00:07:30] the agentic framework is we're framework
+[00:07:35] agnostic when it comes to agent core runtime.
+[00:07:37] Agent core runtime just provides you that underlying
+[00:07:40] compute that allows your agents to run inside
+[00:07:44] of a session, be isolated, but also get access
+[00:07:47] to all of the different things they need. So
+[00:07:49] thinking about like the tools, the identity, memory,
+[00:07:53] we bring all this together
+[00:07:54] with all of our primitives.
+[00:07:57] And then another way that you can also get started
+[00:07:59] is when you, if you're thinking about like, okay,
+[00:08:03] how can I just have an easy button to deploy all of
+[00:08:06] this? We have AgentCore Harness. So what this allows
+[00:08:08] you to do is basically one single configuration
+[00:08:12] that will stand up all of the different underlying
+[00:08:15] infrastructure for you as well as give you the harness.
+[00:08:18] And just so we're all speaking the same language,
+[00:08:21] when I say a harness, a harness is the agentic loop,
+[00:08:25] the kind of session management, which can be memory,
+[00:08:28] the sandbox, so in that case, like code interpreter,
+[00:08:32] usually pretty important for agents now, as well
+[00:08:35] as the core agentic reasoning loop that we have.
+[00:08:41] So agent core harness is just a way to get that
+[00:08:45] going. So, now we're going to move on to locking
+[00:08:49] every door. So, when we have all of these agents now
+[00:08:52] running in production, we need a way to make sure
+[00:08:55] that they are not doing things that we don't
+[00:08:59] want them to and disrupting our production systems.
+[00:09:03] Because when agents make mistakes, this can become an
+[00:09:08] incident. So what you really don't want is you don't
+[00:09:11] want to have these, because if an agent makes a mistake
+[00:09:14] in a sandbox, that's not an issue. If it makes a
+[00:09:18] mistake and overwrites production data, all of a sudden
+[00:09:20] you could be having an incident on your hands. And so
+[00:09:23] what you really want to make sure you're doing is
+[00:09:25] thinking about how you're governing these agents at the
+[00:09:28] different levels of autonomy that I mentioned before.
+[00:09:31] Read-only makes agents a lot more easy to govern,
+[00:09:35] but they're less useful. They're less able to actually
+[00:09:38] perform actions on your systems that are going
+[00:09:40] to make an impact. So you want to think about how
+[00:09:44] do I design my systems to be able to handle it when
+[00:09:48] my agent gets things wrong because agents are non
+[00:09:51] -deterministic. So they're going to get things wrong
+[00:09:54] and you want to make sure when they do get things
+[00:09:56] wrong that you have a way that you can handle it.
+[00:09:59] And there's all different ways. You can
+[00:10:02] have outside influences, prompt injection,
+[00:10:06] you know, tool poisoning, stolen credentials, or
+[00:10:10] just even an anecdote from my personal experience is
+[00:10:14] I was using a coding agent one time, and the coding
+[00:10:18] agent was not deploying the correct infrastructure
+[00:10:23] in my VPC. And so I was like, I kept, you know,
+[00:10:27] bugging it and saying, hey, I really need you to deploy
+[00:10:29] this correctly. So its solution was to deploy
+[00:10:31] outside of my VPC, which is obviously not what I wanted
+[00:10:34] it to do but it was just its interpretation of my
+[00:10:37] instructions so you want to think through you know
+[00:10:40] if I have any kind of like crazy things where an
+[00:10:43] agent can potentially like delete an environment you
+[00:10:47] want to make sure that that's something that is
+[00:10:49] human gated human in the loop is very important
+[00:10:51] especially for these really sensitive actions and you
+[00:10:55] want to think about like how do I apply my policy
+[00:10:58] you know not just at the organizational
+[00:11:00] level but also at the line of business level
+[00:11:03] so if we think about an example here where we have
+[00:11:07] like a refund request so let's say we have an agent
+[00:11:09] that is able to provide refunds to a user so we start
+[00:11:15] with the sign in and consent who am I speaking to
+[00:11:19] right now so this is um you know step one but it's a
+[00:11:22] very important piece and something that you know
+[00:11:24] we're thinking through with agent identity who am I
+[00:11:27] speaking to and who is the agent acting on behalf of?
+[00:11:33] Then when the input comes in, we want
+[00:11:36] to make sure that we have guardrails.
+[00:11:38] We want to make sure that our agent isn't
+[00:11:40] answering questions that it's not supposed to.
+[00:11:43] If we have a refund agent, I don't want it giving
+[00:11:46] history lessons about World War II, for example. That's
+[00:11:49] on my dime. I want to make sure that it's staying
+[00:11:51] on task and it's doing the things I want it to and
+[00:11:54] only staying within the confines there. So making sure
+[00:11:57] you have proper guardrails is really important when
+[00:11:59] you're putting these agents into production so we
+[00:12:02] have our guardrails and that's going to be running on
+[00:12:05] the input then we want to make sure that the agent
+[00:12:09] is running in an isolated session because one of the
+[00:12:12] things we really don't want to do is especially when
+[00:12:15] we're thinking about PII is we don't want to have
+[00:12:18] sessions mixing between users so we want to have that
+[00:12:21] session isolation and make sure that the agent is
+[00:12:24] only able to act within the confines of that session.
+[00:12:27] And then a lot of cases now we're seeing multi
+[00:12:31] -agent systems. So if you have a multi-agent
+[00:12:34] system, how are your agents communicating?
+[00:12:36] If I have a sub-agent that has access to specific
+[00:12:40] systems, how am I controlling that delegation there?
+[00:12:44] And then I mentioned this before, but we have this
+[00:12:47] really cool service called policy and agent core
+[00:12:51] that allows you to apply deterministic policies
+[00:12:55] to an agent at runtime. And so what this does is
+[00:12:59] if we think about AgentCorp Gateway, for example,
+[00:13:02] AgentCorp Gateway exposes different MCP servers
+[00:13:06] to an agent. But what we do with AgentCorp
+[00:13:08] Policy is you can attach a policy to a gateway
+[00:13:11] and you can do something as simple as, say,
+[00:13:14] this agent is, does it belong to the finance
+[00:13:17] group? If it doesn't belong to the finance group,
+[00:13:19] it should not be able to issue refunds in the
+[00:13:20] first place. So it'll just deny that outright.
+[00:13:23] But you can even do conditionals. So let's say I
+[00:13:26] have my agent able to issue refunds, but only refunds
+[00:13:29] less than $100. So you can actually put that logic
+[00:13:33] inside of agent court policy, and that will allow
+[00:13:36] you to basically stop that in its tracks if, let's
+[00:13:39] say, the agent is trying to give a refund of $1
+[00:13:41] ,000, and you can delegate that to a human instead.
+[00:13:45] And then you want to also make sure that the
+[00:13:47] credentials that you give an agent are scoped.
+[00:13:49] You do not want to have an agent having long
+[00:13:52] -lived credentials. You want to make sure that
+[00:13:53] you're timeboxing that so that it just doesn't
+[00:13:56] have unlimited access to sensitive systems.
+[00:14:00] And every action, you want to think
+[00:14:04] about that action in terms of who is the
+[00:14:08] agent, who is talking to the agent,
+[00:14:11] who is acting on behalf of,
+[00:14:14] what user, and what is it allowed to do. We want
+[00:14:19] to make sure that we're putting the least privileged
+[00:14:24] security system in place so that the agent
+[00:14:26] only has the permissions that it exactly needs.
+[00:14:29] We don't need agents having carte blanche to do
+[00:14:31] whatever they want with your production systems.
+[00:14:34] And it's important when we think about this from the
+[00:14:37] perspective of a digital worker because when we have a
+[00:14:41] digital worker, that's an agent that's acting autonomously
+[00:14:44] in the background. So that could be an agent
+[00:14:46] that's scheduled. It can be an agent that's just listening
+[00:14:49] for signals. It could be looking at an email inbox.
+[00:14:51] And when we have an agent like this, we need
+[00:14:53] to think, who is in charge of this agent
+[00:14:56] and what happens if something goes wrong?
+[00:14:58] Because when we have most people, when they
+[00:15:00] think of agents, they're thinking about kind of
+[00:15:02] standard agents that work with a chat interface.
+[00:15:04] So it's very obvious who the user is in that
+[00:15:07] situation and who's responsible for the agent. But
+[00:15:09] when we have an agent that's acting autonomously,
+[00:15:12] this makes the situation a little bit more
+[00:15:15] complicated. We have to think who is responsible
+[00:15:17] for this agent and who is going to basically be
+[00:15:20] on call if something goes wrong with the agent.
+[00:15:26] So with every agent, what we want to do is we want
+[00:15:29] to make sure that we're isolating the session.
+[00:15:31] We are applying our policies in a deterministic
+[00:15:34] way because agents are non-deterministic. so
+[00:15:37] we want to make sure that we can insert some
+[00:15:39] determinism there so that we can have some controls
+[00:15:42] over the agent's behavior and we want to make
+[00:15:44] sure that we have our guardrails in place and
+[00:15:51] so this is a slide that kind of maps all those things
+[00:15:55] I just mentioned to all the different agent core
+[00:15:57] services so we can see you know for auditing and
+[00:15:59] observability agent core observability is really important
+[00:16:03] and I think that regardless of what kind of agentic
+[00:16:05] system you have you want to make sure that you have
+[00:16:08] an understanding of what the agent's doing and what
+[00:16:12] tools it's accessing, what systems it's accessing, who
+[00:16:14] is accessing it. And so observability is going to
+[00:16:17] give you this, those details in open telemetry format.
+[00:16:23] Identity. So you want to make
+[00:16:24] sure that agents are, you know,
+[00:16:27] they are authenticating using your identity system.
+[00:16:31] So whether that's Cognito, whether that's Okta,
+[00:16:34] whether that's Entra ID, you want to make sure
+[00:16:36] that you have known identities and that the agent
+[00:16:39] is authorized to access the system that it is.
+[00:16:43] And then also you want to make sure that you're able
+[00:16:46] to pass consent, apply policy, have guardrails, and
+[00:16:50] isolate the session. So these are all kind of built in
+[00:16:53] from the ground up with all of the agent core services.
+[00:16:57] So now we're going to talk
+[00:16:58] about governing the toolbox.
+[00:17:01] So when you think about an agent, one
+[00:17:04] of the things that I see a lot is,
+[00:17:06] like, so for example, we at Amazon have a
+[00:17:09] Slack MCP server, which is incredibly useful.
+[00:17:12] It gives me tons of ways that I can, you know,
+[00:17:15] have it send Slack, my agent send Slack messages,
+[00:17:18] receive Slack messages,
+[00:17:20] look at channels. But one of the other
+[00:17:22] things that I noticed when I was
+[00:17:23] looking at it is it's 11,000 tokens.
+[00:17:26] So that's a lot of tokens that I'm just passing in
+[00:17:29] every time to my agent. So one of the things you want
+[00:17:33] to think about when you're designing tools is, am I
+[00:17:36] designing the tool with every single method that's
+[00:17:39] available, or am I designing it for the actions the
+[00:17:42] agent is going to take? So you don't necessarily want to
+[00:17:45] go too granular with it because you want to make
+[00:17:48] sure that the agent has access to the methods that it
+[00:17:51] needs, but it doesn't necessarily need the entire suite
+[00:17:55] of every single API call that it could ever make.
+[00:17:57] Because ultimately, the more context that
+[00:18:00] you pass and the more tokens you pass, the
+[00:18:02] more likely the agent is to make a mistake.
+[00:18:05] So think about it in terms of business task
+[00:18:07] is kind of what my recommendation would be.
+[00:18:10] And the other thing also to think about is when
+[00:18:12] we're thinking about agents and we're thinking about
+[00:18:15] MCP gateways, it's not going to be a setup where
+[00:18:18] you're just going to have one gateway per agent. I
+[00:18:21] mean, you could do that, but that's going to create
+[00:18:23] a massive amount of tool sprawl and duplication.
+[00:18:26] Usually, and you also don't want to necessarily
+[00:18:28] have one gateway for your whole enterprise. You
+[00:18:31] know, if you have thousands of tools in there,
+[00:18:33] it's going to, even with semantic search, it's going
+[00:18:35] to be difficult for your agent to find the
+[00:18:36] tool that it needs. So usually what I recommend is
+[00:18:39] having gateways by domain and line of business.
+[00:18:43] So that way you have centralized gateways
+[00:18:46] and you have gateways that make sense in terms
+[00:18:48] of grouping them by the tools that the agents
+[00:18:52] are within that domain are going to use.
+[00:18:56] And then also it's really important to make
+[00:18:58] sure you're registering all of your tools.
+[00:19:00] When you're thinking about, you know,
+[00:19:03] having agents at the enterprise level, you want to
+[00:19:05] make sure that you have an understanding of what
+[00:19:07] agents are in prod, what tools are in prod, and what
+[00:19:11] can those tools do. Because one of the things I
+[00:19:13] think is really important is because agents are non
+[00:19:15] -deterministic, you want to not just have a set it
+[00:19:19] and forget it policy when it comes to your tools.
+[00:19:21] Your tools, you want to make sure are keeping up
+[00:19:25] to date with the latest in terms of what the backend
+[00:19:28] API is, the instructions, and ultimately it's a
+[00:19:32] part of your evaluation, which we'll talk about later,
+[00:19:34] that you want to make sure that the agents are
+[00:19:38] able to get feedback and the tools are
+[00:19:43] able to get feedback on what's working well
+[00:19:44] and what's not. You're able to adjust.
+[00:19:47] So you want to make sure you have a process in terms
+[00:19:49] of promoting those tools and then sometimes
+[00:19:53] deprecating them. You don't necessarily need to have a
+[00:19:55] thousand tools if 500 of them are no longer useful.
+[00:19:58] And so I mentioned this before, agent core
+[00:20:01] policy is a really powerful way to also
+[00:20:04] limit what you can do in terms of tools.
+[00:20:07] So you want to make sure that you're able to
+[00:20:10] deterministically limit what the tool is able to
+[00:20:13] do at runtime based off of the right conditions.
+[00:20:16] And then I mentioned it before, but Dogwood is a new
+[00:20:21] way that we can apply policy. So this allows you to
+[00:20:23] have temporal policies where I mentioned before, you can
+[00:20:26] have AB have to happen before C happens. So there's
+[00:20:30] a lot that you can do in terms of making sure that you
+[00:20:32] can apply these policies. And another thing that we
+[00:20:34] also do at AWS is we actually have a translator because
+[00:20:39] policies we know are not written in CEDAR. People are
+[00:20:42] not writing CEDAR language in terms of like when
+[00:20:44] they're thinking about organizational policy. So we actually
+[00:20:47] have a converter that you can take natural language
+[00:20:50] policies and then convert them into CEDAR language.
+[00:20:55] So now we're going to talk about feeding the
+[00:20:57] right context. So this is a really important
+[00:21:00] concept that I think sometimes can get overlooked.
+[00:21:04] An agent can only reason over what it can see. And
+[00:21:08] it's really important to make sure that an agent
+[00:21:11] is not only able to access the context that it
+[00:21:15] needs, but to know where that context is. So if I'm
+[00:21:19] thinking about like a coding agent, for example.
+[00:21:21] One of the biggest ways I've seen in terms of spend
+[00:21:24] getting out of control is agents just digging
+[00:21:27] for files. If it's just running find and grep commands,
+[00:21:30] that's a lot of tokens that it's parsing through.
+[00:21:32] If it's parsing through all these documents,
+[00:21:34] you're paying for that ultimately. So what you want
+[00:21:37] to do is you want to make sure that the agent
+[00:21:38] understands where it needs to go in order to find the
+[00:21:42] right context and find the right files. And you
+[00:21:44] want to make sure that the agent is only accessing
+[00:21:47] the context that it needs. This is a huge, huge,
+[00:21:52] I know you guys have probably heard of tokenomics,
+[00:21:55] but when I think about tokenomics, just
+[00:21:58] context and the number of tokens that I'm feeding
+[00:22:00] in is a huge component of how much you're
+[00:22:03] spending as an organization on your agents.
+[00:22:06] So you want to make sure that the agent has exactly
+[00:22:11] the right set of instructions and you want to think
+[00:22:12] about, you know, What instructions does it need?
+[00:22:16] How can I keep those minimalistic while still
+[00:22:19] giving it everything that it needs to do what it
+[00:22:21] needs to do? And also, I've seen, I love skills.
+[00:22:24] So skills, I would highly recommend if you guys
+[00:22:26] aren't already using to utilize those because
+[00:22:30] one of the things I think is really powerful is
+[00:22:31] this kind of concept of progressive disclosure.
+[00:22:34] So the skill has this front matter at the top
+[00:22:36] which is going to be the only thing the agent
+[00:22:39] sees and then when the agent actually needs
+[00:22:42] the skill, and then can load it into memory.
+[00:22:44] So thinking about this in terms of what context
+[00:22:48] does the agent need and what is the exact level
+[00:22:51] of context that it needs to perform the job.
+[00:22:53] And as I mentioned before, more context is not
+[00:22:57] necessarily better context. You don't want to just
+[00:22:59] overload the agent with context because that's
+[00:23:01] going to degrade the performance. So you want to
+[00:23:03] make sure that what you're providing it is relevant
+[00:23:06] and you're not giving it a bunch of extra information
+[00:23:09] that it has to parse through in order to find
+[00:23:12] kind of the real signal that it's looking for.
+[00:23:16] So, you know, you don't want the signal to be buried.
+[00:23:18] And then also you want to think through, you know,
+[00:23:20] if the agent, also if you have a multi-agent system,
+[00:23:23] this can be magnified because if you have sub-agents,
+[00:23:26] a supervisor agent talking to sub-agents, and then
+[00:23:29] you're playing a little bit of a game of telephone
+[00:23:31] every time that supervisor is telling the sub
+[00:23:33] -agent to do something. So you want to think about
+[00:23:36] how is that context passed between agents as well?
+[00:23:39] And so this is a concept that's really important.
+[00:23:41] And one of the things that we just released,
+[00:23:43] which if you watch Swami's keynote, is AWS context.
+[00:23:50] Really quick, let me go back here because I do think
+[00:23:52] memory is very important when it comes to context. So
+[00:23:55] I'll talk about AWS context in a second. But when we
+[00:23:58] think about memory, I separate memory from context,
+[00:24:02] but I think it's very important to go over. So when
+[00:24:04] we're talking about memory, usually what we're talking
+[00:24:07] about is, at the very least, like short-term session
+[00:24:10] state. I don't want my agent to be a goldfish. I want
+[00:24:13] it to remember my conversation. What did I ask it
+[00:24:15] last? So it's important to make sure you have that session
+[00:24:19] state, but you also want to be able to have long
+[00:24:21] -term memory. So there's certain details that are always
+[00:24:24] going to be persistent about a user. The user's
+[00:24:27] name, the user's location, at least somewhat persistent.
+[00:24:30] But you want to make sure that those long-term details
+[00:24:32] can also be fed. And then there's also episodic
+[00:24:36] memory. We have memory summarization. So thinking about
+[00:24:40] how do I give my agents the right level of memory in
+[00:24:44] terms of the session and how do I do that kind of
+[00:24:47] context management? So let's talk a little bit now about
+[00:24:50] AWS Context. So AWS Context is a full stack context
+[00:24:57] solution that is going to plug into all of your
+[00:25:00] different data sources. So what this does is this allows,
+[00:25:05] and basically what it's going to
+[00:25:06] do is there's two concepts here.
+[00:25:08] There is semantic context. So that's kind of the
+[00:25:11] graph that exists of these related topics. And then
+[00:25:14] there's also ontology. So ontology is kind of
+[00:25:17] the language of your business. So you want to make
+[00:25:19] sure that the agent is actually able to understand
+[00:25:21] what your ontology is and what are the terms it
+[00:25:25] needs to understand in terms of navigating your
+[00:25:27] business. and then you need to have the agent have
+[00:25:29] an understanding of what are these different semantic
+[00:25:33] mappings that exist within your organization.
+[00:25:36] How is context related? Because one of the biggest
+[00:25:39] challenges is when you have a multi-hop problem where
+[00:25:43] the agent has to go to different contexts and has
+[00:25:45] to switch contexts, that can be a huge consumer of
+[00:25:48] tokens. If you have to go from different systems
+[00:25:51] and every time the agent has to write custom queries,
+[00:25:54] it has to go find different files, what this does
+[00:25:57] is this allows you to kind of create that mapping
+[00:26:00] and we create that mapping for you as a managed
+[00:26:03] service. So it's a really, really powerful service and
+[00:26:06] I would highly recommend you guys all check it out.
+[00:26:09] So now we're going to talk a little bit about
+[00:26:11] closing the loop before I hand it off to Mike.
+[00:26:15] So when agents operate in production,
+[00:26:19] you can have a lot of different experiences with users
+[00:26:23] and agents usually don't crash, but they do drift.
+[00:26:25] so you can see changes in kind of the distribution
+[00:26:29] of questions that your users ask so you know I've had
+[00:26:34] multiple customers where they have a very robust offline
+[00:26:39] evaluation system but you want to make sure you're
+[00:26:41] actually monitoring your agent in production under
+[00:26:44] what is your agent doing in production what are the
+[00:26:47] failure modes you're seeing in production because those
+[00:26:49] might not map necessarily to the failures that
+[00:26:52] you're seeing offline when you're in development so you
+[00:26:56] want to think about what kind of traffic am I getting
+[00:26:59] and so I mentioned this but this is a really really
+[00:27:02] important concept that I think not enough people
+[00:27:04] really think about and that's the definition and the
+[00:27:08] difference between offline evaluation and online evaluation
+[00:27:11] so offline evaluation is really important and I
+[00:27:14] think it's pretty critical to any agent that you're
+[00:27:16] building where you want to make sure that during
+[00:27:19] development, you have your set known answers or questions
+[00:27:23] and answers. And that agent needs to be able to answer
+[00:27:26] those questions to a satisfactory level to be able
+[00:27:29] to deploy it in production. And you can make this a
+[00:27:31] part of your CICD pipeline. But that's not where this
+[00:27:34] ends. You want to make sure that you're able to
+[00:27:36] evaluate it online as well. Because ultimately, when you
+[00:27:39] think about this from kind of a science perspective,
+[00:27:42] the distribution that we're going after with offline
+[00:27:46] evaluation is you're trying to capture a distribution.
+[00:27:48] You're trying to capture the number, like the different
+[00:27:51] types of questions that your users are going to ask.
+[00:27:53] When you're thinking about online, that is that
+[00:27:55] distribution. So you really want to think about it in terms
+[00:27:58] of how am I evaluating my agents live online? And how
+[00:28:03] can I then make this a virtuous cycle where I can
+[00:28:06] take the failures I'm seeing online and put them into my
+[00:28:10] offline data set? Because ultimately, it's a lot easier
+[00:28:13] to evaluate things offline or evaluate agents offline
+[00:28:16] than it is online because ultimately online you
+[00:28:19] don't necessarily have the answers to those questions
+[00:28:21] you can use LLM as a judge and you can approximate it
+[00:28:23] but you want to make sure that you then take those
+[00:28:27] lessons learned and build that into your offline set and
+[00:28:31] so this is just kind of showing the the process here
+[00:28:34] you want to make sure that you have gates before you
+[00:28:37] deploy to production but it doesn't stop there. You want
+[00:28:41] to make sure you're actually monitoring these agents
+[00:28:43] as they're in production, as they're operating, as
+[00:28:45] they're using these tools, accessing your systems, serving
+[00:28:48] requests to users, and making sure that the behavior
+[00:28:52] you hypothesized with your offline evaluation is
+[00:28:55] actually what you're seeing in your live prod systems.
+[00:29:00] So agent core observability and agent core evaluations
+[00:29:04] help you do all of this. So observability is really
+[00:29:07] important in terms of making sure that you have an
+[00:29:09] understanding of what your agent's doing but agent core
+[00:29:11] evaluations likes you take that a step further and run both
+[00:29:14] offline evaluations and online evaluations on your
+[00:29:17] real prod traffic and so this is a huge huge value where
+[00:29:21] that production off or online evaluation is a huge
+[00:29:26] differentiator which allows you to have this virtuous
+[00:29:29] cycle where your agents are not just deployed and then
+[00:29:31] set and forget it they're constantly improving and you're
+[00:29:34] able to get that feedback, which is really critical
+[00:29:37] to making sure these systems work well in production.
+[00:29:41] So I've talked a lot about theory, but let's
+[00:29:44] actually hear from someone who has built this in
+[00:29:47] production and built a production AI system at
+[00:29:50] NASDAQ. So I'd like to bring up Michael Rourke,
+[00:29:54] head of AI and emerging tech at NASDAQ.
+[00:29:59] Thanks, Isaac.
+[00:30:18] All right,
+[00:30:20] every square that you're looking at is
+[00:30:22] one agent built by someone at NASDAQ,
+[00:30:25] 9,000 of them.
+[00:30:27] The green ones are the 1 ,500 that are used every day.
+[00:30:33] About 10,000 people use the platform
+[00:30:37] that's behind it, and every one of
+[00:30:39] those agents is managed and monitored.
+[00:30:42] I'm Mike O'Rourke. I run AI
+[00:30:43] and emerging tech for NASDAQ.
+[00:30:46] and we didn't really build this system all at once
+[00:30:50] just knowing what we wanted we built each piece
+[00:30:53] because the company needed it and so I'm going to tell
+[00:30:56] you about how this all came together kind of what
+[00:30:58] was driving it and then how we scaled it with aws
+[00:31:05] so before I do that just some quick context on who
+[00:31:09] nasdaq is most people know us as an exchange or
+[00:31:13] perhaps as an index but we're really a fintech
+[00:31:16] company and we list more than 4,700 companies. We sell
+[00:31:21] software including a network that fights financial
+[00:31:23] crime across 1,800 institutions and we run 19
+[00:31:28] exchanges across the US, Canada and Europe and
+[00:31:33] that's the company that we're putting AI to work in.
+[00:31:42] So what First, you have to be able to see them.
+[00:31:45] This is agent mission control.
+[00:31:48] And every agent that starts, does work,
+[00:31:51] and finishes, shows up here with
+[00:31:54] its runtime, its tokens, and its cost.
+[00:31:57] And every one of them has a kill switch
+[00:32:00] that operations can use to shut that down.
+[00:32:06] We have four agent work streams, and we really
+[00:32:09] are focusing on the ones with the highest return.
+[00:32:12] So as you would imagine, engineering comes first. And
+[00:32:16] it's, of course, bigger than just agents that write
+[00:32:18] code. We're rebuilding our entire, you know, our whole
+[00:32:22] software development lifecycle around agentic tools.
+[00:32:27] The second is customer experience,
+[00:32:30] really allowing us to give faster and higher
+[00:32:33] quality answers to our customers, our clients.
+[00:32:37] The third is in market operations, and
+[00:32:40] those are really helping those people
+[00:32:41] who run our markets, the exchange,
+[00:32:43] support and provide higher quality markets.
+[00:32:47] And the last one is technical operations.
+[00:32:50] This is really helping our technology team
+[00:32:54] maintain and keep our systems operating healthy.
+[00:32:59] We also run smaller programs, for
+[00:33:02] instance, in finance, sales, marketing,
+[00:33:04] and legal, like most companies are.
+[00:33:12] And so then there's everything else besides
+[00:33:15] those programs. Our CEO had a mandate that
+[00:33:20] AI had to be implemented in every department
+[00:33:23] and also in every product had to use AI.
+[00:33:27] And so the demand showed up
+[00:33:29] everywhere, really all at once.
+[00:33:32] Developers wanted their tools,
+[00:33:33] Cloud Code and Kiro Codex, Cursor.
+[00:33:36] Business teams wanted their own tools.
+[00:33:38] The product teams wanted to put AI inside their products
+[00:33:41] that they sell. And that's really great traction.
+[00:33:45] I remember, though, in one particular meeting,
+[00:33:47] I'm with my team, and we sit down and they
+[00:33:51] pull up this slide. And we had just gotten
+[00:33:53] in 12 requests just from one department for
+[00:33:58] 12 different AI platforms across the company.
+[00:34:03] And I also co-lead AI governance with our
+[00:34:07] chief risk officer. So kind of the first
+[00:34:09] questions that I had was really, can we support,
+[00:34:14] can we track all that, can we manage those?
+[00:34:16] Because for every 12, right, someone has to keep
+[00:34:20] up with the current models, they've got to make sure
+[00:34:22] they've got the safeguards, they've got a monitor,
+[00:34:24] they've got to secure it and vet it, and make
+[00:34:26] sure that we have proper reporting on all of that.
+[00:34:29] So that's just 12 times over with this
+[00:34:31] just set of requests that just had come in.
+[00:34:34] and so the chances of getting something
+[00:34:36] wrong start to start to increase and even if
+[00:34:40] we could implement all 12 of these ai platforms
+[00:34:43] is it even a good technology decision
+[00:34:49] that kind of brings us to our n times n problem so
+[00:34:54] here's the math so those 12 were just an example
+[00:34:58] And across the company, N is every developer tool,
+[00:35:02] every business application, every
+[00:35:04] product, every agent that wants AI.
+[00:35:06] And M would be every model provider and
+[00:35:09] technology provider that they want to reach.
+[00:35:13] So connect each one directly, and
+[00:35:16] then you have N times M integrations.
+[00:35:20] Each one with its own keys, contracts, logging,
+[00:35:23] and then someone has to oversee and manage every
+[00:35:25] single one of them. and that doesn't scale very well.
+[00:35:32] Meanwhile, our leadership, risk, and
+[00:35:35] finance kept asking the same five questions.
+[00:35:39] Which models are we using? What are allowed?
+[00:35:43] Who's using AI? How engaged are our employees?
+[00:35:49] What does all this AI tooling cost and
+[00:35:52] what value are you even getting from it?
+[00:35:55] which of our products have already
+[00:35:58] implemented AI and have it built in
+[00:36:01] and which tools does all of this connect to
+[00:36:06] and they really wanted these answers on the fly
+[00:36:09] real time week by week when they need it not
+[00:36:13] on some you know quarterly
+[00:36:14] report or something like that
+[00:36:18] I think probably even more important really
+[00:36:21] our leadership wanted a direction that we
+[00:36:23] could steer our employees, something that we
+[00:36:25] all could get behind so that we could all
+[00:36:28] row in the same direction and make progress.
+[00:36:33] And so that's the tension. The teams
+[00:36:35] want speed. They have this mandate.
+[00:36:38] But we can't give up trust. And from a
+[00:36:41] governance side, we knew that one thing was
+[00:36:42] certain. If the governed path is slow, then
+[00:36:46] people are just going to work around it.
+[00:36:48] And not because they're they're careless but because
+[00:36:51] they've got work to do they've got their mandate
+[00:36:53] and so we set ourselves up with one goal and that
+[00:36:56] was to make the responsible path the easiest path
+[00:37:03] and so the answer was really one platform underneath
+[00:37:07] every tool so we didn't standardize on a
+[00:37:10] single ai product people kept the tools that they
+[00:37:14] like what stayed the same is what's underneath
+[00:37:18] it's really the platform that drives inference
+[00:37:24] and so we call it the nasdaq ai platform and
+[00:37:28] every tool every product every agent connects to
+[00:37:32] the platform and the platform connects to the
+[00:37:35] model providers into nasdaq's own data and tools
+[00:37:39] and so n times n now becomes n plus n
+[00:37:45] and in the middle is everything that
+[00:37:47] we care about standard APIs, governance
+[00:37:50] on every request and shared services
+[00:37:54] and it's built on AWS from end to end so more
+[00:37:58] than 25 services which I will not read them all
+[00:38:01] the ones doing the heavy lifting though
+[00:38:03] are ECS and Lambda for compute, Bedrock
+[00:38:07] and agent core for inference and agents,
+[00:38:10] and DynamoDB and Aurora for data.
+[00:38:19] So teams connect through three APIs.
+[00:38:22] We have our Bedrock compatible API.
+[00:38:26] One is a open AI compatible AI.
+[00:38:30] And then we have our own API
+[00:38:32] for more complex type requests.
+[00:38:35] And so most tools, it's just connecting
+[00:38:38] is just a base URL with a key.
+[00:38:42] and this strategy really did more for adoption
+[00:38:46] than any policy or any marketing that we did around
+[00:38:51] the platform or anything else that we built so
+[00:38:58] if you remember the question we had how do we
+[00:39:00] make the responsible path the easiest path this
+[00:39:02] was our answer it's really path does two jobs
+[00:39:06] it first equips with models tools data skills
+[00:39:11] they're all added once and then everyone gets
+[00:39:13] them, as well as protects. Identity, policy,
+[00:39:18] guardrails, metering are all built
+[00:39:20] once and then applied to every request.
+[00:39:23] So people don't take this task just because it's
+[00:39:26] painless, but because that's where all the
+[00:39:29] functionality, that's where all the good stuff is.
+[00:39:37] And then now let's talk about cost.
+[00:39:40] So because every call goes through
+[00:39:42] the platform, every call is metered.
+[00:39:45] And so early on, we had pretty good numbers that
+[00:39:48] we were able to report, but that wasn't enough to
+[00:39:52] be able to just report it to our leadership team.
+[00:39:55] We needed to be able to push those numbers,
+[00:39:59] those reports down to every business line,
+[00:40:02] every manager, individual, and we needed
+[00:40:03] the granularity right down to the agent.
+[00:40:11] And I remember there was, at one point, we had come
+[00:40:18] in on a Monday morning, and we had saw that one of
+[00:40:23] our agents had been running all weekend long, and it
+[00:40:27] ended up racking about $50 ,000 worth of token cost
+[00:40:31] over the weekend because someone had had an infinite
+[00:40:35] loop just sitting there calling Opus over and over.
+[00:40:39] And that was the day we put quotas on our
+[00:40:43] backlog for requests and quickly pushed that out.
+[00:40:47] And so now what we have, and this is very useful,
+[00:40:51] is when you have a platform that's running
+[00:40:53] all of your tooling, you can now have single
+[00:40:55] quotas for individuals, managers, departments that
+[00:41:00] now span it. So they can use, you know, they
+[00:41:02] can use cloud code for one particular task, then
+[00:41:05] open up and use some of their quota in codecs.
+[00:41:08] Really, now this is all interchangeable.
+[00:41:12] And the other thing that it did was because we have all
+[00:41:14] this metrics in one system and we actually evaluate
+[00:41:17] every prompt with who's doing it what are they doing we
+[00:41:22] have a service that we run to approximate value we can
+[00:41:26] start to look at what is the value that we're getting
+[00:41:29] out of the cost that we're spending and that allows
+[00:41:33] us to look and say oh these agents here we should probably
+[00:41:36] not be using the model we are right so if these are
+[00:41:40] using opus perhaps and they're not generating a ton
+[00:41:43] of value perhaps they should be using one of our hosted
+[00:41:46] models or one of our one of our less costly models so
+[00:41:59] I'm going to switch over and talk a little bit about
+[00:42:01] harnesses and we think that the choice of harness
+[00:42:04] is really going to matter and I think aws seems to
+[00:42:06] agree this week they announced support now for anthropics
+[00:42:10] harness they also have support for open AIs as
+[00:42:13] well as their own and for some use cases I think the
+[00:42:17] choice of harness is really going to matter but for
+[00:42:21] a lot of people and most of the time the opposite
+[00:42:23] is probably even true that they shouldn't have to
+[00:42:26] choose anything they shouldn't have to even think about
+[00:42:27] it so users really want automatic routing of the
+[00:42:32] model tools data and really that's starting to become
+[00:42:38] an imperative both for ease of use as well as to
+[00:42:41] keep costs down within the system so we're not using
+[00:42:43] the wrong model for the job and that's really what
+[00:42:49] Nasdaq's harness is about that we're just about to
+[00:42:51] launch and that's built to do which is really you send
+[00:42:54] a request it evaluates chooses the model the tools
+[00:42:58] and what data in order to give the best results and
+[00:43:06] this is where the 9,000 agents
+[00:43:09] come from that we saw earlier.
+[00:43:11] Anyone can build an agent in a browser in
+[00:43:14] just a few minutes. They just write a prompt,
+[00:43:17] pick a model, they attach their tools, data,
+[00:43:20] workflow, and then they can schedule it if they'd
+[00:43:24] like. And when it runs, it runs on Amazon
+[00:43:28] Bedrock Agent Core in its own isolated session. And
+[00:43:36] all of this is accessible through one web interface.
+[00:43:40] So models, quotas,
+[00:43:42] agents, tools, usage, cost, all that stuff,
+[00:43:46] all those financials we talked about.
+[00:43:48] This is where every person can see their own
+[00:43:50] consumption, every manager can see their teams.
+[00:43:53] And it's really also how one small team,
+[00:43:57] platform team, can support 10,000 people.
+[00:44:00] We put all the documentation,
+[00:44:02] the tools, really in the hands of the users,
+[00:44:05] and teams do most things themselves.
+[00:44:08] Just self-service.
+[00:44:17] Now, on the engineering front, as engagement
+[00:44:19] on the platform started to rise, we started to
+[00:44:22] look at the performance of the system. Because
+[00:44:24] at that point, it was no longer just a tool.
+[00:44:27] It was really a mission -critical system.
+[00:44:30] And you treat mission -critical systems the way
+[00:44:32] you would any other, right? Capacity planning,
+[00:44:34] performance testing. And so we tested it.
+[00:44:37] And on the left, you can see those load
+[00:44:39] drivers and start to ramp up the concurrent
+[00:44:42] users. With test one on Lambda and Python.
+[00:44:46] That's how we started out originally.
+[00:44:48] You can kind of watch that the overhead start to climb
+[00:44:51] as we reach 300 concurrent users with the median
+[00:44:55] over four seconds and the 99th percentile at 46 seconds,
+[00:45:00] which was not a great user experience. So we made
+[00:45:04] two changes I thought might be useful for you guys.
+[00:45:07] The two changes that we moved our session
+[00:45:09] handling from Lambda Lambda to EC2.
+[00:45:12] And then we rewrote the Python into Go.
+[00:45:17] And so then we run the same test, same load. And this
+[00:45:20] time, you can see the line stays flat, about 115
+[00:45:24] milliseconds at the median and under a second at the 99th
+[00:45:27] percentile. So about 40 times less overhead this way.
+[00:45:38] So the same type of planning raised other
+[00:45:41] questions, like what if something fails?
+[00:45:46] And we started simple with just one
+[00:45:50] region with, you know, access to several
+[00:45:55] availability zones, just U.S. East one.
+[00:45:59] And then we added Europe so that European
+[00:46:02] teams could have their own work in the EU.
+[00:46:07] And that design protects you to an extent. If you
+[00:46:10] lose an availability zone, the failover is automatic.
+[00:46:13] um no one has to do anything the redundancy is kind
+[00:46:16] of what you'd expect for a system that you're using
+[00:46:20] as a tool but this had started to become not just
+[00:46:26] a tool if the whole company was depending on the
+[00:46:28] platform losing a region that takes ai away from
+[00:46:32] everything and so we classified this as a mission critical
+[00:46:36] system our highest level of classification and
+[00:46:39] we went full multi-region with warm standbys warm
+[00:46:43] standbys for each primary now if we lose a whole region
+[00:46:49] running in standby in about three minutes to 15
+[00:46:52] minutes depending on DNS propagation and the other
+[00:46:59] thing that we're we're gonna we're looking to add to
+[00:47:02] this as well is to have model failover as well if
+[00:47:05] a model is not available in any of the regions than
+[00:47:09] having a default model that that should switch to.
+[00:47:17] The next thing we looked at was,
+[00:47:21] you know, coming out of this planning, was that not
+[00:47:24] every workload can share the same environment, and so
+[00:47:27] today our platform runs on two types of instances, and
+[00:47:30] we're adding a third, and so the first is our enterprise
+[00:47:34] instance. This is really how the platform started.
+[00:47:38] Folks go to ai.nasdaq .com internally.
+[00:47:41] That won't work externally.
+[00:47:43] And that's for general use.
+[00:47:47] And then we added, second,
+[00:47:50] these dedicated runtimes,
+[00:47:53] each in its own AWS account for
+[00:47:55] products that really required isolation.
+[00:47:59] We've got more than 10 of those that are live today.
+[00:48:03] one of those isolated runtimes
+[00:48:06] is built for developers.
+[00:48:09] So think like when Claude Code and Cursor
+[00:48:11] Codex, when those tools are connecting,
+[00:48:13] they all have a separate instance.
+[00:48:15] And that gave us both the performance that we needed
+[00:48:19] as well as keeping those type of workloads segregated
+[00:48:22] from the rest of the other types of workloads.
+[00:48:26] And the third type of instance strategy that
+[00:48:28] we're about to launch is what we call shared
+[00:48:31] runtimes, and that's where we have our platform,
+[00:48:34] but it's running in existing AWS accounts.
+[00:48:39] However, in those other AWS accounts, they're not
+[00:48:42] dedicated just to the platform, they still have a
+[00:48:45] common control plane that reports up centrally, so we
+[00:48:48] can centrally monitor, manage, and push out policy.
+[00:48:57] What's next?
+[00:48:59] So this year,
+[00:49:00] a single prompt started producing entire systems.
+[00:49:03] For instance, here I've got a playable game,
+[00:49:07] it's like a gears of war copy
+[00:49:09] they did with a three-line prompt
+[00:49:12] they could also make a working operating
+[00:49:15] system from an empty folder one prompt
+[00:49:18] and it nasdaq we saw the same thing we run
+[00:49:22] hackathons fairly regularly and this year
+[00:49:25] the projects really changed where in the past hackathons
+[00:49:30] would happen and the software that was being
+[00:49:32] delivered was kind of a minimum viable product kind of
+[00:49:35] a rough demo to show you where they were going but
+[00:49:38] this year people were creating in like full featured
+[00:49:42] applications that were pretty robust and so we were
+[00:49:45] thinking all right well a lot of these now should
+[00:49:48] probably make it to production like a higher percentage
+[00:49:50] of these should make it to production than past
+[00:49:53] hackathons because for those of you guys who run hackathons
+[00:49:56] right you end up like you know 100 people create
+[00:49:58] these applications and like two of them make it to
+[00:50:01] production um so we're thinking oh well we're gonna
+[00:50:04] have a much higher percentage but it's not really
+[00:50:06] what we saw and it's because um teams still had to do
+[00:50:12] the kind of unglamorous work of now putting this in
+[00:50:16] source control adding failover multi-region support
+[00:50:20] telemetry safeguards all of these things that really
+[00:50:24] no one wants to do just off the side of their desk,
+[00:50:27] you have to take that on as a real project.
+[00:50:32] And it's not just hackathons. People across
+[00:50:35] NASDAQ are building apps with AI every day.
+[00:50:38] And really, it's kind of one of the same
+[00:50:41] problems we started with layered up.
+[00:50:43] So we gave it a similar answer.
+[00:50:45] One way to deploy AI apps done
+[00:50:48] well, and we call that NASDAQ Forge.
+[00:50:52] And here's how it works. Someone builds an
+[00:50:54] app with an AI coding tool that they already
+[00:50:57] use, and when it's ready, they forge it.
+[00:51:01] And kind of all that unglamorous work that
+[00:51:04] nobody wants to do on the side of their desk,
+[00:51:07] forge takes that on.
+[00:51:08] So source control, a place to run,
+[00:51:11] failover, access roles, monitoring, and the
+[00:51:15] app shows up where everyone, you know, where
+[00:51:18] employees can find it given appropriate access.
+[00:51:24] And so with that, I'll kind of wrap up on the three
+[00:51:27] things that we learned going through this process.
+[00:51:29] Really, the number one thing was that make
+[00:51:33] connecting to your platform a matter of
+[00:51:36] configuration. A base URL and a key really that
+[00:51:40] drove adoption more than any policy memo.
+[00:51:44] Number two was that you build it
+[00:51:47] once and every team inherits it.
+[00:51:50] Guardrails, quotas,
+[00:51:51] models, tools, data.
+[00:51:55] all built once.
+[00:51:57] And number three,
+[00:51:58] engineer for the whole enterprise.
+[00:52:01] Test at scale,
+[00:52:02] plan for failure,
+[00:52:04] and make sure you provide
+[00:52:06] isolation where you have to.
+[00:52:11] So every team wanted AI,
+[00:52:13] and instead of choosing between speed and trust, we
+[00:52:16] built one platform on AWS that we think gives us both.
+[00:52:20] And we'd like to think we made making
+[00:52:23] the responsible path the easiest one.
+[00:52:25] So thank you.
+[00:52:32] So next, Anila's gonna come up and she's gonna
+[00:52:35] talk about how you can accelerate creating agents
+[00:52:37] with her new forward deployed engineering team.
+[00:52:42] Thank you, Mike.
+[00:52:44] All right, we are way, way behind on the
+[00:52:47] schedule, so I'm gonna talk really fast.
+[00:52:54] All
+[00:53:00] right.
+[00:53:01] Oh yeah, okay, good. Good. Thank you.
+[00:53:04] All right. So, AWS Forward Deployment Engineering,
+[00:53:08] this program has been announced about three to four
+[00:53:12] months back. So, just a quick overview of this program.
+[00:53:16] This is, the team is built with engineering, architecture,
+[00:53:21] and scientists, and the engineering organization
+[00:53:25] has come from basically the engineers that build AWS
+[00:53:29] services per se. So, we work with your organizations,
+[00:53:33] which would be a living model of your processes, so on
+[00:53:36] and so forth. We co-build with your teams. We understand
+[00:53:40] how you work, and we try to accelerate your journey
+[00:53:43] aspect of it. And we are also bringing what we call
+[00:53:46] it as a forward deployment accelerator per se that
+[00:53:50] would be able to store every context in terms of your ways
+[00:53:55] of working, and we bring in our ways of working
+[00:53:58] together to accelerate the journey. The important aspect
+[00:54:03] of it is we are partnering with organizations who are
+[00:54:06] looking for the outcomes in weeks, not in months. So
+[00:54:10] that's the acceleration path that we are embarking on
+[00:54:13] with many of our customers. I'm going to talk about a
+[00:54:16] couple of customers in the financial services industry.
+[00:54:21] Isaac has talked about this use case at length,
+[00:54:25] so I'm not going to go over a lot. But we've worked
+[00:54:29] with FIS, who basically runs the dispute
+[00:54:36] resolution systems for a lot of issuing banks per se,
+[00:54:40] in building an agent assistance system alongside with
+[00:54:44] their representatives to solve some of these dispute
+[00:54:48] ticketing issues. The second story is more about
+[00:54:54] Intuit, where they actually looked at building a custom
+[00:54:58] model for establishing an invoice-based assistant
+[00:55:04] based on the work that's been done. And the current
+[00:55:08] model that is in production, when they looked at their
+[00:55:12] metrics, every one single point of improvement on
+[00:55:15] the model per se would probably gain them close to five
+[00:55:22] to six billion dollars per se. So we went in there,
+[00:55:26] we fine-tuned their current production model to
+[00:55:29] improve their entire evaluation by four points, giving
+[00:55:33] a lift of anywhere between 22 billion to 40 billion
+[00:55:38] uplift per se. So these are some of the examples that
+[00:55:42] we have been working with financial institutions
+[00:55:45] and also very highly regulated industries across. We
+[00:55:49] typically deploy a pod. So the way that we engage with
+[00:55:54] our customers is we start by deploying the pod with
+[00:55:58] discovery and understanding what is the outcome that
+[00:56:02] you would want to drive that we can measure within
+[00:56:05] a 45-day sprint that comes to about like nine weeks
+[00:56:09] of an engagement per se. And we work very closely
+[00:56:13] with your teams, co-building some of these solutions.
+[00:56:17] And eventually, we want you to be self-sufficient.
+[00:56:21] For example, the FDX accelerator that we typically
+[00:56:25] bring in, we leave it with you so that you can continue
+[00:56:28] on building with that accelerator that would have many
+[00:56:32] different solutions, as well as the entire context
+[00:56:35] layer that we built on. and we leave it with you so that
+[00:56:38] you can move forward in acceleration per se. And our
+[00:56:42] goal is self-sufficiency. So we would want to come
+[00:56:45] in and co-build with you for maybe two to three engagements.
+[00:56:49] But at the end of the day, we want you to be
+[00:56:51] self-sufficient so that you can accelerate on your own.
+[00:56:54] So with that, I'm going to close and me
+[00:56:58] and Isaac will be here. So if you have any
+[00:57:00] questions, happy to take that on. Thank you
+[00:57:03] so much for joining us for this session.
+[00:57:07] And Isaac, do you want to say
+[00:57:09] a couple of words before? Yeah.
+[00:57:12] Yeah. So really quickly, one thing that I,
+[00:57:16] because we have to turn this room over,
+[00:57:17] if we could take questions outside, I want
+[00:57:19] to thank you guys so much for attending.
+[00:57:21] I hope you've learned a lot about AgentCore,
+[00:57:24] what you can build with it, and then how you
+[00:57:26] can use some of our resources to help you build
+[00:57:28] even more. So thank Thank you all so much.

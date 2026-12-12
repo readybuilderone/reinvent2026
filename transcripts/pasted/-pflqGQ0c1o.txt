@@ -1,0 +1,825 @@
+# Govern your whole agent fleet with AWS Agent Registry
+# URL: https://www.youtube.com/watch?v=-pflqGQ0c1o
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Cool.
+[00:00:01] Thanks for coming to the session.
+[00:00:03] Yeah, this is the AM3321 session, and
+[00:00:08] we'll talk to you about how to govern
+[00:00:10] your AI fleet with AWS Agent Registry.
+[00:00:14] My name is Cici.
+[00:00:15] I've been in Amazon for more than nine
+[00:00:18] years. I'm currently a senior engineer
+[00:00:20] working in AWS Agent Registry team.
+[00:00:22] Prior to this, I was in Alexa building machine
+[00:00:25] learning platform, and I was in AWS
+[00:00:28] recognition and text -read building AI service.
+[00:00:32] I have also Anubhav with me.
+[00:00:35] I'm Anubhav. I'm a principal
+[00:00:37] product manager in Bedrock Agent Co.
+[00:00:40] I lead governance, registry and
+[00:00:43] payments over agentic transactions.
+[00:00:46] We'll talk to you today about how you can do end
+[00:00:49] -to-end governance using registry and some of
+[00:00:51] the features that we've launched through this
+[00:00:53] week that make it more easier for you to do that.
+[00:00:56] Cool.
+[00:00:58] So let's get started.
+[00:01:00] This session is for agent platform admins who
+[00:01:05] wants to govern the agent that your team is
+[00:01:07] building, your company is building week over week.
+[00:01:10] And it's a 300 level session so I'll go into
+[00:01:14] straight into the details of the features that
+[00:01:17] we're launching and what registry can help you.
+[00:01:19] Many of the feature I'm demoing today is launching
+[00:01:23] this week actually two days ago. So by the
+[00:01:27] end of the session, you will be able to answer a
+[00:01:29] lot of the common questions that the platform
+[00:01:31] administrator, agent platform administrator, usually
+[00:01:34] want to answer, such as what are my agents,
+[00:01:38] where are they running, how much do they cost,
+[00:01:41] and how do I start one that actually goes rogue.
+[00:01:45] So let me start with a scene that you may get
+[00:01:48] familiar with. picturing this, your company, your
+[00:01:53] teams are building agents every week, and at the end
+[00:01:57] of this month, you need to build a report, a
+[00:01:59] compliance report to answer all of these questions.
+[00:02:02] How many agents there are grouped by department?
+[00:02:06] Where are those ones that are running?
+[00:02:09] And how much do they cost? Grouped by
+[00:02:12] accounts, grouped by business unit.
+[00:02:15] How many has passed a security review and how many are
+[00:02:19] actually running in shadow that you are not even aware
+[00:02:21] of or at the end if you see something that indicates
+[00:02:25] the agent goes rogue how do you stop one each of these
+[00:02:29] answer requires you to use your engineering team to
+[00:02:32] build the platform user engineering time to build a
+[00:02:36] cataloging system build a discovery system build a reporting
+[00:02:40] system build a queue switch so that's the job and
+[00:02:45] these questions can be grouped in several ways and I'd
+[00:02:50] like to think of them and grouping them in a way of
+[00:02:53] an agent's life cycle. The first stage is declaration.
+[00:02:58] Basically somebody tells you what the agent is
+[00:03:02] so that as the admin or as the consumer they
+[00:03:05] can decide when to use it and how to use it.
+[00:03:09] Second stage is now you have the agent
+[00:03:12] running somewhere. It is a deployment stage.
+[00:03:16] You will know where are they running, either in
+[00:03:19] agent code runtime, in Lambda, in EKS, and then
+[00:03:22] you can start to think about how to govern it.
+[00:03:25] The third stage is execution.
+[00:03:27] When the agent's actually doing some real work,
+[00:03:31] what does it do or what has it done?
+[00:03:34] That comes down to several things, such as how much
+[00:03:37] does it cost and what are the indicators that are
+[00:03:40] showing that it's doing really what it's supposed to do.
+[00:03:43] As the platform, I mean, usually our
+[00:03:45] customers carry two jobs at the same time. They
+[00:03:48] want their teams to build agents freely,
+[00:03:50] meanwhile also hold them accountable that
+[00:03:53] the agents are safe and within budget.
+[00:03:55] So that's how we will walk
+[00:03:58] through these stages today.
+[00:04:01] For each stage, AWS Agent Registry will help
+[00:04:05] you to give you some control and at declaration
+[00:04:08] time you will have a workflow to approve
+[00:04:12] which things are supposed to be found by who.
+[00:04:14] At the deployment time registry will help you
+[00:04:18] to auto detect the agent that are already
+[00:04:20] deployed to your infrastructure and also tell you
+[00:04:24] what's the identity that the agent runs upon.
+[00:04:27] And on the execution stage agent registry
+[00:04:30] will help you find out the cost from a single
+[00:04:33] view and give you some containment solution.
+[00:04:38] Lastly, there will be takeaway, and I think
+[00:04:40] we have enough time for you to do a Q&A.
+[00:04:43] So if you haven't used registry yet,
+[00:04:47] here's a quick walkthrough.
+[00:04:49] So think of a registry as a catalog
+[00:04:51] system created in your AWS account.
+[00:04:54] Each entry in the catalog is a record.
+[00:04:57] A record will have a type, we'll have some descriptors
+[00:05:03] such as agent card we'll have some custom metadata and
+[00:05:06] status registry does not only support agents we also
+[00:05:11] support MCP servers, gateways and skills and you can
+[00:05:15] also define your own custom record type in the registry
+[00:05:20] usually there are four personas to
+[00:05:22] work with registry the admin persona
+[00:05:24] who actually defines, creates registry
+[00:05:28] defines the rules and the control
+[00:05:30] who can access the registry.
+[00:05:31] And then there are three other personas,
+[00:05:33] the publisher, curator, and consumer.
+[00:05:37] The best way to walk through these personas
+[00:05:39] is by how they're interacting with a record.
+[00:05:41] As I said, record has a status.
+[00:05:43] It has a life cycle.
+[00:05:47] TLDR, a publisher creates a record. It will bring a
+[00:05:50] draft status. And then it submits for the approval.
+[00:05:54] And the curator comes into the picture, review
+[00:05:56] all the evidence and facts on the agent and
+[00:05:59] approve it. Only approved registry record
+[00:06:02] will be discoverable by the consumer persona.
+[00:06:07] Let me show you how does it
+[00:06:08] look like in the AWS console.
+[00:06:10] This is basically the registry console main
+[00:06:14] page. You will be able to see some statistics.
+[00:06:17] In this page, there are 20-ish records, and three
+[00:06:20] of them are approved. and you will see a list of
+[00:06:23] approved records by applying the filter. You can do
+[00:06:27] whatever filter you want, whatever view you want.
+[00:06:30] When you click into a registered record,
+[00:06:32] you will see some basic information,
+[00:06:34] including the name, the identifier,
+[00:06:37] and in this example, you will
+[00:06:40] be able to see an agent card.
+[00:06:43] For a different record type, you
+[00:06:45] can define different descriptors.
+[00:06:52] Registry records also support synchronization.
+[00:06:56] For example, if you have your
+[00:06:58] agent that is using A2A agent card,
+[00:07:00] you can connect to your endpoint, webinar
+[00:07:03] endpoint, to find out the card metadata.
+[00:07:06] Similarly,
+[00:07:07] for MCB server, you can also connect to a MCB
+[00:07:10] server endpoint so that registry can pull
+[00:07:12] and synchronize the information to the record.
+[00:07:16] A few weeks ago, actually two weeks ago, we enhanced
+[00:07:20] our SKU. it can also synchronize from Github and S3.
+[00:07:25] The benefit of this is that many of the
+[00:07:27] SKU consumers in your company does not have
+[00:07:30] direct access to S3 or Github. Otherwise,
+[00:07:33] you need to create an account for them.
+[00:07:35] They will need IAMRow to access it.
+[00:07:37] So think of a registry as a way to distribute these
+[00:07:40] SKUs that somebody is authoring the SKU from your
+[00:07:44] actual store in Github, and the other consumer
+[00:07:48] counterpart can directly install the SKU using AWS CLI
+[00:07:52] or access through your platform. Your platform can
+[00:07:55] call registry API to get a pre-signed URL and download
+[00:07:59] the SKU directly to your consumer's environment.
+[00:08:04] And that's a quick walkthrough.
+[00:08:07] For the rest of the session, we'll be focusing
+[00:08:09] on agent's governance, but many of the concept
+[00:08:11] is applicable to the other record type as well.
+[00:08:16] So let's come back with those three stages in mind.
+[00:08:19] We begin with the declaration stage. Basically what
+[00:08:23] is an agent is for and as the platform admin you would
+[00:08:27] want to decide who can find it and who can use it.
+[00:08:32] Let's look at how registry defines declaration.
+[00:08:36] As I briefly talked before,
+[00:08:39] a declaration in registry is basically
+[00:08:42] implemented as a record. On the left
+[00:08:44] side, you will see the publisher persona.
+[00:08:46] They create a record with a type equals to an
+[00:08:50] agent, and they define the descriptor. In this
+[00:08:54] case, when it's an agent, you can define an
+[00:08:56] agent card or any custom descriptor you wanted.
+[00:09:00] Some customers also use MCP as agent, so you can also
+[00:09:04] put an MCP card there as a descriptor. But as admin,
+[00:09:07] many times you want to enforce your publishers to
+[00:09:12] mandate some attributes they must specify in the
+[00:09:16] registry record. And you can see the golden persona on
+[00:09:19] the right button side where there's a file that
+[00:09:23] you put. And that file is so-called a custom schema.
+[00:09:27] It looks like a standard JSON schema.
+[00:09:30] In this example, you can define four attributes, the
+[00:09:34] owner, department, environment, and the risk score.
+[00:09:38] In my example here, all of these are string,
+[00:09:40] and the last two attributes like environmental
+[00:09:43] risk score is chosen from the enum.
+[00:09:47] And lastly, you can define what
+[00:09:50] attributes are required. In this example,
+[00:09:52] all four attributes will be required.
+[00:09:54] So once you have this schema defined,
+[00:09:57] when your publisher tries to submit this record
+[00:10:00] for curator to approve, they must specify
+[00:10:02] all of these attributes in the record such that
+[00:10:06] you can use these attributes for governance.
+[00:10:11] So this is what does it look like in the console.
+[00:10:15] On the registry page, you just saw, if you scroll down
+[00:10:18] to the button, you'll be able to see a form that was
+[00:10:21] just specified in the JSON format. You can see there
+[00:10:24] are four attributes and four often are all required.
+[00:10:29] And when the publisher creates this record,
+[00:10:34] they are required to specify all four
+[00:10:36] attributes. Otherwise, they cannot even submit
+[00:10:39] it. the record will stay in the draft state.
+[00:10:43] So how does that governance workflow work?
+[00:10:47] A record goes through the
+[00:10:48] lifecycle from draft to approved.
+[00:10:51] When the publisher created a record, you see the
+[00:10:55] golden box, and they specify all the custom metadata.
+[00:10:59] And then they submit it for approval, go to registry,
+[00:11:03] and registry will send an event
+[00:11:05] notification to the default event bus in
+[00:11:08] the AWS account through EventBridge.
+[00:11:11] And then as a platform admin, you can define
+[00:11:14] your platform to subscribe to that notification
+[00:11:17] and trigger whatever workflow you want
+[00:11:20] to run, either manually review or automated
+[00:11:24] scan or compliance report or security scan.
+[00:11:27] For example, you want to scan whether
+[00:11:30] the agent's description or the MCP
+[00:11:32] description has any poison prompt inside.
+[00:11:36] either way at the end of the scanning you will be
+[00:11:40] approving or rejecting the record with a reason and
+[00:11:44] the reason will be recorded on the record if it's
+[00:11:48] rejected the publisher will go back and rework this
+[00:11:53] is basically how the registry provides you on the
+[00:11:57] control plane or we say governance plane for the admin
+[00:12:01] to go through a governance workflow to control
+[00:12:04] what records can get in and be discovered by others.
+[00:12:09] So only approved records become
+[00:12:12] discoverable by the consumer persona.
+[00:12:16] Registry provides you three data plan APIs.
+[00:12:21] When the consumer is a human,
+[00:12:24] they can go through your platform's portal,
+[00:12:27] and this portal can call these three
+[00:12:29] APIs, including search, list, and batch get.
+[00:12:34] Search supports semantic search and keyword search.
+[00:12:37] List and batch get will allow you to create a
+[00:12:40] browsing experience in your platform portal.
+[00:12:44] Registry also provides your MCP endpoints so that
+[00:12:47] your human consumer can use the IDE or use the coding
+[00:12:51] agent to connect to the MCP endpoint, and the endpoint
+[00:12:55] offers the same functionality as these three APIs.
+[00:12:58] Registry also, these three data plan APIs also
+[00:13:02] support auth through both IAM and the custom JWT.
+[00:13:08] This works pretty well so far, and we
+[00:13:12] hear customer that there are some
+[00:13:14] limitations about how this will work.
+[00:13:16] Essentially, before this week, every consumer
+[00:13:21] persona see every approved record. records.
+[00:13:25] In this example, I have four records,
+[00:13:28] a payroll assistant, invoice assistant.
+[00:13:30] Both of them belong to the finance department
+[00:13:34] according to the custom metadata. I also have
+[00:13:36] another two records, onboarding agent and deploy
+[00:13:40] agent, that belongs to another department.
+[00:13:43] Our customer has expressed that they want to segment
+[00:13:46] the visibility and discoverability based on business
+[00:13:49] unit based on the environment but they're not able
+[00:13:52] to do so and with registry before they need to create
+[00:13:56] different view different registry maintain different
+[00:13:58] workflows and that's a lot of churn for them so today
+[00:14:02] actually two days ago we launched entitlement based
+[00:14:07] search entitlement based discovery functionality as
+[00:14:10] the admin you can specify a record visibility
+[00:14:13] configuration it's similar to a policy where in this example
+[00:14:18] on the right side you can see you can define allow
+[00:14:22] when the caller is a finance team to access the
+[00:14:26] records where the department is also financed in such a
+[00:14:29] way you can control that finance team will only be
+[00:14:32] able to see two out of the four records by seeing I
+[00:14:35] mean search, lease, lease APIs will return only
+[00:14:40] those things that the consumer can see it's not just
+[00:14:42] like a traditional AWS API where, for example, you
+[00:14:45] list the S3 bucket, you can see everything, but when
+[00:14:48] you call get API, you will be blocked. In our case,
+[00:14:52] list and search API will not return
+[00:14:54] those that they're not supposed to see.
+[00:14:58] Just like I said, it's like a policy.
+[00:15:00] So usually for policy, there's a
+[00:15:02] principal section and a resource section.
+[00:15:04] For principal section, as of
+[00:15:06] today, we support all of the major
+[00:15:08] attributes. From IAM, we support the account ID,
+[00:15:12] the principal arm, the organization, and most
+[00:15:15] importantly, the principal tag. We hear customers that
+[00:15:17] are tagging the IAMRO depending on the department.
+[00:15:21] When the consumer is using custom JWT
+[00:15:24] token, we support specifying the
+[00:15:27] claims, the scopes, and the audiences.
+[00:15:30] Now coming to resource, most of the attributes
+[00:15:34] in registry record you can specify in the resource
+[00:15:36] section, including the type, the name, the
+[00:15:39] ID, and most importantly, the custom metadata.
+[00:15:43] Once you have the principle, you have the
+[00:15:45] resource, you build operators to compare them. We
+[00:15:49] have all the common operators just like in IAM.
+[00:15:52] And the value of the resource can also
+[00:15:54] be either little value or least of
+[00:15:57] value. And most importantly, a reference.
+[00:15:59] The resource you can reference to
+[00:16:01] the actual value in the principle.
+[00:16:03] Why that is needed is because you don't want to
+[00:16:07] create multiple visibility configuration for
+[00:16:09] different teams so that you can actually create a
+[00:16:12] reference. In this example, you can allow any team to
+[00:16:16] access those records with department that is
+[00:16:19] equal to the principal's principal tag. In this way,
+[00:16:23] you can just use one configuration to control
+[00:16:25] all the visibility for all your consumer personas.
+[00:16:31] Let me show you a demo. I embed it here so I think
+[00:16:35] it should be visible in this demo I'm going to this
+[00:16:39] is the AWS registry console I go to the registry
+[00:16:42] and you can see there are 31 records in it and the
+[00:16:46] four of them are the approved one that you also see
+[00:16:48] in my slides the deploy agent the onboarding agent
+[00:16:53] the the other two and if you click into one of them
+[00:16:57] the payroll agent you will see the custom metadata
+[00:17:00] specify the department equals to the finance team.
+[00:17:05] These attributes are all published by the
+[00:17:08] published persona and approved. Now I switch to
+[00:17:11] another persona. This is the finance team.
+[00:17:14] And when I go to the discovery view, if you
+[00:17:18] don't specify any visibility configuration,
+[00:17:21] this consumer, this finance team member can see
+[00:17:24] everything, including onboarding agent that
+[00:17:26] is from this HR department, as well as the agents
+[00:17:31] or the records from the finance department.
+[00:17:33] So now I'm going to switch to the registry view.
+[00:17:38] On the registry view, if you scroll
+[00:17:40] down to the AWS console, you will see
+[00:17:44] a record visibility configuration.
+[00:17:47] Expand there, and you will be able to configure now.
+[00:17:50] The configuration is very simple.
+[00:17:53] If you are familiar with IAM,
+[00:17:56] You can define the effect, whether the
+[00:17:59] policy will allow or deny certain match.
+[00:18:03] You specify the principle. In
+[00:18:06] this case, specify the color.
+[00:18:08] All of those four attributes you can specify.
+[00:18:11] And in this case, I'm going to use the
+[00:18:13] principle tag equals to the department.
+[00:18:16] And I type in the finance team.
+[00:18:18] Oh, and you can choose the operator to control optional
+[00:18:22] value. And then you can type in the finance team.
+[00:18:26] Then scrolling down to specify the resource, you
+[00:18:29] can either ask financing to access all the records
+[00:18:32] or specify a specific one. In this drop-down, you'll
+[00:18:35] see basic attributes as well as the custom
+[00:18:39] attribute that the admin define in the custom schema.
+[00:18:43] Here, I'll just choose the department.
+[00:18:46] And for this case, I can enter
+[00:18:49] the leader value in the finance.
+[00:18:51] This will just work. And for reference, instead
+[00:18:57] of defining all kinds of these statements
+[00:19:00] for each match, you can change the match value
+[00:19:04] to the caller's trait, caller's principal
+[00:19:09] tag. In this case, the finance principal tag.
+[00:19:12] In this case, the department principal tag. And then
+[00:19:16] you only need to ensure that the department must
+[00:19:18] exist from the principal, and then you can save it.
+[00:19:22] now once it's saved is in it's deployed and in
+[00:19:28] seconds it will be usable and you can see then
+[00:19:32] in the json style similar to iam you can see
+[00:19:36] that principals department principal tag must
+[00:19:39] exist and the resource reference to the
+[00:19:43] principal tag which was the department as the key
+[00:19:47] now if I switch back to the finance consumer the
+[00:19:51] immediate refresh happened and they will only be able to
+[00:19:54] see those two records from their own department then
+[00:19:58] this is the least view it will not list those things
+[00:20:01] that they're not supposed to see if I'm trying to do
+[00:20:04] a search for the onboarding agent that is not from
+[00:20:06] their apartment they won't be able to see it anymore
+[00:20:11] cool so this will help you build your entitlement
+[00:20:14] based view department by department based on
+[00:20:18] different persona instead of requiring you to
+[00:20:19] create different registries now coming to the
+[00:20:24] second stage deployment stage beyond the records
+[00:20:30] people manually declared created in the registry
+[00:20:35] Registry support auto-detection.
+[00:20:37] We today detect all of the agents, many of
+[00:20:40] the agents deploying to your AWS infrastructure
+[00:20:42] automatically and create records for them.
+[00:20:47] Let's see what they look like today.
+[00:20:50] So auto-detection works across your organization.
+[00:20:54] When you are using AWS organization, you can enable
+[00:20:57] trusted access with AWS Engine Registry, and
+[00:21:00] you can specify a delegate admin account. and in
+[00:21:04] that delegated admin account you can specify you
+[00:21:07] can create a registry and turn on auto detection.
+[00:21:10] Auto detection scope will be organization level and
+[00:21:14] once you turn it on registry will be able to go to all
+[00:21:17] of your member accounts and find out all the agent core
+[00:21:20] resources today includes agent core runtime and agent
+[00:21:25] core gateway and then the created record will have
+[00:21:29] a provenance attributes indicating where these records
+[00:21:32] are from, such as the account ID, the resource arm.
+[00:21:38] Once the record exists, it goes back to the approval
+[00:21:43] workflow that I just demonstrated, but this
+[00:21:45] time the publisher does not have to start from
+[00:21:48] scratch. They already have a lot of basic attribute
+[00:21:52] previewed, and they can claim it by specifying
+[00:21:56] additional attributes like the the owner, the department
+[00:22:00] attributes that we won't be able to know as
+[00:22:02] part of auto-detection, but the publisher knows it.
+[00:22:05] And then they can submit it for approval. Curator
+[00:22:09] will see, oh, there's a provenance attribute. The
+[00:22:12] record literally exists in this account, and they
+[00:22:14] can review, run the scan workflow, and approve it.
+[00:22:20] This covers the agents running in Agent Core,
+[00:22:26] And many of you told us that you
+[00:22:28] also run agent in other places,
+[00:22:30] in EKS, and you want them DevOps agent and Quick.
+[00:22:35] So two days ago, we made all of them available.
+[00:22:39] In your member accounts,
+[00:22:41] besides Agent Core, your agent deployed on EKS,
+[00:22:45] your DevOps agents, or your Quick agents will
+[00:22:48] be all available in the centralized registry.
+[00:22:53] Expanding this a little bit,
+[00:22:55] how do we detect EKS agents?
+[00:22:57] There are two ways.
+[00:22:59] One is declarative way.
+[00:23:01] You can go to your Kubernetes definition,
+[00:23:05] label your deployment with a reserved tag, workload
+[00:23:09] type, equals to agent, or equals to MCP.
+[00:23:13] Registry will be able to detect that for you. We
+[00:23:16] work with EKS and listen to your lifecycle events.
+[00:23:20] This is a declarative way so that you can
+[00:23:23] definitely say your developer can explicitly say
+[00:23:27] that this workload deployed on EKS is an agent.
+[00:23:31] Second way is a probabilistic way.
+[00:23:33] Registry has integration with AWS Continuum.
+[00:23:37] Continuum for agents is one of the features for
+[00:23:39] Continuum and is currently under public gated preview.
+[00:23:43] How Continuum works is in a probabilistic
+[00:23:46] way, it looks at your workload's permission,
+[00:23:49] looks at your CloudTrail traces, This
+[00:23:52] looks at the inspector scanning result.
+[00:23:55] For example, if Continuums see this workload is calling
+[00:24:00] a badger inference, and at the same time the Docker
+[00:24:04] image contains common agent libraries, the probability
+[00:24:09] is higher, the confidence is higher that this workload
+[00:24:11] is likely an agent, and you can configure in Continuums
+[00:24:14] to export those agents detected and to registry.
+[00:24:20] So we offer both ways. One way is more
+[00:24:23] like an opt-in declarative way, and the second
+[00:24:26] way is more like a probabilistic way.
+[00:24:30] Let me demo the first one on the AWS console.
+[00:24:35] This is an EKS cluster that I
+[00:24:37] created just for demo purpose.
+[00:24:39] I have a lot of deployments here, and one of them
+[00:24:43] is my checkout agent from my finance department.
+[00:24:47] in this label you will see traditionally people
+[00:24:50] put any kinds of label or you can switch to the
+[00:24:52] JSON view you can see there are eight labels apply
+[00:24:56] and when you switch to the registry page
+[00:24:59] if I search for the checkout agent I
+[00:25:01] do not see it because it's not labeled
+[00:25:04] now I swap, come back to this view, I will go to
+[00:25:08] the terminal I use kubcli I will go to label this
+[00:25:13] deployment by specifying the deployment name,
+[00:25:17] specifying the namespace, and most importantly,
+[00:25:20] the label. The label will be a reserved keyword,
+[00:25:24] agent-registry.amazon -aws.com slash workload
+[00:25:29] type. The value can be either agent or MCP.
+[00:25:33] Once this is a label, I come back to the EKS page
+[00:25:39] and do a refresh. I'll see the label shows up there.
+[00:25:42] And once this is labeled, it
+[00:25:43] will be detected to registry.
+[00:25:46] It's a recording, so I come
+[00:25:48] back. Immediately, it shows up.
+[00:25:50] Practically, it takes about one minute.
+[00:25:53] For the demo purpose, I highlight the timestamp.
+[00:25:55] It is detected at 07, and my label time is about
+[00:25:59] 06. So about one minute, it will show up. Similarly,
+[00:26:03] if you unlabel it, it will be removed as well.
+[00:26:06] Okay,
+[00:26:07] this is how the declarative way work
+[00:26:11] in EKS detection.
+[00:26:16] The second thing, as I just demonstrated, the
+[00:26:21] registry only supports organization-scoped registry.
+[00:26:24] Not everyone uses a diverse organization.
+[00:26:27] Or if you're in a testing environment, you just
+[00:26:29] want to try it, you don't want to go through the
+[00:26:31] process of setting up an organization in order
+[00:26:33] to start even using registry. So we do hear that.
+[00:26:36] Therefore, we expanded to launch
+[00:26:38] registry at account scope two days ago.
+[00:26:41] If you have teams sharing the same AWS account,
+[00:26:44] deploying the workloads to different computes,
+[00:26:48] registry can detect it for you at the account level.
+[00:26:52] It works the same for all the resource types we're
+[00:26:56] supporting today, and it will support more types.
+[00:27:00] The setup is also very easy if you had used
+[00:27:03] registry auto detection before on the
+[00:27:05] console there's a auto detection enable button
+[00:27:09] besides the organization scope you can
+[00:27:11] just select the account scope that's it
+[00:27:15] one limit to know you can only have at most one
+[00:27:19] account level scope registry in the account
+[00:27:21] and in the region and for a whole organization
+[00:27:24] you can have at most one registry for the region
+[00:27:27] as well but you can have both at the same time
+[00:27:33] So, many of you got excited from the past
+[00:27:36] meeting, few days of meeting with customers.
+[00:27:39] They're excited about IM for agents.
+[00:27:42] Registry work with IM for agents.
+[00:27:46] If you create a workload identity template,
+[00:27:49] attach it to three of the computes that
+[00:27:52] are supported today, including runtime,
+[00:27:55] gateway,
+[00:27:55] and EKS,
+[00:27:57] when these compute workloads started, it
+[00:27:59] will generate a unique agent identity,
+[00:28:02] for example, a speed feed identity, and the
+[00:28:05] registry will be able to detect it. We will be able
+[00:28:08] to detect the workload identity template and
+[00:28:10] show up in the record arm, show up in the record.
+[00:28:16] What does it mean is when you go back to the
+[00:28:19] registry console, when you look at the record, on
+[00:28:21] the second half of the provenance section, you
+[00:28:24] will be able to see the workload identity template
+[00:28:26] as well as the actually rendered identity.
+[00:28:29] In this example, it's not Spiffy.
+[00:28:31] It's a non-HTP -based identifier.
+[00:28:35] You'll just see a registry with the... You'll
+[00:28:38] see the identifier is called the registry
+[00:28:40] slash the cluster name slash the namespace
+[00:28:44] slash the service account from the Kubernetes.
+[00:28:48] If you use Spiffy, then the rendered identifier
+[00:28:51] will have a Spiffy prefix column, your domain,
+[00:28:54] and the prefix and the generated identifier.
+[00:28:57] So this is basically how agents and
+[00:29:02] identity are detected in the registry.
+[00:29:07] Oh, I moved much faster. Now I'll introduce
+[00:29:10] my colleague here, Anuva, for execution stage.
+[00:29:14] Thank you, Cici.
+[00:29:15] So everything that we've discussed so far has
+[00:29:18] essentially focused on being able to tell you exactly what
+[00:29:22] kind of agents, where are these agents running across
+[00:29:24] your entire AWS setup. Now, the next two stages
+[00:29:28] that I will talk about are what exactly are these
+[00:29:31] agents doing and how do you control these agents in the
+[00:29:34] event that you want to, you see something that this
+[00:29:37] agent is doing that it's not supposed to be doing.
+[00:29:39] So, the first step, which is what are these
+[00:29:41] agents doing, we call this in general signals.
+[00:29:44] Signals about, for example, the kind of usage these
+[00:29:48] agents are incurring, the security that are these agents
+[00:29:52] running in a safe and secure manner, are these
+[00:29:54] agents compliant, and so on and so forth. So till now,
+[00:29:58] registry didn't really tell you much about all of this,
+[00:30:00] but two days ago, the first set of signals that
+[00:30:04] we've launched are around usage and cost or observability,
+[00:30:07] essentially. So before this, if you were a platform
+[00:30:11] administrator and you were trying to understand how
+[00:30:14] much are my agents across my fleet being used and
+[00:30:17] what kind of cost are they incurring? There was no real
+[00:30:20] way for you to do this independently. You would have
+[00:30:23] to go to the builder of the agent. The builder of
+[00:30:26] the agent would be able to look into the CloudWatch
+[00:30:28] logs of that agent and then look across the spans and
+[00:30:32] then tell you, okay, it looks like this agent has
+[00:30:34] incurred so many sessions, so many invocations. These are
+[00:30:38] the kinds of users that have used my agent. And then
+[00:30:41] you would have to join that data with your billing
+[00:30:43] information so that you marry it with price, and then
+[00:30:46] you generate cost. And this is all complicated,
+[00:30:49] especially because an agent does not incur just one type
+[00:30:52] of cost. Agents incur inference cost, compute cost,
+[00:30:56] memory cost, tool costs, all kinds of different costs.
+[00:31:00] So this is a very complicated problem to solve.
+[00:31:03] But now, with the feature that we launched two
+[00:31:06] days ago, registry lets you see the cost across all
+[00:31:10] of your fleet in the centralized registry, the
+[00:31:13] auto-detecting registry that Cici just spoke about,
+[00:31:16] all centrally in one place. So the way that it works
+[00:31:19] is that you set up the auto-detecting registry and
+[00:31:24] you enable CloudWatch. CloudWatch essentially, for
+[00:31:27] each agent, CloudWatch is capturing all of the individual
+[00:31:31] spans or the logs that the agent is generating
+[00:31:34] across all of the different member accounts. And in the
+[00:31:37] registry, you set it up by enabling a CloudWatch
+[00:31:40] centralization rule. So centralization in CloudWatch
+[00:31:44] essentially moves all of the spans from each of the
+[00:31:47] different member accounts into the same account that
+[00:31:50] your AWS agent registry is set up in. So with that,
+[00:31:53] all of the spans for all of the agents across all of
+[00:31:56] the accounts are now available in one centralized
+[00:31:59] location. And now you can start running queries on it,
+[00:32:03] which help you ascertain total usage and total cost.
+[00:32:06] So I'll walk you through a quick demo that
+[00:32:10] shows how exactly this works. So I'm currently
+[00:32:14] in the registry console and I go into the
+[00:32:17] observability view. So now it's showing me,
+[00:32:20] like across all of my different accounts,
+[00:32:23] all these are the agents that I currently
+[00:32:25] have. It's showing me, I can now choose the
+[00:32:29] date range so I can look at the length of time
+[00:32:32] that I want to look at usage and cost for.
+[00:32:35] And then I can also tweak that both in terms
+[00:32:38] of relative terms as well as in terms of absolute
+[00:32:41] terms to see what is the sample set of
+[00:32:44] time that I want to look at cost and usage for.
+[00:32:47] And the key metrics that I look at right at
+[00:32:49] the top are the total cost that is incurred,
+[00:32:52] the total number of sessions, and so on and so
+[00:32:55] forth. I can also see how many of the accounts
+[00:32:58] that I am actually detecting agents from are actually
+[00:33:02] feeding this information into my centralized
+[00:33:04] registry. So if anything is missing, you can go
+[00:33:07] and figure out why that's not exactly working.
+[00:33:10] And then you can look at the cost incurred by each
+[00:33:15] of the individual accounts, by each of the individual
+[00:33:17] agents, and you can even further break it down by
+[00:33:21] resource type. So resource type, like I was saying
+[00:33:24] earlier, every agent incurs different types of cost.
+[00:33:27] Inference cost generally tends to be the biggest cost.
+[00:33:30] But there is also the compute cost. There are the
+[00:33:33] connections, which is the tool cost, so on and so
+[00:33:36] forth. So you can essentially see this entire breakdown
+[00:33:39] at a fleet level. And so this essentially shows
+[00:33:43] you that, for example, like I am incurring so many
+[00:33:46] costs, like across all my agents, these are the tools
+[00:33:50] that are getting used the most. These are the models
+[00:33:52] that are getting used the most, so on and so forth.
+[00:33:55] Now, if I go into,
+[00:33:58] you can also look at any point of time during
+[00:34:02] the time period that you have picked, if there
+[00:34:04] have been any spikes. And if you select a
+[00:34:07] specific agent, you can now again look at the time
+[00:34:10] series to see if there have been any spikes.
+[00:34:13] And then if there is a specific agent that
+[00:34:16] you want to focus into, you can filter the entire
+[00:34:18] cost view right into that specific agent.
+[00:34:21] And then the entire view filters into that specific
+[00:34:25] agent and the account that it is running in.
+[00:34:28] Once you're in that view, you can now look at, again,
+[00:34:32] the breakdown for that specific agent by inference
+[00:34:35] cost, by runtime cost, and so on and so forth.
+[00:34:38] And you can move into a session view as well. So now
+[00:34:42] this shows you the cost that agent has incurred
+[00:34:45] each session by each session. And you can sort this
+[00:34:48] into the different ways that you want. You can choose
+[00:34:52] the session that you want to specifically focus
+[00:34:54] on. And you can look at what are the different kinds
+[00:34:56] of calls that this agent has made. This will include
+[00:35:00] agent to agent costs as well. So you can look if
+[00:35:03] you have a multi-agent setup. You can see which
+[00:35:06] agent is calling which agent. You can see how much
+[00:35:09] cost is incurred in that call as well. So it depends
+[00:35:12] on how deep into this you would really like to go.
+[00:35:16] And then once so once you have this kind of view,
+[00:35:21] it's telling you like all of the different ways that
+[00:35:23] your agent is incurring cost. You can again, like
+[00:35:27] I said, look at it by the different types of
+[00:35:29] resources. You can even choose a specific session that
+[00:35:32] you want to drill into and go deep into that. So
+[00:35:36] I think that that kind of should give you a good
+[00:35:39] sense of how we're doing cost through the registry.
+[00:35:44] now so we talked about cost now let's say that we
+[00:35:49] saw that session where you kind of had this where
+[00:35:52] you might see for example one specific session or
+[00:35:55] one specific day that your agent suddenly had an
+[00:35:58] increase in cost for now you want to control it right
+[00:36:02] like you might want to go in and say that I need to
+[00:36:05] investigate what this agent is doing why is there
+[00:36:08] suddenly this anomalous behavior and I want to
+[00:36:11] contain it for some time while I investigate it and
+[00:36:14] then reinstate it back in a non-destructive manner.
+[00:36:17] And this is true. Cost is, like I said, just one of
+[00:36:20] the signals. This can happen for all kinds of other
+[00:36:23] reasons as well. You might find that there is certain
+[00:36:25] security vulnerability you have detected in the
+[00:36:28] agent and you want to contain it for a while and test
+[00:36:30] it out. And that's where the kill switch comes in.
+[00:36:33] So firstly, like from the perspective of what exactly
+[00:36:36] the kill switch is, the kill switch is a non
+[00:36:38] -destructive mechanism. It's essentially a quarantine
+[00:36:41] that contains the agent as long as you want it to be
+[00:36:46] contained for. And containing is essentially equal
+[00:36:49] to, if you think of an agent, there is inbound calls
+[00:36:52] that are coming into the agent. There is a set of
+[00:36:55] processes that the agent is running. And then there
+[00:36:58] are outbound calls that the agent might be making.
+[00:37:00] Quarantine essentially stops all of these without
+[00:37:03] destroying the agent. So once you trigger quarantine,
+[00:37:06] invocations into the agent start getting rejected and
+[00:37:10] any ongoing sessions or ongoing processes that the
+[00:37:13] agent is running get drained as soon as they can. And
+[00:37:17] that also shuts off any outbound calls the agent can
+[00:37:20] be making. The agent is still there. So the agent is
+[00:37:23] still there on the control plane. It is just shut off
+[00:37:26] from the data plane. So that's what quarantine does.
+[00:37:29] Before we built this feature, it was
+[00:37:32] something that you had to build by yourself.
+[00:37:35] And building your own kill switch is not easy.
+[00:37:38] Like we've shown this as a bit of a black box here.
+[00:37:41] You build your own kill switch, but in practical terms,
+[00:37:43] building your kill switch is tricky. You have to think
+[00:37:46] about, for example, putting a gateway behind your
+[00:37:49] agent and then shutting off access through that gateway
+[00:37:52] to the agent. That's one way you could do it. So
+[00:37:54] there are different ways that you can build your kill
+[00:37:57] switch, but none of them are easy and they all require
+[00:37:59] you to build some kind of connective tissue around the
+[00:38:02] registry and the compute where the agent is running.
+[00:38:05] Now, with the new agent quarantine feature or the
+[00:38:09] kill switch that we have built, this is a single
+[00:38:11] click in our console and a single API call through
+[00:38:15] AWS agent registry that lets you quarantine the agent.
+[00:38:18] And then once you have done your investigation,
+[00:38:20] again, a single click in our console or a
+[00:38:23] single API call to unquarantine the agent.
+[00:38:26] And the way that our quarantine works is that you
+[00:38:30] as the admin, the platform administrator of the
+[00:38:32] registry, triggers this signal through AWS Agent Registry.
+[00:38:36] We work directly with Bedrock Agent Core Runtime
+[00:38:40] to quarantine the agent. So it is fundamentally
+[00:38:43] unbypassable by the builder of the agent. The compute
+[00:38:46] is the place where we enforce the quarantine at.
+[00:38:51] So,
+[00:38:52] yeah. So now if I quickly show you the demo for
+[00:38:57] how quarantine works. So we're back in the registry
+[00:39:00] view and now we're looking at the list of agents.
+[00:39:03] You'll see that when I choose a specific agent,
+[00:39:05] I can now just choose the quarantine button. We
+[00:39:08] always ask for a reason that you specify the
+[00:39:11] quarantine for, and we ask you for confirmation
+[00:39:15] because this is a fairly destructive, it's not a
+[00:39:18] permanently destructive action, but it does remove
+[00:39:20] your agent from the data plane. So if you
+[00:39:23] have dependencies that are relying on this agent,
+[00:39:26] those will now start seeing errors. So that's
+[00:39:28] why we look for confirmation, And once the
+[00:39:31] confirmation is, once you confirm and you trigger
+[00:39:34] quarantine, quarantine is initiated and this is what
+[00:39:37] it looks like in the agent core runtime console.
+[00:39:40] So you will see that the agent still exists
+[00:39:42] on the control plane, but now it's quarantined
+[00:39:45] and any data plane calls to it will be rejected.
+[00:39:48] So this is kind of where registry is at as of now.
+[00:39:52] Over the next couple of months, what we will essentially
+[00:39:56] focus on is on the first piece where we talk
+[00:39:59] to you about all of the different computes where we
+[00:40:01] run detection from. We will now provide more and
+[00:40:04] more integrations for you where we will expand across
+[00:40:07] all of the different services that you can deploy
+[00:40:10] agents on, both within AWS as well as outside AWS.
+[00:40:14] We will expand the set of signals that we provide to
+[00:40:17] you for each of the different agents that are running.
+[00:40:19] So I showed you today cost and usage. But we will
+[00:40:22] expand further into security, into compliance, into
+[00:40:26] intent, into evaluations, into all of these different
+[00:40:29] things so that you have a single control plane
+[00:40:32] where you can view everything and understand everything
+[00:40:34] about what your agents are doing. And we will give
+[00:40:37] you more and more ability to control and more nuanced
+[00:40:40] control over your agents. So the kill switch is
+[00:40:43] right now an overarching quarantine of the entire agent,
+[00:40:48] but we'll try to give you more and more control
+[00:40:50] so that you can say I quarantine specific actions of
+[00:40:53] this agent or I quarantine specific versions of this
+[00:40:56] agent or you specify that if an agent exceeds a
+[00:41:00] certain cost threshold in the future, I want to proactively
+[00:41:03] author a policy that automatically enforces
+[00:41:06] quarantine if this cost threshold is exceeded, things
+[00:41:10] like that. So this is where we will now move towards.
+[00:41:14] So in terms of our takeaway,
+[00:41:16] we talked about the registry in terms of three
+[00:41:19] phases. There is the declaration, which specifies
+[00:41:22] the baseline of what exactly is this agent for.
+[00:41:25] It lets you specify who can find these agents.
+[00:41:28] There is the deployment, which marries what you stated
+[00:41:31] the agent's intent is with where it's actually
+[00:41:34] running, with specific compute it's running. We ensure
+[00:41:37] that there are no agents deployed anywhere on any
+[00:41:40] compute surface that aren't registered in your registry.
+[00:41:43] And then finally, we give you more signals and more
+[00:41:46] control over what your inventory is actually doing.
+[00:41:50] And oh, I want to click through this. Yeah, so we
+[00:41:56] give you more and more control over what exactly your
+[00:41:59] fleet is doing. And if you see it doing something
+[00:42:02] different, then you can go in and proactively quarantine
+[00:42:05] it. So that is basically what we have for registry
+[00:42:10] and as you think about your entire experience on
+[00:42:14] bedrock agent core we work closely with a bunch of
+[00:42:17] our sister services including agent core policy agent
+[00:42:20] core gateway and strands box these are all helping
+[00:42:24] implement governance at different layers of the
+[00:42:28] stack so if you think about aws agent registry we are
+[00:42:31] focused on the centralized platform administrator
+[00:42:33] that might be looking at policy across the entire
+[00:42:37] agenting setup in an organization. But then you will
+[00:42:40] have smaller teams that might want to build controlled
+[00:42:42] gateways that are managing certain parts of the
+[00:42:45] traffic. And so agent core gateway and policy help
+[00:42:48] those sets of personas. They also are the places where
+[00:42:52] you can control agent to tool access, for example,
+[00:42:55] more granularly or agent to agent access. And then there
+[00:42:58] is strands box, which is an agent sandbox that we
+[00:43:02] have launched relatively recently and this is essentially
+[00:43:05] in developer preview. It's built for the agent builder
+[00:43:08] and the agent builder can also ensure that they can
+[00:43:12] put in some policies that control the behavior of
+[00:43:15] their agent and these are all cascading policies. So the
+[00:43:19] way you think about it is that the platform administrator
+[00:43:22] specifies overarching policies at the company level
+[00:43:25] and then the gateway persona can build policies at
+[00:43:29] their level which can be more restrictive than what the
+[00:43:32] platform administrator has but not less restrictive.
+[00:43:36] And then similarly the builder can author their
+[00:43:39] own policies which can be more restrictive than the
+[00:43:41] above two but not less restrictive. So this is
+[00:43:44] how we see the cascading policies and cascading
+[00:43:47] governance that ensure that you can govern your fleet
+[00:43:50] in the way that you want to. So with that thank
+[00:43:54] you so much and yeah If there are any questions,
+[00:43:56] please let us know. We'll be around to answer any.
+[00:43:59] But otherwise, this was how you can govern
+[00:44:02] your agent fleet using AWS Agent Registry.

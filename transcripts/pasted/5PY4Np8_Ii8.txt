@@ -1,0 +1,862 @@
+# Accelerate analytics with GPUs at lower cost: Spark, DuckDB, and more
+# URL: https://www.youtube.com/watch?v=5PY4Np8_Ii8
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Hello, everyone.
+[00:00:02] Hope you are having a great re-invent so far.
+[00:00:05] Let's take it up a notch better with a cool
+[00:00:07] session on accelerating analytics on GPUs.
+[00:00:10] I'm Karthik Prabhakar. I'm a
+[00:00:12] principal architect on AWS.
+[00:00:14] I'm joined by Vitesh Mehta, senior
+[00:00:16] product manager on Amazon EC2.
+[00:00:18] Together, we are going to talk about various
+[00:00:20] factors that leads to data acceleration in the context
+[00:00:25] of analytics and GPUs. Over the five years at
+[00:00:28] AWS and past two decades with data engineering and
+[00:00:31] large-scale analytics, one thing that has taught
+[00:00:34] me, there is no silver bullet for performance.
+[00:00:37] So it's exactly true for GPU acceleration as
+[00:00:40] well. So we are not here to share. GPU acceleration
+[00:00:43] is going to help you for all your workloads.
+[00:00:45] We are here to kind of share enough
+[00:00:47] insights so that you can make informed decisions.
+[00:00:49] Hopefully you walk away with a few practical
+[00:00:51] insights for your own workloads. Let's dive in.
+[00:00:55] so this is going to be a few few housekeeping
+[00:00:58] items like this is going to be a level 300 session
+[00:01:01] we are going to start with a few architectures
+[00:01:03] and then we are going to go deep on the some of
+[00:01:07] the internal mechanics and then we are going to
+[00:01:09] share some benchmarking numbers in the second half
+[00:01:11] and we have some few transitions within the slides
+[00:01:14] so we have added a camera icon on the bottom right so
+[00:01:18] in case if you want to take some of you might prefer
+[00:01:20] taking your photos there is a camera icon on the
+[00:01:22] bottom right. So there is not going to be any Q&A
+[00:01:25] during the session, but will be available right after
+[00:01:27] the session by the podium if you have any questions.
+[00:01:32] So I think one thing, a year ago,
+[00:01:34] a pipeline might have finished before people
+[00:01:37] arrived. So it had completed within the, now it no
+[00:01:40] longer fits within the SLA window. So the demand
+[00:01:43] has changed. Now agents are running the pipeline,
+[00:01:47] all the platform teams and the analysts,
+[00:01:50] Everybody is trying to run the agentic overall
+[00:01:52] pipeline end-to-end. Now the agents are taking
+[00:01:55] over and running this at a machine speed.
+[00:01:57] And data is basically outgrowing compared to the
+[00:02:00] compute that you provide. You can always add
+[00:02:02] more compute for extra processing, but it adds
+[00:02:06] extra cost, complexity, and additional shuffle.
+[00:02:10] It's not about how you can scale your cluster.
+[00:02:12] It's all about what kind of processor you choose.
+[00:02:16] During the session, we are going to take one simple
+[00:02:19] example to kind of wrap our minds around. So we are going
+[00:02:22] to have an example where a fact table orders is joining
+[00:02:26] with a customer's table. So we are making a simple
+[00:02:28] join with a customer ID. We are going to scan through
+[00:02:31] billions of rows and then we are going to bring a customer
+[00:02:35] join to make through scan through these billions of
+[00:02:37] rows and then making a by region, we are going to
+[00:02:40] aggregate by revenue. So there are two things that stands
+[00:02:42] out here. We are going to scan through orders and then
+[00:02:45] try to aggregate all the amount within those columns.
+[00:02:47] so let's see how this helps when you kind of think
+[00:02:50] about GPU so there is a few things we frequently hear when
+[00:02:56] when customers thinks about GPU GPUs are for training
+[00:03:02] why are we even thinking about analytics it's true
+[00:03:04] even before you kind of thinking about training there is
+[00:03:07] one thing that you typically do is you do like a feature
+[00:03:10] engineering you do ETL you do data processing which
+[00:03:12] is a data parallel work, which is very good for GPU.
+[00:03:15] And customers don't want to rewrite the code,
+[00:03:18] which is like a very common theme. Like I want to
+[00:03:21] kind of make a change. I want to use GPU. I don't
+[00:03:23] want to rewrite the code. So there are plugins that
+[00:03:26] will automatically change the physical plan to
+[00:03:28] run it on GPU without having to change the code.
+[00:03:31] And then the third part is the GPU's instances cost
+[00:03:35] more. So today we are going to share a benchmark.
+[00:03:37] So we are not going to measure the cost of a completed
+[00:03:40] job. We are going to measure based on a cost of,
+[00:03:43] not based on the cost of an instance hour, we are
+[00:03:45] going to measure based on the cost of a completed job.
+[00:03:50] Here is the high level mental model. There
+[00:03:52] are three levels we are going to see about.
+[00:03:54] There is a hardware, I think, which processor
+[00:03:57] that you are going to use when you think about
+[00:03:59] data processing. So you might be already familiar
+[00:04:02] with your own CPU based data processing. Some of you
+[00:04:06] might be already be using Graviton for data processing.
+[00:04:08] In this session, we are going to focus on GPU.
+[00:04:10] So some of the customers also kind of
+[00:04:12] use custom silicon to process the data.
+[00:04:15] And let's look at the second layer, the software.
+[00:04:17] As soon as you choose the hardware,
+[00:04:19] then you think about what kind of software fits into
+[00:04:22] processing the data. So in this case, customers
+[00:04:26] tend to use like Spark-based distributed ETL frameworks
+[00:04:29] or they tend to use like an engine that will help
+[00:04:33] them process the data efficiently. We are going
+[00:04:35] to focus on the plugins that comes with a QDF Spark.
+[00:04:39] This is basically a plugin that comes with a spark
+[00:04:42] and also there is going to be an extension that we
+[00:04:44] are talking about for DuckDB. So it will automatically
+[00:04:46] process the data and then process the software,
+[00:04:49] the data within using the software
+[00:04:52] automatically without having to change the code.
+[00:04:54] As soon as you make a decision on once the compute is
+[00:04:57] faster and the weighting of the data becomes visible,
+[00:05:00] it's very important that you choose the right IO path
+[00:05:04] because a fast GPU waiting on IO is not a win. So you
+[00:05:08] have to make sure you are choosing the right storage
+[00:05:10] and then you have to make sure the
+[00:05:12] entire stack works together hand in hand.
+[00:05:14] So if you kind of look at this slide,
+[00:05:17] we are basically, these
+[00:05:18] things kind of stack together.
+[00:05:20] We stack together and then make sure it kind
+[00:05:22] of works together. As soon as your compute
+[00:05:24] and the software layer kind of accelerate
+[00:05:27] your entire data, then IO path is going to
+[00:05:29] help you to kind of process the data faster.
+[00:05:33] we are going to focus on two engines today for large
+[00:05:37] data sets we are going to focus index on the spark
+[00:05:40] on amazon emr those who are not familiar with amazon
+[00:05:43] emr amazon emr is a big data platform it's it's a
+[00:05:47] data processing and a transformation engine that you
+[00:05:50] can help we kind of offer it in three different
+[00:05:52] deployment models ec2 eks and also serverless and then
+[00:05:56] we are also going to talk about DuckDB. If you saw
+[00:06:00] yesterday's announcements in the keynote, we have
+[00:06:02] announced a DuckDB support across our analytics fleet.
+[00:06:06] And then we are going to talk about small data sets
+[00:06:09] supporting using a DuckDB on GPU node. So we have
+[00:06:11] some benchmarks across these two frameworks we will
+[00:06:14] be sharing during the second portion of the slides.
+[00:06:18] Let's look at one layer deeper
+[00:06:20] and how GPU acceleration works.
+[00:06:23] Why is GPU data processing favorable for analytics?
+[00:06:27] One big reason, the first one is the memory bandwidth.
+[00:06:32] The memory bandwidth is approximately 14 to 15
+[00:06:35] times or more compared to a traditional CPU. If
+[00:06:38] you are processing the data, if you complete your
+[00:06:40] entire process within the memory itself, then you are
+[00:06:42] basically increasing the speed of your entire data
+[00:06:45] processing because you don't have to spill or your
+[00:06:48] entire process happens within the memory itself.
+[00:06:50] The next one is the parallel cores. These GPUs come
+[00:06:55] with a large number of CUDA cores. So you are looking
+[00:06:58] at like 16,000 cores on a single machine. You
+[00:07:01] have all these individual cores can process large
+[00:07:04] number of data. We'll try to get a deeper of what kind
+[00:07:07] of mechanisms these CUDA cores can do. And the third
+[00:07:10] one is the zero copy cloning. So when the data
+[00:07:13] gets processed within the GPU, it's all happening within
+[00:07:16] the Apache Arrow format. So there is no data that
+[00:07:19] is getting deserialized and serialized. So your
+[00:07:21] data is, everything is happening within the hardware
+[00:07:24] itself so that your process itself is much faster.
+[00:07:28] Let's look at what is the some big differences between
+[00:07:32] a CPU and a GPU. If you look at it, CPU is a few
+[00:07:36] sophisticated cores. It can do like a big caches. It
+[00:07:39] can do like a branch prediction. It is good for like
+[00:07:41] control heavy and a sequential work when you kind of
+[00:07:44] think about gpu this is throughput optimized this is a
+[00:07:50] different trade-off this is you can you imagine like
+[00:07:52] a very simple a large number of lanes with a large
+[00:07:56] like a huge device memory when you have a thousands of
+[00:07:59] rows and then you are trying to aggregate it or you
+[00:08:01] are trying to kind of join between two different tables
+[00:08:03] now you have this simple course that can do a lot
+[00:08:06] of those aggregations so it's going to you have more
+[00:08:09] number of course to kind of process similar data so
+[00:08:11] which is going to kind of expedite your entire pipeline
+[00:08:15] when you kind of think about transition from CPU to
+[00:08:18] GPU you can think about like a sparks physical plan
+[00:08:22] which it typically has when you are trying to do a
+[00:08:25] where clause then you're doing a group by then you're
+[00:08:27] doing something like you're filtering the data you are
+[00:08:30] bringing the data into the memory and then finally
+[00:08:32] doing an aggregation the entire process goes through a
+[00:08:35] physical plan and end to and chain-based execution.
+[00:08:37] Everything now happens in the memory.
+[00:08:41] Those who are, I'm trying to kind of
+[00:08:44] level set some of the key terminologies,
+[00:08:47] those who are not familiar with Spark.
+[00:08:49] When you think about Spark,
+[00:08:51] an end user submits a job to a driver worker.
+[00:08:54] The driver worker starts a driver program, and the
+[00:08:57] driver program basically looks at what kind of a
+[00:09:00] join, what kind of aggregation, basically it creates
+[00:09:02] a plan. The plan is basically sent to your cluster
+[00:09:06] manager, which basically vends your resources.
+[00:09:08] Your cluster manager can talk to one of your resource
+[00:09:11] managers. It could be like a Hadoop's Yarn-based
+[00:09:13] resource manager, or it could be a Kubernetes, or
+[00:09:16] it could be like one of the serverless frameworks.
+[00:09:18] And then basically this vends, depending on the plan,
+[00:09:21] it starts vending these executor workers. These are
+[00:09:23] your JVM containers. If you see, these JVM containers
+[00:09:26] have these tiny tasks. These tasks are basically a
+[00:09:30] minimum unit of work, which kind of processes your partition
+[00:09:33] and data, and then basically it exchanges the data
+[00:09:35] across these executor workers. Let's look at how these
+[00:09:39] executor workers change when you think about GPUs.
+[00:09:43] Let's take a look at how these executor
+[00:09:45] workers look different when you think about
+[00:09:48] GPUs. In this case, the example we spoke about, when
+[00:09:52] I'm thinking about order is now joined to a customer,
+[00:09:54] you're kind of scanning through a data from your
+[00:09:56] object storage now the the the initial portion if you
+[00:09:59] see there is a spark submit sql data frame now it's
+[00:10:03] being submitted to a driver if you see the difference
+[00:10:05] here is you're still submitting to a cpu your driver
+[00:10:08] can still sit on a cpu because the planning and everything
+[00:10:11] will continue to happen with the driver worker is
+[00:10:13] on the cpu as soon as this job gets submitted now
+[00:10:16] you have a two executors now these executors have a gpu
+[00:10:21] and a CPU attached to it. Now as soon as the data,
+[00:10:24] these executors went and then there is like spark job
+[00:10:30] kind of converts into stages. You can think about
+[00:10:32] stages as a different steps. Within steps there is going
+[00:10:35] to be a tasks. You can think about a jobs basically
+[00:10:37] converting it to stages and then stages converting it
+[00:10:41] to a tasks. Within a shuffle boundary when I'm trying
+[00:10:43] to do a join between two tables it kind of creates
+[00:10:46] a shuffle because it wants to bring the data into the
+[00:10:48] same partition within a cluster. As soon as that
+[00:10:51] happens, it kind of creates a shuffle and then it tries
+[00:10:53] to bring both the data into the same level. And then
+[00:10:55] it tries to make the decision of a join and then it
+[00:10:57] does an aggregation. So this entire memory, like as
+[00:11:01] soon as you introduce a GPU memory for your executors,
+[00:11:04] now entire processing happens within the GPU memory.
+[00:11:07] And there is a concept called pinned host. This is
+[00:11:10] like a staging area between your GPU and CPU. When
+[00:11:13] you think about a GPU instance. It comes with a GPU
+[00:11:16] box and it also has a CPU course attached with it.
+[00:11:19] So basically this pinned host acts like a staging
+[00:11:23] area between those both like a GPU memory and a
+[00:11:26] CPU memory and it exchanges for staging the data
+[00:11:29] if a GPU memory runs over. Then it falls back to
+[00:11:32] host memory and then finally it spills to disk if
+[00:11:35] it completely runs out of memory. So we'll take
+[00:11:38] a look at how this also impacts your performance.
+[00:11:40] and we are going to talk about user-defined functions.
+[00:11:44] These are going to be like UDFs and how it
+[00:11:46] impacts your GPU workloads. We'll also take a look at
+[00:11:49] that and there is one concept we are going to introduce
+[00:11:52] is a unified communications exchange. In the
+[00:11:55] future slides I'm going to talk about how that is
+[00:11:57] going to be different and it helps with the shuffle.
+[00:11:59] So this unified communication exchange is a
+[00:12:01] protocol. That protocol helps exchanging the data
+[00:12:04] between GPU and GPU much faster it doesn't use a
+[00:12:07] traditional protocol to exchange the data very similar
+[00:12:09] to CPU. This is a much better operation when
+[00:12:12] you're using elastic fabric adapters which has a
+[00:12:15] very high memory bandwidth to exchange the data.
+[00:12:20] Let's take a look at one interface. When you think
+[00:12:24] about your users are submitting a data they're submitting
+[00:12:28] a spark job through it could be a spark sequel
+[00:12:30] there they might be submitting through a data frame
+[00:12:33] API when you then When they start submitting the job,
+[00:12:38] they're going to submit a job to a driver CPU.
+[00:12:41] The driver CPU gets talked to a catalyst, which
+[00:12:44] basically it's a planner, and then finally it
+[00:12:46] submits to a scheduler. As soon as it comes up,
+[00:12:48] these executors get spawned, and on the left side
+[00:12:51] you have a CPU, on the right side you have a
+[00:12:53] GPU. So the GPUs are attached to your CPU, and the
+[00:12:57] processing happens, everything within the GPU.
+[00:12:59] If it spills back, then it spills back to
+[00:13:01] CPU. The right side is all your GPU
+[00:13:04] execution. All your executors are on the GPU.
+[00:13:07] And once the processing happens across the board,
+[00:13:11] then the GPU aware shuffle is going to overall
+[00:13:13] accelerate it. Imagine you're kind of trying to process
+[00:13:17] the data and the processing the data is going to,
+[00:13:20] let's say you're doing the join between order and
+[00:13:22] customer and then you're doing that aggregation. As
+[00:13:24] soon as you join and then you build a group by, it's
+[00:13:27] going to shuffle the data. Because you have to
+[00:13:28] kind of bring both the data at the same level and
+[00:13:30] then you have to group by, or you want to aggregate.
+[00:13:32] All those happens within the shuffle.
+[00:13:35] So there is a GPU -aware shuffle.
+[00:13:37] Basically, this is going to kind of create the
+[00:13:40] overall interaction makes it easier because
+[00:13:43] now you're kind of using the GPU to interact
+[00:13:46] with your shuffle data, which is on the disk.
+[00:13:51] Let's zoom out a little bit.
+[00:13:53] If you think about what are the different personas
+[00:13:56] interact with the Spark. So there are like a
+[00:13:59] data engineers, there are data scientists, there
+[00:14:01] are increasingly use of the AI agents, that AI
+[00:14:04] agents are submitting the job. As soon as the job
+[00:14:07] gets submitted, so you have a different ways that
+[00:14:11] really happens within your processing frameworks.
+[00:14:14] Now, typically, we are going to highlight the Spark
+[00:14:16] here because the data processing framework that gets
+[00:14:19] chosen by automatically, we have two types of images.
+[00:14:22] One is for the GPU based image, which automatically
+[00:14:24] gets pulled if you're using a GPU. and then if you
+[00:14:27] see here, there is a QDF plugin for Apache Spark.
+[00:14:31] This gets packaged within the Spark itself, the image
+[00:14:34] that we kind of ship it along with the GPUs if you
+[00:14:36] choose. So this basically kind of rewrites the plan.
+[00:14:40] The plugin itself kind of converts into GPU operators
+[00:14:43] because as soon as you kind of use this plugin,
+[00:14:46] this plugin was introduced starting Spark 3.0. If
+[00:14:49] you're using any of your applications using Spark 3
+[00:14:51] .0 onwards, as soon as you introduce the QDF Spark
+[00:14:54] plugin and you use a GPU software, the plugin basically
+[00:14:58] converts the plan to kind of run it on a GPU.
+[00:15:01] And if you choose those GPU-based instances,
+[00:15:05] we already package with CUDA and the NVIDIA
+[00:15:08] drivers already. So you don't have to do anything.
+[00:15:10] These are kind of gets packaged within your
+[00:15:13] framework as soon as you choose the base images
+[00:15:15] and the EC2 hardware which comes with the
+[00:15:18] overall software. If you see on the bottom part,
+[00:15:21] the typical recommendation is to use the G
+[00:15:23] -based instance type for your data processing
+[00:15:25] because it comes with a high memory and then
+[00:15:28] a better bandwidth for your data processing.
+[00:15:31] During this entire acceleration of hardware
+[00:15:34] and software, there is one portion on
+[00:15:36] the bottom right. If you see, there is a
+[00:15:38] S3 data lake and your glue data catalog.
+[00:15:40] That is the only portion that doesn't change. So your
+[00:15:43] data processing is happening on the hardware that
+[00:15:46] you chose. And then basically there is an interceptor
+[00:15:48] that intercepts using the plugin and then it's
+[00:15:51] rewriting the plan, it is now running on the GPU
+[00:15:53] automatically, but your data lake still remains the same.
+[00:15:58] Let's kind of double click on what really
+[00:16:01] happens within the plugin. If you think about
+[00:16:03] the plugin itself, it's a normal Spark plan on
+[00:16:06] the left. This is a CPU physical plan. If
+[00:16:08] you kind of think about the example I shared,
+[00:16:11] we are kind of scanning the data from the bottom
+[00:16:14] up. So if you think about the file source scan, we
+[00:16:17] are basically scanning the data from the parquet in
+[00:16:19] your object storage. Then you are filtering the data.
+[00:16:22] Then you are merging the data because we are doing
+[00:16:24] the join and then we are grouping. And then finally
+[00:16:26] we are doing an aggregate. And then finally the
+[00:16:28] data gets out. And that's what the end user sees.
+[00:16:31] The same plan, if you can execute on the GPU, this
+[00:16:35] entire physical plan gets swapped by the GPU. If you
+[00:16:38] see each of these operators now has an equivalent
+[00:16:41] GPU plan. Now your QDF Spark plugin basically replace
+[00:16:46] these operators. One thing I would like to highlight,
+[00:16:49] it also kind of optimizes the plan. If you see,
+[00:16:53] the bigger one is the sort merge join. You basically
+[00:16:56] sort the data on both the sides for the orders
+[00:16:59] and the customer table, and then you do aggregating.
+[00:17:01] And on the GPU side, if you see, it replaced it
+[00:17:05] with the shuffle hash join. Now, you are basically
+[00:17:07] creating a hash of all those keys, and then you are
+[00:17:10] doing everything in the memory, and then trying to
+[00:17:11] kind of look up what kind of customer has the
+[00:17:15] corresponding order, and then you're finally aggregating
+[00:17:18] it. All these exchanges now happen within a GPU.
+[00:17:22] Let's imagine there is one kind of row conversion.
+[00:17:25] Let's say your pipeline ended up using something
+[00:17:28] like a user-defined function. It's very
+[00:17:31] normal for a real workload to have custom codes,
+[00:17:34] like you might end up building some business logic
+[00:17:36] using a user-defined function within a Python.
+[00:17:38] So in those cases, let's see how this
+[00:17:40] entirely changes the overall path.
+[00:17:44] The same example that we took, it has like
+[00:17:46] seven different steps. The first step,
+[00:17:49] we kind of scanned the data, we filtered the
+[00:17:52] data what we need, and then if we are doing
+[00:17:53] a join, if you see there is the boxes, which
+[00:17:56] also does like everything is within the GPU.
+[00:17:59] And as soon as you kind of hit the middle box, okay,
+[00:18:04] for some reason, yeah, this middle box, there is
+[00:18:06] two conversion on every branch. So basically, it
+[00:18:08] has to fall back from GPU to CPU. If you have a
+[00:18:11] custom UDF that you might have built, then the UDF will
+[00:18:14] fall back to CPU rather than processing within a
+[00:18:17] GPU. Although there are new innovations within a
+[00:18:20] UDF to kind of transpile and convert it to make it
+[00:18:22] to GPU aware, there is a little bit of additional
+[00:18:24] work to kind of make it convert to run it on a GPU.
+[00:18:29] If you kind of look at the overall processing,
+[00:18:33] the scan, filter, all the project and the join,
+[00:18:36] aggregation, short, everything runs on a GPU. if
+[00:18:40] you're kind of running all these custom UDFs or if
+[00:18:42] you're using a legacy RDD code that you might
+[00:18:45] have made a lot of customization using a Spark
+[00:18:48] itself or there are some expressions that you might
+[00:18:50] have custom built, those will still run on CPU.
+[00:18:53] So it is something that
+[00:18:55] when you kind of think about a pipeline, you
+[00:18:58] kind of overall think about the process itself,
+[00:19:01] about how big is a pipeline, what kind of processes
+[00:19:03] are you're doing and then it's important to
+[00:19:05] find out if your process itself is consuming lot
+[00:19:08] of custom UDFs. Does it really fit GPU or a CPU?
+[00:19:11] That's something conscious decision to make.
+[00:19:16] Let's take a look at what is happening within a GPU
+[00:19:21] executor. So now you're kind of scanning the data
+[00:19:24] through parquet and then initial data is kind of getting
+[00:19:27] pinned through a host memory and now your entire
+[00:19:30] processing is happening within the GPU memory. So as
+[00:19:33] soon as the entire decoding and the processing
+[00:19:35] happens, joining, everything happens in the memory.
+[00:19:37] Finally, data comes back for the processing on the CPU.
+[00:19:42] Imagine a situation where you started processing the
+[00:19:46] data on GPU. Now it kind of falls back to pinned host.
+[00:19:50] There will be a scenario when you're trying to
+[00:19:52] process the data on a GPU and you have some
+[00:19:55] skewed join you ran out of memory that is provided
+[00:19:57] with the GPU. It will end up falling to
+[00:19:59] pinned host first. And if even the pinned host,
+[00:20:02] the staging area that we spoke about initially
+[00:20:05] let's assume that the pinned host is also full
+[00:20:08] with memory, it will fall back to host
+[00:20:09] memory, which is your CPU memory. Even if you run
+[00:20:11] out of that, it finally fall back to disk.
+[00:20:14] Like each of these rings is going to kind
+[00:20:17] of cause you to kind of lose about 10x.
+[00:20:19] So the mental model is you have to make sure your
+[00:20:23] workload is going to fit within the GPU memory.
+[00:20:27] There are like four knobs
+[00:20:28] that I want to highlight here.
+[00:20:30] So these are knobs that we automatically tune out of
+[00:20:33] the box when you use EMR on EC2 or EMR on EKS. If you're
+[00:20:37] bringing your own workloads on a GPU for processing,
+[00:20:40] these are some knobs that you can always tweak to kind
+[00:20:43] of make it better. So essentially, you might be aware
+[00:20:46] of your workload and there are some heavily skewed
+[00:20:49] joints. It's consuming a lot of device memory. Kind of
+[00:20:51] make it try to kind of tweak some of these configurations
+[00:20:54] to kind of make sure it fits within the GPU window.
+[00:20:59] Let's take one level down on the shuffle.
+[00:21:02] We looked at overall processing happening
+[00:21:05] within the joins. Now let's say I'm doing a
+[00:21:07] join and then it's doing some aggregation.
+[00:21:09] This is how it kind of processes behind the scene.
+[00:21:12] This is your regular CPU job, CPU Spark job. It uses
+[00:21:16] a short shuffle manager. The short shuffle manager is
+[00:21:20] something that processes the data, pulls the data
+[00:21:23] into GPU. It goes from host to host. This is a default
+[00:21:26] experience. And by default, we kind of point it to
+[00:21:30] multi-threaded execution. On GPU, it comes with a
+[00:21:33] large number of CUDA cores. Now you can process this
+[00:21:36] data and then exchange the shuffle data much faster.
+[00:21:39] This is a recommended way of exchanging the
+[00:21:41] data for the data that you kind of shuffle.
+[00:21:44] And there is a unified communications exchange,
+[00:21:47] UCX. This is another mode where if you use an instance
+[00:21:50] size 8X or larger, then all these G7 or G7E-based
+[00:21:56] instance types come with an EFA, Elastic Fabric
+[00:21:59] Adapter, which has a higher bandwidth and it has a
+[00:22:01] low jitterness and it has a better latency. If you
+[00:22:04] are using those large instances and UCX can be
+[00:22:07] used to kind of exchange the data between GPU and
+[00:22:09] GPU, this is going to kind of increase your overall
+[00:22:12] processing power because you are not introducing a
+[00:22:15] host and disk to kind of exchange the data. Again,
+[00:22:18] I think there are some limitations on the UCX
+[00:22:22] itself. You cannot use a dynamic resource allocation.
+[00:22:26] There are some limitations related to that. Apart
+[00:22:29] from that, if you know your workloads, it uses
+[00:22:33] a very large processing, like petabyte scale,
+[00:22:35] and you know you can use your EFA and large
+[00:22:38] instances, UCX will be a recommended option.
+[00:22:44] I'm going to hand it over to Videsh,
+[00:22:45] who's going to talk about the benchmark
+[00:22:47] numbers and additional use cases on EMR.
+[00:22:55] All right. Thanks, Kartik. Hi, everyone. I'm Videsh,
+[00:22:58] product manager for Amazon EC2 GPU instances. And
+[00:23:02] so far we have seen how GPUs bring memory bandwidth
+[00:23:05] and parallelism to data processing workloads, how
+[00:23:09] the Spark plugin rewrites your query plan to run on
+[00:23:12] GPU, and how Shuffle keeps the data flowing between
+[00:23:15] GPUs. In this section, we'll dive deeper into where
+[00:23:19] and how you can run these workloads on Amazon EMR,
+[00:23:23] share some benchmark results on some of our data
+[00:23:26] analytics workloads, and also walk through some of
+[00:23:29] the best practices for bringing this to production.
+[00:23:33] So now there are three main ways of running
+[00:23:36] your Spark workloads on Amazon EMR. If you
+[00:23:39] already run a Kubernetes cluster for your
+[00:23:42] training or inference, you could use EMR on EKS.
+[00:23:46] You could simply add a node group,
+[00:23:48] select the EMR image, which comes pre-configured
+[00:23:52] with the Spark plugin and submit your Spark job
+[00:23:55] without the need to build
+[00:23:56] or maintain any Spark image.
+[00:23:59] GPU nodes that remain idle during the night
+[00:24:01] can be utilized to run the Spark jobs and therefore
+[00:24:05] improving your overall fleet utilization.
+[00:24:07] Now, if you don't use Kubernetes,
+[00:24:09] you can also run EMR directly on EC2
+[00:24:13] by simply picking a GPU instance,
+[00:24:15] typically a G series instance like G7,
+[00:24:18] and adding the Spark rapid configuration, which
+[00:24:22] we'll be showing later in the slides that
+[00:24:24] will provide you full control of your cluster.
+[00:24:28] And thirdly is EMR serverless. Now EMR serverless
+[00:24:32] removes the cluster management altogether. You
+[00:24:34] simply submit a job. EMR serverless provisions to
+[00:24:38] compute for it, scales up and down the number of
+[00:24:41] workers, and releases the workers once it's finished.
+[00:24:44] Today EMR serverless is only available on
+[00:24:47] CPU compute, but we are planning and
+[00:24:50] evaluating a strategy for the GPU compute.
+[00:24:54] So now that we know where you can run your Spark
+[00:24:57] workloads on EMR, let's take a look at how you can configure
+[00:25:01] it. At a minimal, it takes three simple settings.
+[00:25:05] The first setting is the Spark plugin itself
+[00:25:08] that plugs into your Spark query engines,
+[00:25:11] and it transparently routes your supported
+[00:25:14] SQL and DataFrames operators, such as your
+[00:25:16] joins, aggregations, columnar scans to the GPU
+[00:25:20] through the NVIDIA QDF libraries while keeping
+[00:25:23] the remaining operations running on CPU.
+[00:25:27] The second setting is the resource provision that
+[00:25:30] provides each of the executor with a GPU resource.
+[00:25:34] Here you can also set up how
+[00:25:36] much of the GPU each task gets.
+[00:25:38] In this example, each task gets about 1
+[00:25:41] 16th of a GPU. So 16 tasks can run and
+[00:25:44] share one GPU and keep it fully utilized.
+[00:25:48] The third and the final setting is memory and shuffle.
+[00:25:51] And here you can use multi -threaded mode or multi
+[00:25:54] -threaded shuffle, which uses the CPU cores that
+[00:25:57] are idle during the GPU work to parallelize data
+[00:26:00] exchange over the network so as to improve and speed up
+[00:26:04] the subsequent stages of the analytics workloads.
+[00:26:08] And for EMR on EKS, it's exactly the same settings.
+[00:26:11] The Spark plugin, the GPUs per executor, GPUs
+[00:26:15] shared per task, and the memory and shuffle settings.
+[00:26:19] Your Spark SQL, it's important to note that your Spark
+[00:26:22] SQL and your data frame code doesn't change at all.
+[00:26:25] Only the underlying hardware
+[00:26:27] that's executing the code changes.
+[00:26:29] So anything that the GPU can't run will immediately
+[00:26:33] fall back to the CPU within the same job,
+[00:26:35] and so the results continue to stay the same.
+[00:26:38] But before you run a Spark workload on a GPU, it's
+[00:26:42] important to qualify your workload on the GPU.
+[00:26:45] And qualification shows you how much each workload
+[00:26:49] would benefit from a GPU before you even provision one.
+[00:26:53] It takes place in four steps, and the first
+[00:26:55] two steps do not require a GPU at all.
+[00:26:58] So in the first step, the NVIDIA qualification tool
+[00:27:01] reads the Spark queries from your prior run and your
+[00:27:05] spark logs from prior run and it scores and ranks
+[00:27:08] every operation by its estimated speedup on the GPU.
+[00:27:13] In the second step, you can optionally run on an
+[00:27:15] explain-only mode on your existing CPU cluster which logs
+[00:27:19] every operation that would not benefit from a GPU.
+[00:27:23] Third, you run the
+[00:27:25] job on the GPU and you see the real
+[00:27:27] plan in action and the real speed up.
+[00:27:30] And finally, the profiling tool reads the event
+[00:27:34] logs from your GP run and it recommends how to
+[00:27:38] fine-tune for spill, for skew, or for shuffle.
+[00:27:41] So to kickstart your qualification journey, please
+[00:27:44] scan the QR code at the top right corner. I'll
+[00:27:47] give a moment for everyone to scan the QR code.
+[00:27:56] Right, so this should lead you to the
+[00:27:58] NVIDIA qualification tool page where
+[00:27:59] you can kickstart your journey on this.
+[00:28:03] So with that, let's take a look at some of the benchmarks
+[00:28:05] we ran. So we ran benchmarks derived on a three
+[00:28:08] terabyte data sets from TPC -DS, which is the industry
+[00:28:12] standard decision support benchmark. And we compared
+[00:28:15] Amazon EC2-G7 instances with NVIDIA RTX Pro 4500 Blackwell
+[00:28:21] GPUs against some of the latest Graviton, Intel, and
+[00:28:24] AMD CPU instances. And to keep the comparison fair,
+[00:28:28] every instance had the same vCPU
+[00:28:30] and instance memory profile.
+[00:28:33] So to be specific, every node had 16 vCPUs and 64
+[00:28:38] gigabits of memory, and each cluster had eight nodes.
+[00:28:42] So in total, we had 128v CPUs. Now we ran EMR on EKS
+[00:28:47] on the latest Spark plugin and we read Parquet files
+[00:28:51] from S3 in the same region and availability zone.
+[00:28:55] This made sure that the only variable in our measurement
+[00:28:59] was the GPU. And we ran five iterations on warm
+[00:29:02] nodes so as to reduce the noise in our measurements.
+[00:29:06] One lesson from this setup was that the Spark
+[00:29:10] plugin really matters. When using the latest plugin,
+[00:29:14] it reduced our GPU runtime by 38%. So we always
+[00:29:18] recommend running the latest Spark plugin version.
+[00:29:24] And so on G7, the full set of queries
+[00:29:27] completed within 4 .7 minutes, which was
+[00:29:30] 3.7 times faster than the fastest CPU.
+[00:29:34] The GPU was also faster on 102 out of 103 queries
+[00:29:38] and this matches what we expect given GPU's parallelism
+[00:29:43] and 14x higher memory bandwidth. The latest
+[00:29:47] Graviton, Intel and AMD instances all landed within
+[00:29:51] 4% with Graviton being the fastest of the three.
+[00:29:55] So now if you remember Karthik's nightly
+[00:29:58] revenue by region job that we started off with,
+[00:30:01] where we joined billions of
+[00:30:03] rows of orders and customers
+[00:30:05] and summed it up by region.
+[00:30:08] TPC-DS is 103 queries that
+[00:30:10] are shaped exactly like this.
+[00:30:12] And so we can expect those jobs to complete
+[00:30:15] now 3.7 times faster with your report ready
+[00:30:19] hours before your business operations even begin.
+[00:30:24] But here's the twist. First, the G7 GPU instance costs
+[00:30:28] 2.5 times more than a CPU instance, but because it
+[00:30:33] runs 3.7 times faster, each run now costs 31% lesser.
+[00:30:39] And this matters because every single AI
+[00:30:41] pipeline, be it for training or inference, starts
+[00:30:44] with data processing and data preparation.
+[00:30:47] And running Spark on GPU delivers this data
+[00:30:51] faster, keeps fresh features flowing to your
+[00:30:54] model and lets your team experiment faster.
+[00:30:57] So the real metrics to optimize here is
+[00:31:00] really cost per run and not cost per hour.
+[00:31:03] And in the agentic era, we can see that the
+[00:31:06] cost benefits of running Spark workloads on GPU
+[00:31:09] tend to scale, as we'll see in the next slide.
+[00:31:14] Now, before we go into that, a good mental
+[00:31:16] model and a way to think about this is that GPU
+[00:31:19] speed-ups need to beat the GPU-to-CPU price
+[00:31:23] ratio in order to have a lower cost of run.
+[00:31:27] In this case, the GPU speed-up of 3.7
+[00:31:30] exceeds the GPU-to -CPU price ratio of
+[00:31:33] 2.5, leading to 31% lower cost per run.
+[00:31:37] Now, idle GPUs can erase this advantage
+[00:31:41] and therefore we recommend smarter capacity
+[00:31:44] management mechanisms such as transient clusters,
+[00:31:47] auto termination or spot launches
+[00:31:52] for latency-tolerant batch workloads.
+[00:31:55] And in the agentic era,
+[00:31:57] a suite of agents can easily call around 10,000 agent
+[00:32:01] -triggered runs. And if we look at the same example,
+[00:32:04] then the cost saving tends to scale to $100
+[00:32:08] ,000 per year. So it's a huge cost saving.
+[00:32:14] Now it's also important to understand that the 3
+[00:32:16] .7 times speedup that we are seeing is the overall
+[00:32:19] speedup and not every query behaves the same.
+[00:32:23] About half of the queries that we saw ran three
+[00:32:26] times faster. These were the large aggregations,
+[00:32:29] the wider joins, the large parquet scans.
+[00:32:33] About a quarter of them were one to two times
+[00:32:35] faster and these were mostly sub-second
+[00:32:39] latency queries where the launch overhead ate
+[00:32:43] away the GPU speedup. And only one query ran
+[00:32:46] slower, and even then it ran under a second.
+[00:32:50] So the key takeaway here is that wider
+[00:32:53] joins, larger aggregations, and larger
+[00:32:56] scans tend to benefit from a GPU,
+[00:32:58] while tiny queries and UDF -heavy functions don't. And
+[00:33:04] the qualification tool that we showed earlier tells
+[00:33:06] you exactly which group your job fits in. So, when
+[00:33:10] the CPU is the right answer, we have seen that Graviton
+[00:33:13] performs the best in terms of price performance.
+[00:33:16] And earlier, Karthik also mentioned about the
+[00:33:19] DuckDB, which is for small interactive workloads.
+[00:33:24] So, we'll look into that in the next slide.
+[00:33:28] So, DuckDB covers the other half of analytics
+[00:33:31] workloads, which is highly interactive. Here, an analyst,
+[00:33:36] a dashboard, or an agent sends hundreds of small
+[00:33:39] queries at the same table on the single machine.
+[00:33:43] And DuckDB then runs vectorized CPU operations
+[00:33:46] over Parquet files that are loaded from
+[00:33:48] the S3 into the memory, into the local disk.
+[00:33:53] The CDS adds a GPU engine behind the DuckDB planner.
+[00:33:57] You can think about this as being parallel or
+[00:34:00] analogous to the Spark plugin for Spark. So you run the
+[00:34:04] same SQL over the same connection, but only the
+[00:34:08] operators now run on a GPU instead of a CPU, and the
+[00:34:12] table stays pinned to the GPU memory between queries.
+[00:34:16] Anything that CDS can't run falls back to
+[00:34:19] the CPU, as we have seen with Spark as well.
+[00:34:23] So we also benchmark this other spectrum of
+[00:34:26] workloads, which include many small frequent
+[00:34:29] queries over the same table on the same node.
+[00:34:34] And we ran industry benchmarks, standard
+[00:34:38] benchmark, TPC-H benchmarks for 100 gigabytes
+[00:34:40] of data set with 22 sequential queries.
+[00:34:43] Now we again ensured multiple iterations on
+[00:34:46] warm nodes to reduce noise in our measurements.
+[00:34:49] And this is a steady state rate at
+[00:34:52] which most agents or an analyst working
+[00:34:55] on a notebook would run and execute.
+[00:34:58] and on the latest Graviton CPU instances, the
+[00:35:02] full set of queries took about 37 seconds.
+[00:35:04] Now, if we took the exact same queries and ran
+[00:35:07] it on G7e with Serious Engine, it completed
+[00:35:11] within 17 seconds, which was two times faster.
+[00:35:14] And if we pin the table to the GPU memory,
+[00:35:18] then the G7e instances completed within 10.5 seconds,
+[00:35:23] which was about 3.5 times faster.
+[00:35:28] So from our benchmarks, we identified six key patterns
+[00:35:32] for high speed up on your data analytics workloads.
+[00:35:35] The first is to size the executors to
+[00:35:39] the GPU memory so that nothing spills.
+[00:35:42] And from our benchmarks, we saw that when
+[00:35:45] we ran on a 16 GB executor, it landed on
+[00:35:48] parity. But when we ran on a 32 GB executor
+[00:35:50] like G7, it gave us 3 .7 times the speed up.
+[00:35:54] Second is to let the plugin tune the concurrency
+[00:35:59] so that the GPU remains completely utilized during
+[00:36:03] the operation. Third, using multi-threaded
+[00:36:05] shuffles so as to parallelize the data exchange over
+[00:36:08] the network so as to speed up the subsequent
+[00:36:11] stages of the data analytics workloads. Fourth is
+[00:36:15] to always run the latest plugin version which alone
+[00:36:19] cut our time as we saw earlier by 38 percent.
+[00:36:22] And fifth is to use one gigabyte parquet files
+[00:36:25] with adaptive query execution turned on. And
+[00:36:29] finally is to check the EMR release. So G7 runs on
+[00:36:33] EMR on EKS today, but when we are running EMR on
+[00:36:36] EC2, the EC2, it requires another driver bootstrap
+[00:36:40] action. So that's something to take note of.
+[00:36:43] Now let's take a look at what it takes to
+[00:36:45] run these workloads in production and how we
+[00:36:47] should think about capacity, GPU capacity,
+[00:36:50] which EC2 instance we should choose from
+[00:36:53] and what some of our early adopters learned.
+[00:36:56] And also a decision framework on how you
+[00:36:59] can apply to each and every Spark and
+[00:37:01] DuckDB pipeline that you're setting up.
+[00:37:04] So GPU capacity, as we know,
+[00:37:06] can be a real constraint.
+[00:37:08] And when you scale and when you're
+[00:37:10] looking at new GPU generations,
+[00:37:12] they are always at high demand during launch.
+[00:37:15] We recommend blending three strategies.
+[00:37:18] The first is to reserve the core of your
+[00:37:21] capacity with on-demand capacity reservations
+[00:37:23] for scheduled SLA time-bound jobs.
+[00:37:27] Second is to use instance fleets across instances
+[00:37:31] like G7, G6e, G6 and G5 and across every availability
+[00:37:36] zone. And we have observed that prior generation GPUs
+[00:37:41] still beat CPUs when it comes to cost per run benefits.
+[00:37:44] and they also allow you to widen your GPU pool.
+[00:37:47] Third is to burst on Spark, burst on Spot,
+[00:37:51] because Spark batch workloads tend to be latency
+[00:37:54] tolerant and work well with interruptions.
+[00:37:57] And you can also use EC2 capacity blocks that
+[00:38:00] allows you to reserve GPU instances for a particular
+[00:38:03] window of period and pay only for that window.
+[00:38:08] So which instances, GPU instances, should you choose?
+[00:38:11] Well, we would recommend to pick by the GPU memory
+[00:38:14] first because the build size of your join needs
+[00:38:17] to stay within the GPU memory or else it will spill.
+[00:38:21] So G7 from our benchmarks offers the best
+[00:38:24] cost per run for join and aggregation heavy
+[00:38:27] ETL pipelines. G7e with 96 gigabytes
+[00:38:31] of GPU memory suits very well for wider
+[00:38:34] joints and very large build sizes.
+[00:38:37] G6e with 48 gigabytes of GPU memory is a strong
+[00:38:41] middle ground when G7 capacity is constrained.
+[00:38:45] And G6 and G5 are very cost-efficient entry
+[00:38:48] points with the widest port pool availability.
+[00:38:52] And the important thing to note is that this
+[00:38:55] same plug-in runs on all of them, so you can
+[00:38:57] keep your fleet running Spark feature
+[00:39:00] engineering at night while you're running your
+[00:39:04] inference or training workloads during the day.
+[00:39:07] Now let's take a look at what some of our early
+[00:39:10] adopters have learned. In one very large joint
+[00:39:13] assessment, the portfolio saw 62% lower total cost.
+[00:39:19] 22 out of 26 workloads moved to GPU after qualification
+[00:39:23] and jobs ran 5 to 26 times faster when their
+[00:39:28] that legacy RDD codes were rewritten to data frames.
+[00:39:31] And these lessons carry over. So RDD-based jobs
+[00:39:35] that are based on legacy RDD code need a data frame
+[00:39:38] rewrite first, so as to ensure the speed ups.
+[00:39:41] And we also observed that not every job moves.
+[00:39:43] The four jobs that did not move were UDF heavy
+[00:39:47] and sub-second latency query workloads.
+[00:39:50] So we would always recommend to qualify
+[00:39:53] your workloads first, profile it and fine
+[00:39:55] -tune it before you run on production.
+[00:39:59] And so this is a good decision framework
+[00:40:01] that you can apply on every Spark
+[00:40:03] or DuckDB pipeline that you set up.
+[00:40:06] It asks five questions in order. So the first one
+[00:40:10] is, is the job written on Spark SQL or DataFrame? If
+[00:40:13] it's written on legacy code, it would not speed up.
+[00:40:16] Second is whether the NVIDIA's
+[00:40:19] qualification score is high.
+[00:40:21] The qualification tool score is high.
+[00:40:23] Third is, is it free of heavy UDFs? As we
+[00:40:25] have seen, UDFs don't work as well with GPUs.
+[00:40:29] Does it run for more than a few minutes
+[00:40:31] or does it have many sub-second queries?
+[00:40:36] And is the GPU speed greater
+[00:40:38] than the GPU to CPU price ratio?
+[00:40:40] If the answer to any of the
+[00:40:42] questions here listed is no,
+[00:40:44] then you should continue to keep your job running
+[00:40:46] on CPU and optimize and fix that issue first.
+[00:40:50] Now the first four questions cost completely
+[00:40:52] nothing because they run on your event logs and
+[00:40:56] the logs that you already have. And the fifth
+[00:40:58] one is just a single benchmark that you run.
+[00:41:01] If a job passes, you should size the executors to
+[00:41:04] the GPU memory. You should turn on GPU shuffle and
+[00:41:07] you should launch it on your instance fleet. And
+[00:41:10] then measure the cost per run benefits that you're
+[00:41:12] observing. And if it's an agent triggered job,
+[00:41:15] then your savings tends to multiply
+[00:41:17] with every run that the agent runs.
+[00:41:20] And when GPUs aren't available, or when the
+[00:41:23] work is very UDF heavy, then we would recommend
+[00:41:25] to continue to run on CPU as CPU is the right
+[00:41:28] answer. And over here, we have seen that Graviton
+[00:41:31] often leads on price performance benefits.
+[00:41:33] So if we tie back to Karthik's orders and customer
+[00:41:36] jobs, and if we apply the same decision framework
+[00:41:39] here, we'll see that it passes all the five.
+[00:41:42] So Karthik's job was basically it's an SQL.
+[00:41:45] It scores high on the qualification score. It
+[00:41:48] was free of UDF. On CPUs, it ran for 17 minutes.
+[00:41:53] And its 3.7 times speed up beats the 2.5x GPU
+[00:41:58] to CPU price ratio. And so, as it passes
+[00:42:01] all of this, we move the workload to the GPU.
+[00:42:06] Now, there are three key takeaways that we want
+[00:42:08] you to take away from this session. The first one
+[00:42:11] is that GPUs speed up data processing, and it's
+[00:42:16] not just for training and inference workloads.
+[00:42:19] EC2G7 brand qualified Spark workloads
+[00:42:22] and sped up the job by 3.7 times faster.
+[00:42:26] Second,
+[00:42:27] it's a configuration change. There is no code change
+[00:42:29] required to either your SQL or your data frame code.
+[00:42:33] You simply qualify your workload first, and
+[00:42:36] any unsupported work that does not run on GPU
+[00:42:38] falls back to the CPU within the same job.
+[00:42:42] And thirdly, it's important to optimize
+[00:42:44] for cost per run and not cost per hour. As
+[00:42:47] we can see, which basically is up to 31%
+[00:42:51] lower, even at 2.5 times higher GPU cost.
+[00:42:56] And agents tends to multiply this savings. So if
+[00:43:00] we apply this to the nightly customers and
+[00:43:03] orders job that we had and that we opened with that
+[00:43:06] couldn't fit in a night. Now they are running
+[00:43:09] 3.7 times faster at 31 % lower cost and without
+[00:43:13] any changes to your SQL code or your data frame.
+[00:43:19] So next, we would really like you to kickstart
+[00:43:23] your journey. You can please scan the QR
+[00:43:25] code. That will take you to our one-stop
+[00:43:27] resource page for implementation on Amazon EMR.
+[00:43:35] sorry I'll keep it at this slide
+[00:43:37] for everyone to scan first all
+[00:43:52] right all right thank you so much for listening and
+[00:43:55] we hope you found this session useful the recording will
+[00:43:59] be available on YouTube channel so just search for
+[00:44:01] our code AIM3312 and please share your feedback in the
+[00:44:07] survey we'll be at the back to answer any questions
+[00:44:11] that you may have and here are our contact handles,
+[00:44:14] so we'd love for you to connect with us. Thank you so
+[00:44:17] much. Thank you for attending the session. Thank you.

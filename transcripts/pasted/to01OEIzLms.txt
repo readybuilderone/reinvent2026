@@ -1,0 +1,738 @@
+# Accelerating AI with Data on AWS Marketplace
+# URL: https://www.youtube.com/watch?v=to01OEIzLms
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:03] Hello and welcome to accelerating AI
+[00:00:05] with data on AWS Marketplace. I'm Dave Sengupta,
+[00:00:09] I'm a principal product manager at AWS.
+[00:00:11] Over the next hour you're gonna hear from
+[00:00:13] three of our launch partners as well
+[00:00:15] as from my colleague Jitesh Srivastava.
+[00:00:17] You'll hear from Nandan
+[00:00:19] Pupala from Uber AI Solutions.
+[00:00:21] You'll hear from Sarish Sarkar from Moody's
+[00:00:24] and from Christopher Circle from IMDB.
+[00:00:27] So let's get started.
+[00:00:31] today we'll cover four basic topics we'll discuss a
+[00:00:34] bit of the challenge around using third-party data
+[00:00:37] in enterprise applications we'll get into introducing
+[00:00:40] data as a service the new feature that launched on
+[00:00:42] aws marketplace we'll we'll turn it over to our
+[00:00:46] launch partners to share a bit more of the proof points
+[00:00:48] that got them onto data as a service and how they're
+[00:00:51] seeing that being used we'll talk about what's next
+[00:00:54] and if there's some space we'll do some q a I'm
+[00:00:57] going to start by diving into the customer challenge.
+[00:01:00] So put yourself in the shoes of a fictitious
+[00:01:05] insurance company. Let's say you've got a request
+[00:01:08] to write a policy for a construction project
+[00:01:12] where the builder wants to build a large medical
+[00:01:16] facility in Temple, Texas, let's just say.
+[00:01:20] The question before that company is, should we price
+[00:01:24] this policy? Should we do this? How will we price
+[00:01:26] it? and how do we do it while minimizing risk? Now,
+[00:01:30] the challenge for a company or any company in a
+[00:01:32] situation like this is they have a lot of data internal
+[00:01:35] to their systems. For this insurance company,
+[00:01:38] they'd have policies, claims histories, and a lot of
+[00:01:41] data that would help them understand their business.
+[00:01:43] But when they're looking at evaluating this
+[00:01:46] particular credit policy or insurance choice, they
+[00:01:49] need a lot more data, right? Data on the builder,
+[00:01:52] the site, and so many other pieces of the
+[00:01:56] puzzle that will help them make a good decision.
+[00:01:58] I'm going to turn it over to Jitesh, who speaks
+[00:02:01] to customers about these challenges day in
+[00:02:03] and day out, to explain a bit more around
+[00:02:05] the why behind the need for data as a service.
+[00:02:07] Thanks, Dave.
+[00:02:10] Hello, everyone.
+[00:02:12] So as Dave was explaining, right,
+[00:02:14] if we think about, you know,
+[00:02:17] the teams that we have today, what we find out that
+[00:02:20] models and compute are ubiquitous. There is a lot of
+[00:02:24] availability of model and compute and where there
+[00:02:27] is really a slowdown that we see, it's for the data.
+[00:02:31] Now, if you take a step back and think,
+[00:02:34] the internal data that you have within
+[00:02:36] your enterprise explains the business.
+[00:02:39] The external data that we are talking about
+[00:02:42] explains the world around it. Now, that is
+[00:02:45] important because what it allows you to do is it
+[00:02:48] allows you to relate the event to an action.
+[00:02:52] So looking at the example that we have on the slide,
+[00:02:55] without having the right data, there will be retrieved
+[00:03:01] evidence that we have to apply the standard rate
+[00:03:04] pertaining to the underwriting use case that we were
+[00:03:06] just talking about. But when we add the weather data
+[00:03:09] and we find out that, you know, Temple in Texas,
+[00:03:12] for example, gets more lightning during the months
+[00:03:16] where, you know, the framing of the entire facility is
+[00:03:20] going on, that tells us that we need to consider
+[00:03:23] additional decision points, such as adding a surcharge.
+[00:03:27] Having specific data also ensures that we ground
+[00:03:31] the model, and grounding reduces hallucinations.
+[00:03:35] So now, this is a slide where I want to spend some
+[00:03:39] time, right? Data quality can influence both how well
+[00:03:43] a model performs and how much computation it takes
+[00:03:47] to train it. So this is research that was coming from
+[00:03:52] data comp for language model it's called as DCLM
+[00:03:55] in short and it was a conglomerate of different
+[00:03:59] universities who did a research to identify that is there
+[00:04:04] a framework for training data set design and
+[00:04:08] essentially what they did was they took 240 trillion tokens
+[00:04:13] which were mined from internet they went ahead and
+[00:04:16] they filtered out removing duplicates got the useful
+[00:04:20] content and they mixed the data across the different
+[00:04:23] sources and relevance that we are talking about.
+[00:04:25] So now they went ahead and they evaluated the
+[00:04:30] data set that was obtained using a technique
+[00:04:33] called as MMLU, Massive Multitask Language
+[00:04:37] Understanding. In a simple sense, think of it as a
+[00:04:41] broad multiple choice examination covering 57
+[00:04:45] subjects, including mathematics, law, medicine,
+[00:04:49] physics, et cetera, which I'm almost certain that I
+[00:04:52] am going to fail. So I did not even think about
+[00:04:55] attempting it. But the point is that the models were
+[00:04:59] trained to go ahead and answer that question. And the
+[00:05:01] training was a five-shot mechanism, which means that
+[00:05:04] there were five examples that were given before
+[00:05:07] actual questions were provided to the model to answer.
+[00:05:10] Now, here is the cool part.
+[00:05:12] There was a model which was MAP Neo, and the
+[00:05:15] functional accuracy that we are talking about with
+[00:05:19] this data set improved from 57.1% to 64%, or 63.7%,
+[00:05:26] which is about 6.6%, if you do the math, right?
+[00:05:29] But that is only the accuracy.
+[00:05:32] The key point is the actual compute
+[00:05:35] costs went down by over 40%.
+[00:05:39] Now, for those of you who are familiar with
+[00:05:41] model training, that is a staggering number
+[00:05:44] when we are comparing before and after.
+[00:05:47] So then, you know, when you think about the
+[00:05:51] value of the data that you are trying to get,
+[00:05:54] the next part is, all right, I got the data, what do
+[00:05:58] I do with it? So the first part is essentially trying
+[00:06:02] to determine that how do you discover it, which is
+[00:06:04] through, you know, your AWS marketplace, which we'll
+[00:06:07] talk about in just a little bit. But then there is
+[00:06:09] also another important part, which is the licensing of
+[00:06:12] the data. And if you think about it, your usage of
+[00:06:17] data matters the most, right? Whether you are using it
+[00:06:19] for retrieval, whether you're using it for training,
+[00:06:21] whether you're using it for customer-facing answers,
+[00:06:23] and or what happens once the subscription ends, right?
+[00:06:27] So you have both the need to discover as well as the
+[00:06:32] need to manage the entitlements to the data itself.
+[00:06:35] okay so we figured out as we were talking that data
+[00:06:40] is important and having the right data set allows you
+[00:06:43] to have a reduced compute cost on your model we also
+[00:06:47] talked about you know the different licensing paradigm
+[00:06:49] that we have with data now comes the fun part getting
+[00:06:53] that actual data set so normally across the enterprises
+[00:06:56] what happens is the procurement process starts
+[00:06:58] there is vendor onboarding there is contract negotiation
+[00:07:02] there is security review and technical activation
+[00:07:05] Each of these steps involves
+[00:07:08] multiple different teams,
+[00:07:09] in some cases different organizations,
+[00:07:12] which means that there are weeks that
+[00:07:14] are added, and this is the time where your
+[00:07:17] agent is sitting and twiddling thumbs.
+[00:07:19] Guess why? Because they don't have the data.
+[00:07:21] So the fundamental question that we try to ask is,
+[00:07:25] what if buying the data worked in the same
+[00:07:30] way as you are already buying 3P software?
+[00:07:34] And the answer was, yes, there is something that we
+[00:07:38] can think about. And for that reason, we are introducing
+[00:07:40] data as a service. It's a new AWS Marketplace product
+[00:07:44] type to find, buy, and use third-party data set and
+[00:07:49] license content. And it does three things which is
+[00:07:53] really different. One, it makes the procurement simple.
+[00:07:55] Two, it gives you pricing that fits. It's a flexible
+[00:08:00] pricing contract, pay-as -you-go model or contract
+[00:08:03] with consumption. And three, it gives you the same
+[00:08:07] delivery mechanism wherein you can go ahead and run
+[00:08:11] your data sets and you can consume them using an
+[00:08:14] API or an MCP server or a web portal or a real-time
+[00:08:18] feed or through S3, right, depending on what you want
+[00:08:21] to do in terms of your integration. The result,
+[00:08:24] less time sourcing the data, more time building with
+[00:08:28] it. So if you think about the whole process right
+[00:08:31] now, from a data discovery to a delivery standpoint,
+[00:08:35] a buyer goes through this third-party data set,
+[00:08:38] or getting the third -party data set, excuse me,
+[00:08:41] in four steps that we are talking
+[00:08:43] about, right? Discover, subscribe,
+[00:08:45] access, and use.
+[00:08:47] So first, buyer discover this data through AWS
+[00:08:51] Marketplace website, or the developers and agent can
+[00:08:55] essentially go ahead and find that data using MCP
+[00:08:58] service or an API endpoint. So discovery can happen
+[00:09:02] directly within the tools that your teams use.
+[00:09:05] Second,
+[00:09:07] subscribing.
+[00:09:08] So buyer reviews the terms and condition
+[00:09:10] essentially through the website or an API and then
+[00:09:16] they can go ahead and subscribe for the data.
+[00:09:19] There is a human in the loop
+[00:09:20] to approve the purchasing.
+[00:09:22] Third, access.
+[00:09:24] Once subscribed, buyer gets the data through the
+[00:09:28] delivery methods that the seller already support and
+[00:09:32] that is already being used within your organization.
+[00:09:34] So there is no new concept of net new data pipeline,
+[00:09:38] right? It's an existing rail that is used to deliver
+[00:09:41] the data. And finally, use. So this is where the
+[00:09:45] data starts creating the value, training, grounding,
+[00:09:48] agent actions and decisions. and this is something
+[00:09:52] which becomes the feeding forcing function or the
+[00:09:57] forcing feeding function depending on how you want
+[00:10:00] to call it for your applications and agents to make
+[00:10:03] decision so the key takeaway is every step is agent
+[00:10:07] ready and human in the loop approves the purchase
+[00:10:11] so if you think about the different use cases the the
+[00:10:15] most obvious question that comes to mind is when are
+[00:10:19] we going to use first party data or when is the first
+[00:10:23] party data going to be enough and when do we need to
+[00:10:26] see and use third party data based on our experience
+[00:10:30] in working with customers we have seen kind of four
+[00:10:34] scenarios where we feel that we need to augment with the
+[00:10:39] third party data that is available the first scenario
+[00:10:41] is train and evaluate which is if your own data lacks
+[00:10:46] the volume diversity or labels or complexity that we
+[00:10:50] are talking about, then it makes sense to go ahead and
+[00:10:52] license the domain data sets, benchmarking data sets,
+[00:10:57] or the seed data that we are talking about. Second,
+[00:11:00] ground.
+[00:11:01] Once the application is live, it needs to provide
+[00:11:04] factual answers with the data sources that users
+[00:11:09] trust, much less quoting the data sources that
+[00:11:11] we are talking about. In such cases, having a curated
+[00:11:15] data set makes it much more easier to provide
+[00:11:19] the requisite answers that we are talking about.
+[00:11:22] Third,
+[00:11:23] act.
+[00:11:24] Agents need current state. They cannot rely on
+[00:11:28] training knowledge that we are talking about. They
+[00:11:31] need to call the data at that point in time with
+[00:11:34] information about pricing, logistics, market quotes,
+[00:11:38] credit checks, etc., and make the decision. And
+[00:11:41] then last, decide. So every onboarding transaction
+[00:11:47] needs enrichment, risk scoring.
+[00:11:51] And as a result of that, there is a gap that this
+[00:11:57] third-party data helps fulfill. Regardless of which
+[00:12:01] way we are looking at it, if you think about it, all
+[00:12:04] of these scenarios that we are talking about essentially
+[00:12:06] represent one pattern. And that pattern is the
+[00:12:10] need for a third-party data to fill in the gap and
+[00:12:14] complement with the 1P data that you already have.
+[00:12:18] That being said, I think that it will be
+[00:12:20] very valuable to see this live in action,
+[00:12:22] and for that, I'm going to call Dave back.
+[00:12:25] Thanks.
+[00:12:26] Yeah, you have it.
+[00:12:28] Excellent.
+[00:12:29] So we're going to do a demonstration of how
+[00:12:32] this can work. Kind of return to the same
+[00:12:34] scenario we started the presentation with,
+[00:12:36] scenario being an insurance company
+[00:12:38] considering an underwriting task.
+[00:12:42] In this case, again, they're trying to
+[00:12:44] figure out whether they should ensure this
+[00:12:46] construction project, and there's sort of three
+[00:12:48] big questions that they need to answer.
+[00:12:50] The site where this is going to be
+[00:12:52] built, how affected is it by weather,
+[00:12:56] how does it affect, say, construction timelines,
+[00:12:58] who is the builder behind this, what's their
+[00:13:03] history and performance and engagement look
+[00:13:05] like, and then finally, who's owning this building,
+[00:13:07] and are they going to be good for this come
+[00:13:10] 18 months from now when this project finishes?
+[00:13:13] And so we're going to start by doing a quick
+[00:13:16] demo of the experience of using AWS Quick.
+[00:13:19] This is Amazon AWS's AI assistant for work.
+[00:13:23] And so in this scenario, I'm demoing the
+[00:13:26] fact that I'm in Quick and I want some
+[00:13:28] information to help answer those questions.
+[00:13:30] So we'll let that roll forward.
+[00:13:34] so the prompt effectively asks for the basic answers
+[00:13:39] to this question in the prior slide and relatively
+[00:13:42] quickly quick returns with results from AWS
+[00:13:47] marketplace covering each of the four categories of
+[00:13:50] data that were requested starting with weather data
+[00:13:53] from a company called Vysala x weather it's got a
+[00:13:56] bunch of really interesting rich data around weather
+[00:13:59] patterns we also have data from shovels, a
+[00:14:03] company that's built a business around pulling contracts
+[00:14:06] and permitting data from all parts of the U.S.
+[00:14:09] And so this is the first step.
+[00:14:10] We've got discovery done.
+[00:14:11] A human can review this. If you go to the next slide,
+[00:14:15] this is where the customer could go do the actual
+[00:14:19] purchase experience. So a human's in the loop, and
+[00:14:22] they're taken to the marketplace detail page. This is
+[00:14:25] where they can review the details of that product, the
+[00:14:28] pricing, see some questions and answers around how it
+[00:14:31] works and then when they're ready they can go up and
+[00:14:35] log into AWS and proceed
+[00:14:37] through the purchase process.
+[00:14:43] Loads.
+[00:14:45] Again, this is sort of the checkout experience
+[00:14:48] for data as it is for software. So for any
+[00:14:50] customers familiar with buying software through
+[00:14:52] AWS Marketplace, this will be very familiar.
+[00:14:54] The subscription process kicks off. It takes a few
+[00:14:58] minutes to run, and when it does, the customer is
+[00:15:02] taken to a setup page where they get instructions
+[00:15:04] and access to the data that they've subscribed to.
+[00:15:08] Once they're rolling forward, so they've subscribed
+[00:15:12] to the data, they've worked with the provider
+[00:15:15] of that data to access that however they deliver
+[00:15:17] it. So in this example, we're going to look at
+[00:15:19] some of the data from Viselex weather that the
+[00:15:22] customer is going to be accessing via an MCP server.
+[00:15:25] And so here I am in cloud code. I'm going to put
+[00:15:28] a request in and get the data back from Vaisala.
+[00:15:34] So again, we're looking for more specific data
+[00:15:37] to help us drive the business decision as
+[00:15:38] to whether to take on this policy and how to
+[00:15:42] price it using the weather data that's available.
+[00:15:44] It'll take about 10, 15 seconds to run.
+[00:15:47] And when it returns, you'll see that it's got a
+[00:15:50] lot of data around those specific choices and insights
+[00:15:54] that will help us make a better policy choice.
+[00:15:57] in this area.
+[00:15:58] So we'll let it run for a few more seconds.
+[00:16:02] It'll take about 10 seconds I think by my count.
+[00:16:05] But this demo also shows that the data wherever it's
+[00:16:08] available can be accessed through the tools you already
+[00:16:11] use whether it's APIs or Cloud Code or AWS Quick.
+[00:16:16] Okay so we get the results back and here we see that
+[00:16:19] in this example the data that has been presented
+[00:16:24] helps them to determine whether or not to price and how
+[00:16:27] they should price the lightening risk in this case
+[00:16:31] and we see that there's a lot of information here
+[00:16:34] that it helps deliver a better and more accurate
+[00:16:38] view of the price for this insurance product.
+[00:16:41] Next we're going to go do a similar motion
+[00:16:44] but on the shovels data. So again we've figured
+[00:16:47] out the site, the risk of weather patterns
+[00:16:49] and the impact it could have on the insurance
+[00:16:51] policy. Now let's take a look at the builder
+[00:16:54] and have that role.
+[00:16:57] So here, prompting the LLM, again, to get some
+[00:17:02] data back on a contractor. We've used alias here
+[00:17:06] to understand whether the contractor in question
+[00:17:09] has got a good background and a track record,
+[00:17:11] really, of delivering similar projects, which, if
+[00:17:16] they do, would make a good case for the policy.
+[00:17:21] so this runs
+[00:17:23] and again at each stage we're building more
+[00:17:26] insights around how to do this project well
+[00:17:30] so
+[00:17:32] we'll pull that forward and as soon as that comes
+[00:17:34] back you'll see that we've got some real live data
+[00:17:38] MCP and APIs are not the only way so if a seller wanted
+[00:17:41] to provide their data through another web portal
+[00:17:43] or through a flat file they still could they manage that
+[00:17:47] process of delivering the data to the end customer
+[00:17:49] using their existing tools and mechanisms.
+[00:17:53] And so we'll wait for a couple more seconds
+[00:17:55] to get this data back from the shovels data set.
+[00:18:02] Okay, perfect. So now we've got
+[00:18:04] some data here on the builder,
+[00:18:06] their background. Looks like they have had some
+[00:18:08] success doing similar projects with a similar size,
+[00:18:11] and that gives us more insight on how to proceed.
+[00:18:15] The last bit of the demo here is going to be looking
+[00:18:17] at the owner. So there's a company behind the
+[00:18:21] construction project that's hiring the contractor,
+[00:18:23] that's doing a site selection, but there's still the
+[00:18:26] open question for the insurance company as to
+[00:18:27] whether that company is going to be able to pay their
+[00:18:29] bills and be solvent, let's say 18 months from now.
+[00:18:32] And so in this context, we're again back in AWS
+[00:18:35] Quick. We've connected this to the Moody's MCP credit
+[00:18:39] server, and we're going to ask that question.
+[00:18:48] This is a fictional company
+[00:18:50] called Ethel Corp Solutions,
+[00:18:52] but as you'll see, will get a bunch of rich data
+[00:18:56] back around the financial performance, the risk profile
+[00:18:58] of that company. And this is all information
+[00:19:01] that, you know, the insurance company wouldn't have
+[00:19:04] within its own organization's walls. This is coming
+[00:19:08] from Moody's and it's giving us better insights
+[00:19:11] into the risk profile of this particular policy. At
+[00:19:15] the end of this, you get a little peek into the final
+[00:19:18] decisions for the assessor. It's got the exposure
+[00:19:23] recommendations as well as the final trajectory.
+[00:19:28] Okay, so the recap.
+[00:19:30] We hit several data sources. We subscribed to them
+[00:19:33] from AWS Marketplace. We connected to them in our
+[00:19:36] examples through a couple of different tools to get
+[00:19:40] progressively more insight across each of the four steps
+[00:19:43] here and ultimately leading to a decision. In this
+[00:19:46] case, the recommendation was to approve this policy,
+[00:19:49] add a surcharge, and also review a threshold for
+[00:19:54] monitoring the default probability of this company.
+[00:20:00] Okay, so that's a lot of kind of
+[00:20:02] how the tools can work together.
+[00:20:04] We wanted to showcase our launch
+[00:20:07] partners for data-as-a-service.
+[00:20:08] We showed a few of them already in the demo,
+[00:20:11] Moody's and Shovels and XWeather.
+[00:20:15] But we're really, really thrilled to have
+[00:20:17] IMDB represented as a launch partner.
+[00:20:20] You'll hear from Christopher in a moment.
+[00:20:21] From Moody's, you'll hear
+[00:20:23] from Sharish, I think, next.
+[00:20:24] And from Uber AI Solutions, and then we'll
+[00:20:27] be wrapping up our partner a bit at the end
+[00:20:29] of this. But we also have CrunchBase, iGen,
+[00:20:32] Reuters,
+[00:20:33] Shalves, you mentioned, Bright
+[00:20:34] Data, and down in Bradstreet.
+[00:20:36] So we're super thrilled to have launch
+[00:20:38] partners. This is really the start of our
+[00:20:41] selection program for data as a service. We're eager
+[00:20:44] to get feedback and see what additional products and
+[00:20:47] services our customers want. With that, I'm going to
+[00:20:50] turn it over to Suresh to share more about Moody's.
+[00:20:56] Thank you, Dev. Thanks for the
+[00:20:58] fantastic presentation and demo.
+[00:21:01] So we also, how Quake can help analyze data,
+[00:21:07] but maybe I'll start with who we are.
+[00:21:10] So Moody's, we are a 100-year-old company.
+[00:21:13] We provide curated data, ratings, and
+[00:21:16] research for over 600 million entities.
+[00:21:20] We are about 16,000 servicing our customers
+[00:21:23] globally across 40-plus countries.
+[00:21:27] Now, I want to take a moment
+[00:21:29] about that 635 million entities.
+[00:21:32] Now, there is two parts to this equation when it
+[00:21:35] comes to data. One is the analytics that we provide
+[00:21:39] our customers. So if you look at our climate analytics,
+[00:21:42] which is 3 million scores across different
+[00:21:45] facilities, which we looked at on the insurance demo,
+[00:21:48] cyber risk for over 6 million entities,
+[00:21:51] early warning indicator across fraud, supply chain,
+[00:21:55] that's becoming more and more important for our customers.
+[00:21:58] New sentiments, we scan over a million articles
+[00:22:02] across 30-plus thousand sources live and provide credit
+[00:22:07] sentiment score, reducing the noise, which is more
+[00:22:10] important for our customers who are focused on credit.
+[00:22:13] And lastly, macroeconomics factor, which is over 120
+[00:22:17] countries servicing with things like GDP, oil prices,
+[00:22:21] unemployment, forecasts, and things like that.
+[00:22:24] Now, what's fueling that is the data sitting
+[00:22:28] underneath that. So maybe I'll highlight a
+[00:22:30] few we talked about. So financial analysis,
+[00:22:33] which is the financial data of these companies.
+[00:22:36] We looked at the demo where this insurance
+[00:22:38] company was trying to pull some
+[00:22:39] financial metrics that came from our MCP.
+[00:22:43] Over 4 billion relationships when it comes to ownership
+[00:22:47] structure, sanctions, politically exposed people.
+[00:22:49] So when you combine all this data and create different
+[00:22:54] use cases out of it, that helps our customers
+[00:22:57] drive risk better. So we saw the demo of the insurance
+[00:23:02] company. I'm going to look at another example here.
+[00:23:05] So this major European bank that services
+[00:23:09] over 14 million customers was building
+[00:23:12] credit memo, which was outsourced, one.
+[00:23:15] Second, the bigger problem was the
+[00:23:17] Moody's data was unsecured because it
+[00:23:19] was outsourced to a different country.
+[00:23:22] Now, the first draft for this
+[00:23:25] memo used to take over two weeks.
+[00:23:28] Now, let's talk a little bit about what that is.
+[00:23:31] So credit memos are a document that is written
+[00:23:33] across different credit lines, right? Whether it's
+[00:23:35] investment banking, commercial banking, wealth
+[00:23:38] management. And based on the complexity of the deal,
+[00:23:41] these documents can be anywhere from 15 pages to
+[00:23:45] 200 pages, right? So what we did was we tested,
+[00:23:50] tried this proof of concept with this customer
+[00:23:53] where using our curated data and agentic
+[00:23:57] solutions, we brought that first draft down to 15
+[00:24:01] minutes. Now it still goes through human in the
+[00:24:03] loop, human review. It has to still go through
+[00:24:05] the review committee and follow all the steps.
+[00:24:08] Every data aspect can be traced back to the
+[00:24:11] source. There is citations. The data is grounded.
+[00:24:16] So the point being made is we all know that LLMs
+[00:24:21] or any AI system is only as good as their data is.
+[00:24:24] So this is where we are able to bring in the depth,
+[00:24:27] the structure, and the citations to this data.
+[00:24:33] Now, why we are here? because now this data
+[00:24:36] and the MCP is available in AWS Marketplace.
+[00:24:40] The benefit to that is you are already in the AWS
+[00:24:43] ecosystem. So you are building, deploying, buying,
+[00:24:47] onboarding at the same place. It helps with shortening
+[00:24:50] vendor onboarding. You have to do less review, whether
+[00:24:53] it's InfoSec, whether it's vendor due diligence,
+[00:24:56] making it easier for customers to access our data.
+[00:25:00] And data that is grounded,
+[00:25:02] sourced, and then you have access
+[00:25:04] to any type of audit capabilities,
+[00:25:07] citations, and traceability, which is
+[00:25:09] very important in the MCP and AI world.
+[00:25:14] So I want to leave you guys
+[00:25:16] with three takeaways, right?
+[00:25:19] Data that was built over 100 years of history,
+[00:25:23] grounded, curated.
+[00:25:27] Availability of the data,
+[00:25:28] making it easy to onboard where your customers are.
+[00:25:33] And intelligence that can be driven with source.
+[00:25:41] Now, with that, I'm going to hand it over
+[00:25:42] to Christopher from IMDB. Thank you all.
+[00:25:47] I think I'm good to go with this.
+[00:25:51] Great job.
+[00:25:55] All right.
+[00:25:56] Well, first of all, thank you all for being here. As
+[00:25:59] I'm blinded by the light, there's thousands of you.
+[00:26:03] Normally when we start to talk about data and supply
+[00:26:06] chain management, I see a lot of like glossed
+[00:26:09] over eyes and looking for the exits and things of that
+[00:26:12] nature. So this is refreshing. Captive audience.
+[00:26:15] So let's get into it.
+[00:26:21] IMDB. What is IMDB?
+[00:26:24] Well, it's the place to be.
+[00:26:27] And it's an acronym. It stands
+[00:26:28] for Internet Movie Database.
+[00:26:31] and we have been building a deep entertainment
+[00:26:35] taxonomy for over 30 years we were literally one of
+[00:26:39] the first websites but we have some unique
+[00:26:43] advantages to our data for one we're highly people
+[00:26:49] oriented which I know is strange in this AI world
+[00:26:52] but human beings inputting data into our database.
+[00:26:58] So some fun stats. We're trusted by over 250 million
+[00:27:02] people globally to be the source of truth for
+[00:27:06] them to make entertainment, content, acquisition,
+[00:27:10] professional decisions, what to watch
+[00:27:13] with your kids, things of that nature.
+[00:27:15] And a couple of the components that they look at
+[00:27:18] would be over 2 billion ratings from registered
+[00:27:23] users, over 13 million titles, 16 million names.
+[00:27:28] So the database is extremely large and
+[00:27:32] deep, which puts us in a unique scenario
+[00:27:36] in the current age of grounding for LLMs,
+[00:27:40] providing RAG outputs, things of that nature.
+[00:27:48] So before we get into this customer use case, if
+[00:27:54] we talk about the challenge of monetizing data
+[00:27:59] at scale, a couple things transpired for myself
+[00:28:05] personally in my position. So about two years ago,
+[00:28:08] I saw a hockey stick uptick in demand for each
+[00:28:13] of those use cases. So powering semantic search,
+[00:28:17] powering predictive models,
+[00:28:20] powering rag outputs for your favorite wearables.
+[00:28:24] So you could ask your glasses who was in that movie.
+[00:28:28] and all of those components needed a very different
+[00:28:34] delivery mechanism than how we were currently
+[00:28:37] operating so we didn't have a unique marketplace component
+[00:28:41] and we were delivering our data in ways that were
+[00:28:46] great for the use cases that we were used to but
+[00:28:50] they were not great for these new AI and generative
+[00:28:54] AI use cases so we needed to take a step back huddle
+[00:28:57] up and we needed to innovate and we made a call to
+[00:29:01] the AWS marketplace who also assisted us and in
+[00:29:06] taking a step back what we built was we built a state
+[00:29:10] -of-the-art federated graph that lived on top of the
+[00:29:14] entire IMDB database. We launched that on AWS's ADX
+[00:29:21] marketplace and we built that on AWS architecture.
+[00:29:26] What that allowed us to do is a couple things. It
+[00:29:30] allowed us to work with partners who didn't have a 25-person
+[00:29:35] data scientist team in order to make queries on our
+[00:29:39] data. It allowed us to have API calls that were
+[00:29:44] instantaneous and accurate so that if one element of that
+[00:29:49] data had changed overnight or in the last 10 minutes,
+[00:29:52] those calls would be accurate as opposed to bulk JSON,
+[00:29:58] downloading huge swaths of data,
+[00:30:00] things that take a ton of compute.
+[00:30:03] So really advancing in those aspects.
+[00:30:06] So switching gears over here,
+[00:30:13] as we go back,
+[00:30:14] we had a customer who will remain unnamed a very
+[00:30:19] large search provider that focuses on privacy and
+[00:30:25] they came to us with two use cases that we'd never
+[00:30:28] worked with before they wanted to launch a chat bot
+[00:30:31] and they also wanted to power a new predictive
+[00:30:35] search model on paper sounded great like yep we definitely
+[00:30:40] have the data we we for sure have the data
+[00:30:42] just you know we'll we'll attach it to this file and
+[00:30:47] you'll download it and you can write SQL statements
+[00:30:50] and that's going to take you a really long time.
+[00:30:54] And so what we did is after launching that
+[00:30:59] the Knowledge Graph API, they
+[00:31:03] were our first customer on it.
+[00:31:04] What we did is we exposed access to both bulk JSON
+[00:31:08] for grounding elements which eliminated hallucinations
+[00:31:12] for their chatbot, improved all of the accuracy,
+[00:31:15] things of that nature. And then with the MCP
+[00:31:19] server, that powered the predictive search elements.
+[00:31:24] So when you went on the search provider and you
+[00:31:26] searched for Top Gun Maverick, you weren't
+[00:31:29] getting the returned results of the original Top Gun.
+[00:31:32] And those kinds of components removed latency,
+[00:31:37] improved accuracy, and they saw a huge spike
+[00:31:42] just in entertainment searches on their platform.
+[00:31:48] Jumping ahead to the fun part. So
+[00:31:53] why are we talking about marketplace as a feature?
+[00:31:57] I would say in my day -to-day, it's a must
+[00:32:00] -have. It's allowed IMDB, which quite honestly has
+[00:32:04] a small team, to scale. We've been able to
+[00:32:09] offload our commercial terms so that we're going
+[00:32:13] from nine-month negotiations to a couple clicks.
+[00:32:17] Self-service models, we're going to be allowing
+[00:32:21] agents to be purchasing our data here really soon.
+[00:32:25] There are co-selling mechanisms within AWS Marketplace.
+[00:32:31] None of these components we could have done on our
+[00:32:33] own. So we were highly dependent on the AWS marketplace.
+[00:32:37] And now with the launch of DAS marketplace, it's
+[00:32:42] going to be supporting more delivery mechanisms that
+[00:32:45] we're going to be launching. Things like a REST API or
+[00:32:49] exposing MCP server access. And the point of doing all
+[00:32:53] of that is to remove friction for the customer. You
+[00:32:56] want the customer to be able to transact quickly. It
+[00:32:59] shouldn't take nine months of negotiation to transact.
+[00:33:02] You want the customer to remove friction on
+[00:33:04] the integration pieces. They shouldn't have
+[00:33:06] to write a super complex SQL statement to
+[00:33:09] get an instant answer, things of that nature.
+[00:33:12] And then quite honestly, we don't want to have
+[00:33:14] a huge sales team. So we want to be in the mix
+[00:33:17] with AWS when they're talking to customers
+[00:33:19] and they know, oh, I've got a solution for you.
+[00:33:22] Let's talk to IMDB.
+[00:33:24] So excited to be a launch partner
+[00:33:26] and appreciate the time today.
+[00:33:36] Thank you, Chris. Hi,
+[00:33:38] I'm Nandan. I'm from Uber Air Solutions. You all
+[00:33:42] know Uber as a service that got you from point A
+[00:33:47] to point B. What we are doing with Uber Air
+[00:33:51] Solutions is we are bringing the same tech that powered
+[00:33:55] the real world operations for 75 billion plus
+[00:34:00] trips around the world and bringing that and
+[00:34:03] building the same data and using the data to power
+[00:34:07] other businesses and their AI models. What that means
+[00:34:10] in reality is real-world data sets collected,
+[00:34:15] annotated, and tested at scale by over 10 million
+[00:34:20] -plus contributors that we have on the network. And
+[00:34:23] we cover more than 200 -plus languages and also 30
+[00:34:27] -plus countries in which these languages are spoken.
+[00:34:30] Now, having data isn't enough. You need to access
+[00:34:35] this data fast, and that's where AWS Marketplace
+[00:34:38] comes in, where we choose to offer with zero vendor
+[00:34:43] onboarding and also under the existing terms
+[00:34:46] that you have with AWS. And you can also, it's also
+[00:34:50] agent-ready, where either your people or your agents
+[00:34:54] can use MCP and or APIs to discover the data
+[00:34:59] that is available for you and this significantly
+[00:35:02] reduces the time to model for you and you know we
+[00:35:06] deliver it seamlessly to your S3 buckets directly.
+[00:35:09] Now here's why so many AI teams you know get stuck
+[00:35:15] before they actually reach production their models they
+[00:35:19] work in a lab setting really well but then when it
+[00:35:23] comes to real world applications they break pretty
+[00:35:27] badly now here's an example of what I'm talking about
+[00:35:30] like you know consider the case of a vision model
+[00:35:33] that has never seen what a glare would look like in
+[00:35:38] real life or what an inclement weather situation would
+[00:35:41] look like everyone saw how it or down, you know,
+[00:35:45] outside in Vegas. Like, you know, I wasn't expecting
+[00:35:47] that. And if you are from, you know, the Bay Area,
+[00:35:51] you're all probably familiar with, you know, Carl the
+[00:35:53] Flog and what it does to visibility in San Francisco.
+[00:35:57] Now, for voice models, if you look at them, you know,
+[00:36:00] the biggest challenge is background noise. And if
+[00:36:03] anyone here has ever visited India, you all are familiar
+[00:36:06] with the traffic and the honking that goes on and what,
+[00:36:10] you know, you can decipher from all of that noise.
+[00:36:13] So every environment is different, every country
+[00:36:17] is different, and every individual is different.
+[00:36:19] While synthetic data can help you get started, it
+[00:36:24] doesn't capture the nuances and the realism of all the
+[00:36:28] edge cases that are there, and that's where we come
+[00:36:31] in, and commissioning a custom collect takes forever.
+[00:36:35] So these teams don't really lack ideas. it's the data
+[00:36:40] that they lack and that too getting to that quickly
+[00:36:43] and fast now let me talk to you about an example of a
+[00:36:49] customer that we worked with you know qtai they are an
+[00:36:52] open science ai lab and they are building multilingual
+[00:36:56] voice models specifically you know text to speech
+[00:37:00] and they do this in multiple different you know dialects
+[00:37:04] and whatsoever so their models needed more than just
+[00:37:08] speech they needed emotion you know empathy sarcasm
+[00:37:14] and anger and crying and they needed that to be consistent
+[00:37:19] across multiple different volumes of data that we
+[00:37:24] what they wanted and across multiple languages across
+[00:37:28] multiple you know dialects so what we did is we ran
+[00:37:31] the whole thing as one single pipeline like you know
+[00:37:35] starting from recording from our you know owner network
+[00:37:39] that we have and transcribing it and annotating it
+[00:37:43] and checking for quality through the process in the
+[00:37:46] entire data value chain now ai obviously held with
+[00:37:51] transcripts and experts reviewed you know the content and
+[00:37:53] the final output that we have was an amazing 500 hours
+[00:37:58] plus studio-grade data that was ready to be trained.
+[00:38:04] And, you know, this was checked for quality for, you
+[00:38:06] know, it met 95 plus percent of the times, like,
+[00:38:09] you know, better on, you know, all quality parameters
+[00:38:11] that we had. Now, the impact on the model was
+[00:38:15] amazing. The model was able to perform or, you know,
+[00:38:19] the model's loss pattern went down by 25 percent. This
+[00:38:23] was a significant impact now what are we offering
+[00:38:27] today on the marketplace while we have a lot to come
+[00:38:31] we are starting off with you know multiple vision
+[00:38:34] and also audio model ready data sets first is dash
+[00:38:40] cam video of multiple outdoor environments from the
+[00:38:44] u.s and the next one is japanese text in multiple
+[00:38:48] different forms, be it road signs, menus, receipts,
+[00:38:52] and price tags. Now, on the speech side, you know,
+[00:38:56] we have studio recorded, studio recorded, you know,
+[00:39:02] studio recorded speech data in five different
+[00:39:04] languages. And the last one, but not the least,
+[00:39:07] is in English conversations specifically
+[00:39:10] from U.S. and eight different regional dialects
+[00:39:15] within U.S. And all of this in huge volumes.
+[00:39:18] And what else is coming is next we are going
+[00:39:21] to focus on making the 3D multi-sensor
+[00:39:25] fusion data available to all AWS customers.
+[00:39:29] We are proud to be part of the launch, the data
+[00:39:33] -as-a-service launch here with AWS and looking
+[00:39:36] forward to working with you all. Thank you.
+[00:39:42] Okay.
+[00:39:44] Thanks so much. I was fascinated to hear more
+[00:39:49] about the data sets and the power of
+[00:39:51] possibility that is just emerging on Marketplace
+[00:39:53] through the catalog from Uber AI Solutions,
+[00:39:57] from Moody's, from IMDB. And this
+[00:40:00] is really just the beginning.
+[00:40:02] So thank you all for joining
+[00:40:04] us on stage to share more.
+[00:40:06] I want to leave you with a few action items or
+[00:40:09] ideas to explore this data catalog and go further.
+[00:40:12] The first is to take a look at the catalog, right?
+[00:40:15] it's early days for us. We've got 10 launch
+[00:40:17] partners, 17 listings, and a lot more to come. So
+[00:40:20] first, take a look. There's a QR code. You're
+[00:40:22] welcome to scan it and see what's available today.
+[00:40:24] I'd encourage you to second, think about piloting.
+[00:40:27] Like in a very, very niche example we went
+[00:40:30] through for an insurance company, we saw a few
+[00:40:33] examples where there's third-party data that might
+[00:40:36] make your business run faster, better, deliver
+[00:40:38] more outcomes. So look for those in your organization.
+[00:40:41] Look for those opportunities, try it out.
+[00:40:44] And then finally, let us know what we're missing.
+[00:40:47] We want feedback from you on listings, types, and
+[00:40:49] quality, of course, features, and other aspects of
+[00:40:53] how to make this process better and easier for you.
+[00:40:57] And we'd love to get that feedback and get going.
+[00:41:01] And so that kind of brings us to the end
+[00:41:03] of the formal slides. We've got some
+[00:41:05] time now for Q&A if there are questions.
+[00:41:09] and if not, we'll close early.
+[00:41:11] Thanks, any questions?

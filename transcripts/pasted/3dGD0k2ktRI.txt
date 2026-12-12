@@ -1,0 +1,789 @@
+# Introducing Amazon Ergo
+# URL: https://www.youtube.com/watch?v=3dGD0k2ktRI
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] So yesterday in Matt Garman's keynote,
+[00:00:02] you saw us launch Amazon Ergo.
+[00:00:05] Quick show of hands first. Who has switched
+[00:00:07] tabs while waiting for a coding agent to finish?
+[00:00:10] Me.
+[00:00:11] Once I asked an agent to change a button
+[00:00:14] color on a website, and it took so long.
+[00:00:16] I'd already started opening Slack, forgetting
+[00:00:19] what I was doing, doing something else.
+[00:00:21] So here is a demo, which I will click and it
+[00:00:24] will play. This is real time from moments ago.
+[00:00:27] and this is running an open code, a coding agent
+[00:00:30] running on Amazon Ergo through Amazon Bedrock.
+[00:00:32] I'm building a shop for all of these little
+[00:00:34] trinkets that I make for reInvent. It's called
+[00:00:37] 119s, highly available, highly adorable. And the
+[00:00:40] folder has photos of the trinkets, some descriptions,
+[00:00:43] and a skill file with the storefront rules.
+[00:00:46] So now you can see while this is working, which
+[00:00:49] should be pretty close now, I think it was like 30
+[00:00:52] seconds altogether. And you can see it build the
+[00:00:55] app, and then I will figure out how to open it.
+[00:00:58] But while we figure this out, I'm going to skip
+[00:01:01] ahead. Oh, no, I'm not. It's going to work.
+[00:01:04] The slowest part is me trying to figure out how
+[00:01:06] to use my mouse while I'm worried about people
+[00:01:09] doing it. But look at this. That was real-time,
+[00:01:12] no cuts, all together for my tiny trinket store.
+[00:01:16] So today, I'm not doing this on my own I'm Brooke Jamison
+[00:01:20] I'm a senior developer advocate here at AWS I'm
+[00:01:23] also joined by Sam Polanyi who works on applied AI
+[00:01:26] architecture for Amazon's own foundation models Anuj from
+[00:01:30] product marketing for AWS AI infrastructure and Jeff
+[00:01:33] Baldia VP of product at Hugging Face we're going to take
+[00:01:36] all of your questions at the end our friends are going
+[00:01:39] to leave and then we'll come up one at a time to help
+[00:01:42] you all out so we have Sam Anuj and Jeff I'll see you
+[00:01:45] in a bit thank you thank you so like everything we do
+[00:01:50] at Amazon our foundation model strategy starts with you
+[00:01:53] our customer our goal is to build models that accelerate
+[00:01:56] your business to help you to build faster and help
+[00:01:59] you delight your customers so this really comes at the
+[00:02:04] core of why ergo is the way it is like it's not built
+[00:02:08] for the most obscure use cases this is built to be a
+[00:02:12] really useful model that you as customers can then use
+[00:02:15] to create incredible experiences for your customers.
+[00:02:18] So if you missed the keynote, here's the super short
+[00:02:21] version. Amazon Ergo is a fast, cost-effective,
+[00:02:24] frontier open-weight model for software engineering
+[00:02:27] and agentic workflows, which means agents that plan,
+[00:02:31] call tools, and check their own work.
+[00:02:33] And it's available as of yesterday.
+[00:02:38] Open-weight means that you can download the model's
+[00:02:40] weights and run it on hardware that you get to
+[00:02:43] choose. If this is new to you, I actually in a
+[00:02:45] move of subtle foreshadowing posted this mysterious
+[00:02:48] open weight blog last week about what open weights
+[00:02:51] mean and how it's different from open source.
+[00:02:55] And the quickest way to try Ergo is through Bedrock
+[00:02:58] or you can even use Hugging Face as you'll hear
+[00:03:00] later today and a couple of other providers. So you
+[00:03:03] can call it with Bedrock in the same way you'd call
+[00:03:05] any other model there with no servers to run, and
+[00:03:09] that's what my agent did just earlier. The way we
+[00:03:12] launched it, so with Amazon Ergo, you and your agents
+[00:03:15] can finish really complex tasks faster and at lower
+[00:03:18] cost than with other leading open weight models.
+[00:03:22] So here is the nice photo to take, nice slide to
+[00:03:26] take a photo of. This is what Ergo is. So it uses a
+[00:03:29] mixture of experts architecture with one trillion total
+[00:03:32] parameters and 100x active parameters per token.
+[00:03:36] Ergo supports text input and output with a 1 million
+[00:03:40] token context window and up to 128k output tokens.
+[00:03:44] On Amazon Bedrock, standard mode delivers 400 output
+[00:03:48] tokens per second and then turbo mode in gated
+[00:03:51] preview is up to two and a half thousand output tokens
+[00:03:55] per second. Ergo is available on Amazon Bedrock and
+[00:03:58] Hugging Face under the Amazon ergo license so when
+[00:04:04] I was talking earlier about like amazon strategy with
+[00:04:07] foundation models broadly and especially this one
+[00:04:10] this is like really the way I was thinking about it
+[00:04:13] so why would amazon build its own model and release
+[00:04:16] all of the weights we didn't build it for the most
+[00:04:18] obscure or like niche problems out there we built
+[00:04:21] it to be really useful and it's useful because it's
+[00:04:24] smart it's fast and it's cheap which is what I have
+[00:04:28] talked to developers all around the world this is what
+[00:04:30] developers want which is why it's so good we have
+[00:04:32] so much excitement here and online for the launch.
+[00:04:35] So people want to know like in practice it comes
+[00:04:38] down to four questions. Does it finish the task?
+[00:04:40] How long does it take? What does it cost? And can I
+[00:04:44] keep control of it and my data instead of migrating
+[00:04:47] whenever a provider changes or retires a model?
+[00:04:50] So the first three are a trade-off you've probably
+[00:04:53] run into when picking a model for agent intelligence.
+[00:04:56] So it's we've got intelligence speed and cost you
+[00:05:00] normally there's things of like good fast and cheap
+[00:05:02] you can pick two and with models that's mostly how
+[00:05:05] it worked up until yesterday so the biggest models
+[00:05:09] are super smart but they can be slow and like really
+[00:05:12] expensive to run all day especially if you are agent
+[00:05:14] maxing at work some of them come in a faster mode
+[00:05:18] but normally you have to pay a premium for that
+[00:05:20] also and the smaller and cheaper models are super
+[00:05:23] quick but they are brittle and fail more often and they
+[00:05:26] burn time and turns trying to figure things out.
+[00:05:30] So Ergo is built to give you all three together. The
+[00:05:34] next however many minutes or less in the session
+[00:05:36] will go through whether it does and Sam has intelligence
+[00:05:41] and knows she will be covering speed and cost
+[00:05:43] then I'm going to come back and put all three into
+[00:05:46] one real task and show you what goes around the outside
+[00:05:49] of this triangle. If you're still looking at seats
+[00:05:51] I see some over in here otherwise in the center.
+[00:05:54] So Sam, welcome to the stage, and
+[00:05:57] you're going to cover the top corner.
+[00:06:00] So Sam with the Frontier Openweight model details.
+[00:06:05] Thanks, Brooke.
+[00:06:07] So I'll spend the next few minutes
+[00:06:10] talking about the model itself,
+[00:06:12] how it performs, and more
+[00:06:15] importantly, what you can do with it.
+[00:06:19] now I'll start with what amazon ergo is and in one
+[00:06:23] sentence amazon ergo is a first party frontier
+[00:06:27] model that we released with open weights now three
+[00:06:30] things make it stand apart the first is reasoning
+[00:06:36] so ergo doesn't jump to conclusions it thinks through
+[00:06:41] a problem compares various approaches, it then
+[00:06:45] verifies itself before committing to a solution.
+[00:06:48] The next is that it's really strong for agentic
+[00:06:52] workflows. And this is where the reasoning
+[00:06:55] actually kicks in. If you consider how
+[00:06:58] an agent works, including the one short
+[00:07:00] demo that Brooke showed you before,
+[00:07:02] it looks at a problem,
+[00:07:05] it plans and analyzes the various steps that are
+[00:07:08] involved to solve that problem or achieve that goal.
+[00:07:12] It then calls various tools.
+[00:07:15] It looks at what comes back and then adjusts itself.
+[00:07:20] Amazon Ergo is also built for the whole loop. It's
+[00:07:24] not just for answering a question in a single shot.
+[00:07:29] The next is that the weights are open,
+[00:07:31] which means that you get full control. You
+[00:07:34] can customize the model and then you choose
+[00:07:36] how the model runs and where it runs.
+[00:07:40] Next I'm going to show you a few numbers that
+[00:07:43] cover the first two points and then I'll come
+[00:07:46] back to what OpenWits actually mean for you.
+[00:07:51] Now here I'm going to show you three benchmarks
+[00:07:54] and each of them answer a very different
+[00:07:56] question but all very important question.
+[00:07:58] The first one is how does the model perform
+[00:08:02] with real world enterprise software tasks?
+[00:08:05] For this our science team, we've developed
+[00:08:08] something called the FMR bench. And what we do is we
+[00:08:11] do two things over here. First, we look at the
+[00:08:13] task and see how the model performs at solving
+[00:08:16] or understanding the task at the first attempt.
+[00:08:19] Next, we also look at how the model performs in solving
+[00:08:24] the task as multiple subsequent attempts. And if you
+[00:08:27] look at here, wrapping everything up, Amazon Ergo leads
+[00:08:30] this in the open with model space and it's also very
+[00:08:35] price performant when it comes to the closed proprietary
+[00:08:38] models out there but raw intelligence is one thing
+[00:08:44] how like how does the model actually perform when
+[00:08:48] compared to a real software engineer now how does it
+[00:08:52] perform when you ask a real software engineer to say, look
+[00:08:55] at or understand a legacy code repository, do fixes,
+[00:09:01] do PRs,
+[00:09:02] write tests that make sure that the
+[00:09:05] fixes are done. For that, we have
+[00:09:07] something called as the Deep3 Workbench.
+[00:09:09] And in this, you can see that it performs the number
+[00:09:13] one when it compared to any other US open-weight
+[00:09:16] model. And still, price performance, again, when
+[00:09:19] it compares to the a frontier closed-weight model,
+[00:09:21] it beats. Now, Cloud Code Opus 5.5 is a fantastic
+[00:09:25] model. I've been using it myself for very long, but
+[00:09:27] we're very happy and pleased to see that it
+[00:09:29] performed better on these benchmarks, and DeepSway is a
+[00:09:32] third-party benchmark. It's not our benchmark, so
+[00:09:34] it performs really well and better than Opus 5.5.
+[00:09:41] Now, what about tasks that
+[00:09:45] are outside the coding space?
+[00:09:46] How does a model perform on tasks
+[00:09:49] that actually add economic value.
+[00:09:51] For example, business workflows, enterprise
+[00:09:54] workflows, or general productivity use cases, right?
+[00:09:57] Here we have something called the automation
+[00:10:00] bench. Here you can see that, again,
+[00:10:03] it's leading one of the best models
+[00:10:05] when it comes to open -weight models. And
+[00:10:08] it's also even on par with Opus 5.5.
+[00:10:12] So these are, people always ask me what is in
+[00:10:16] automation bench, But think of it as making sure
+[00:10:19] that your models can execute an enterprise
+[00:10:21] workflow, call the right processes in the right
+[00:10:24] order, and make sure that the task is completed.
+[00:10:29] But again, benchmarks only tell part of the story.
+[00:10:32] Let's also see how the model
+[00:10:34] performs in somewhat of a real task.
+[00:10:40] So here, what we have is we have a demo. this is a
+[00:10:43] recorded demo. Unlike Brooks' demo, this is not real
+[00:10:45] -time because it actually takes around 10 minutes to get
+[00:10:50] the whole thing completed. But in the interest of
+[00:10:52] time, it's a pre-recorded and it's a little fast, but
+[00:10:55] it's a pure screenshot. So no fake numbers over here.
+[00:10:59] Here, what we have is a Python-based web log parser.
+[00:11:04] So it's a temple parser written in Python, which
+[00:11:08] parses weblog. It's parsing close to 3 million log
+[00:11:11] entries. The log file itself is around half a GB. So
+[00:11:15] it's significantly, I would say, moderate-sized log
+[00:11:18] file, depending upon how big you are, how scaled your
+[00:11:22] enterprise web application is. And on the right
+[00:11:25] side, you will see Ergo, which will run in open code.
+[00:11:29] And what we will do is we will give it a simple goal,
+[00:11:33] which is to convert or put this application into Rust
+[00:11:37] and make it fast. And we'll also give it a constraint
+[00:11:40] to make sure that it verifies itself and make sure
+[00:11:43] that the outputs are identical. There are no
+[00:11:45] hallucinations without any human intervention in the loop.
+[00:11:48] So let's see this run.
+[00:11:51] Hopefully the video works. Yeah.
+[00:11:53] So you'll see that when we give the same prompt
+[00:11:56] to the model, it will go ahead and first analyze
+[00:12:00] the current code base or the current application.
+[00:12:03] It then also goes and runs the Python application
+[00:12:06] and gets the output. It then compares the output.
+[00:12:12] It first converts or ports the output into Rust,
+[00:12:14] which is roughly around, I measured, 600 lines of
+[00:12:16] Rust code. It then executes the Rust application.
+[00:12:20] It verifies itself by running a verify
+[00:12:22] .asset script, which we did not
+[00:12:24] specify, but it actually did it itself.
+[00:12:26] And at the end of it, it generates and gives you
+[00:12:29] a short summary of exactly what it did. and how it
+[00:12:33] performed overall. The converted Rust application,
+[00:12:35] as expected, is much faster than a native Python
+[00:12:39] application. You get around six times the speed.
+[00:12:43] Now, all this you saw happened on a model
+[00:12:46] that you can control, you can own, you can
+[00:12:49] modify. So it's not a proprietary model,
+[00:12:52] which also brings me back to my last point,
+[00:12:55] which is what open weights actually mean to you.
+[00:13:01] so with ergo you can customize the model based on your
+[00:13:05] proprietary data your workflows your terminology and
+[00:13:09] you choose how you want to run it you can also control
+[00:13:14] the inference stack and the serving stack of this
+[00:13:17] model what you could also do is that if you want to run
+[00:13:22] this for example, say on the AWS network, you can do
+[00:13:26] it on a serverless manner with Amazon Bedrock where you
+[00:13:28] don't have to deploy any infrastructure, et cetera.
+[00:13:31] Or you want to deploy it on an open-weight
+[00:13:33] model or an infrastructure that you want to
+[00:13:36] control, you can do that on Amazon SageMaker.
+[00:13:38] Now, as Brooke mentioned, the model is available
+[00:13:40] on Hugging Face, the weights are available on
+[00:13:42] Hugging Face, so you can absolutely download those
+[00:13:45] weights and then deploy it on a custom infrastructure.
+[00:13:48] So today we have support with VLLM and SGLang.
+[00:13:53] So you can run it on NVIDIA chips. I also forgot
+[00:13:57] to mention that when you run it on Bedrock,
+[00:13:59] you get the best speed because we run it on our
+[00:14:01] custom silicon, which is Tranium. So it's super fast,
+[00:14:03] 400 tokens per second in standard mode, up to.
+[00:14:07] And 2,500 tokens per second when you go to
+[00:14:11] turbo mode. Turbo mode is our ultra fast mode.
+[00:14:15] Last but not the least, you can manage what this
+[00:14:18] means for you as an enterprise is that you can manage
+[00:14:20] the whole life cycle of your model development so you
+[00:14:22] can version control the model you can evaluate the
+[00:14:25] model you can choose to deploy or update the custom
+[00:14:28] weights based on your schedule and as your business
+[00:14:31] needs change and not have to wait on a vendor to
+[00:14:35] release a new version of the model or end life and
+[00:14:38] support for a life cycle of the model I think with that
+[00:14:42] I will hand it over to Anuj, who will talk a little
+[00:14:46] bit more about the speed of this specific model.
+[00:14:52] Thank you.
+[00:14:55] Hi, everyone. My name is Anuj. I'm
+[00:14:58] in product marketing tech for Ergo.
+[00:15:01] Before we jump into speed, I'm curious.
+[00:15:04] I know we launched the model just yesterday,
+[00:15:07] but raise of hand, how many people
+[00:15:08] have had a chance to try the model, either
+[00:15:11] in Kiro or any of your favorite harness?
+[00:15:15] Okay.
+[00:15:16] So I would say not that many yet.
+[00:15:21] And one of the ways we will show at the
+[00:15:25] end is how to quickly get set up and get
+[00:15:28] started with the model. So we're really good
+[00:15:30] to see how you feel about the product.
+[00:15:34] Brooke initially talked about
+[00:15:36] working back from customer.
+[00:15:40] When we talked to a customer, we realized three things
+[00:15:42] are most important. Intelligence, speed, and cost.
+[00:15:46] And Sam covered the intelligence
+[00:15:48] piece. Let's talk about speed and cost.
+[00:15:54] Argo runs at 400 output tokens per second.
+[00:16:01] If you compare it to the other
+[00:16:03] models in the same intelligent task,
+[00:16:05] this is roughly 2 to 5x faster.
+[00:16:09] but output tokens by itself doesn't mean a lot
+[00:16:13] because a lot of times the models can be chatty so
+[00:16:16] what really matters is time to task completion
+[00:16:19] and here we are comparing it against just Kimmy which
+[00:16:24] is arguably the kind of most closest in intelligence
+[00:16:29] and on our internal FMR bench Ergo did this
+[00:16:34] took 14.3 minutes compared to 21.7 for Kimi K31.
+[00:16:39] That's roughly 50% less time.
+[00:16:43] Half the time or 50% less the difference of the time.
+[00:16:49] We wanted to include more models but since we just
+[00:16:52] launched the product we need stable bedrock runtime
+[00:16:54] to be able to run tests on the others as well.
+[00:16:57] So with time in artificial analysis or some
+[00:16:59] of the other places you can see the model
+[00:17:03] time per task compared to other models as well.
+[00:17:11] And the high OTPS and speed is not
+[00:17:15] coincidental. It was actually designed
+[00:17:19] purposefully for it.
+[00:17:21] At Amazon, the same team designed both the model and
+[00:17:25] the chips and the inference stack. So they ensure that
+[00:17:29] the model architecture and the chip design are tuned in
+[00:17:34] to work together very well and deliver a fast speed.
+[00:17:39] Argo on bedrock runs on inference on Tranium 3 and the
+[00:17:45] standard mode which is generally of label right now,
+[00:17:49] Argo does 400 ODPS.
+[00:17:51] We also announced Argo in turbo mode.
+[00:17:56] In turbo mode it runs on Tranium 3 and Tranium 3SR.
+[00:18:00] 3SR is an inference system that is optimized for
+[00:18:07] decode of LLM inference phase.
+[00:18:10] On turbo mode, the model does 2200 OTPS,
+[00:18:14] which is incredibly fast. If you would like
+[00:18:17] to try the turbo mode, you can reach out
+[00:18:19] to your con team and get preview access.
+[00:18:26] So what does the fast time really mean for us and
+[00:18:30] the work we need to do? The speed basically helps
+[00:18:33] in two things. One, because Ergo is so fast, you can
+[00:18:37] iterate with it very quickly. If you are prototyping
+[00:18:40] new ideas, if you are debugging issues, what
+[00:18:44] Ergo can really help is you can throw a prompt get
+[00:18:48] quick results see the optimization and then rerun it
+[00:18:54] very quickly that kind of flywheel does very kind
+[00:18:57] of work does very well with Argo and then of course
+[00:19:02] on the long horizon task as well since the speed
+[00:19:06] is so high agent is able to do more throughout the
+[00:19:09] day and if you spin multiple agents then also all
+[00:19:13] those agents get more work done throughout the day.
+[00:19:19] Let's talk about the cost which is
+[00:19:21] again top of mind for all of us.
+[00:19:24] Argo is priced at $1 input, $3 output
+[00:19:28] and three cents cash input REITs.
+[00:19:33] If you compare it to the other
+[00:19:35] models in the open -weight market,
+[00:19:40] Argo is very low token price compared to
+[00:19:44] almost all other models except for a Mistral 4.
+[00:19:49] But similarly, like token pricing by itself don't
+[00:19:52] mean much. What we are really looking for is how
+[00:19:55] much cost the model takes for completing a task.
+[00:20:00] in that Argo compared to Kimi K3.1 Argo did
+[00:20:05] our FMR test at $1.41 compared to Kimi's $1.58
+[00:20:14] and this morning I actually took this chart from
+[00:20:17] artificial analysis so here you can see on the y
+[00:20:21] -axis the intelligence and on the x-axis the cost
+[00:20:26] per task for all these models, and Ergo sits right
+[00:20:30] at the Pareto curve of cost and intelligence.
+[00:20:35] GLM 5.3 is missing from this, but GLM
+[00:20:38] costs more and is less intelligent, at least
+[00:20:43] on the artificial analysis benchmark.
+[00:20:50] Because of these benefits, customers are already
+[00:20:53] building with Ergo. We have coding harnesses such
+[00:20:56] as Kelo, BAS, they're using software engineering
+[00:21:02] and coding tasks on Ergo already. Rapid7 is testing
+[00:21:07] Ergo with security analysis and triaging risk
+[00:21:11] triage processes. And a smart sheet which is using
+[00:21:16] for agentic workflow knowledge work optimization.
+[00:21:22] With that I'm going to pass it back to Brooke.
+[00:21:33] yeah I'm built for this I'm robust like the model all
+[00:21:39] right so we've gone through the other parts of the
+[00:21:41] triangle and now we're going to dig into this test so I'm
+[00:21:45] going to run a demo right on the next slide and we're
+[00:21:47] going to look at how many times it runs a test so
+[00:21:50] it's the same agent working on the same shop that I had
+[00:21:53] for my little trinkets at the very start I've added a
+[00:21:56] sticker deal and free shipping to the cart, and the
+[00:21:59] tests for them are failing. So I haven't told it what's
+[00:22:03] wrong, only to fix the code until every test passes.
+[00:22:09] See a curse of linking. Okay,
+[00:22:10] great. This is in real time as well.
+[00:22:12] If I had more mental fortitude, I would have
+[00:22:15] shared from a different screen, but I'm too lazy.
+[00:22:18] You can now see it running the tests.
+[00:22:21] It's going to three fail, and it reads why, and then
+[00:22:23] it changes the code and runs them again. Also,
+[00:22:26] just to point out, I'm running this in open code. You
+[00:22:28] can also use this in Kiro. I tried it separately
+[00:22:31] there. It's also now supported in strands, I believe,
+[00:22:34] as well, if you want to run your own harness, and
+[00:22:36] coming to many other model providers soon. So now
+[00:22:40] you can see this is how fast it was working in real
+[00:22:42] time. It was able to then see everything passing.
+[00:22:48] So if we go back to those four questions
+[00:22:50] from the start, the first one, did it
+[00:22:53] actually finish the task? So yes, because every
+[00:22:57] test passes now. How long did it take?
+[00:23:01] 30 seconds, and it ran the tests twice.
+[00:23:04] What did it cost? Well, about eight whole cents.
+[00:23:08] It used more tokens than one perfect password, but
+[00:23:12] each turn was so fast and cheap, so the time and cost
+[00:23:16] of the finished task stayed low. This is something I'm
+[00:23:19] seeing in the last 24 hours on the internet lots of
+[00:23:23] people are benchmarking ergo against like really
+[00:23:26] really large models and they're like one-shotting this
+[00:23:29] and showing the difference like the results are still
+[00:23:31] pretty good so great news on that front but really
+[00:23:34] this is where like the triangle comes together because
+[00:23:37] we have intelligence speed and cost it's so fast and
+[00:23:42] it's so cheap that you can just keep running it to
+[00:23:45] get to the answer and even though you're doing like
+[00:23:47] more turns to get there it's so cheap and it's so fast
+[00:23:51] you still end up ahead so really think I think this
+[00:23:53] is going to change the way people architect some
+[00:23:55] things and I think especially when people have like really
+[00:23:58] large swarms of agents doing long-running tasks I
+[00:24:01] think it's elements like this that will help people
+[00:24:04] center the agent on the task they're doing
+[00:24:06] but also get the most out of this model
+[00:24:09] now if you're paying for a really big model to get
+[00:24:12] it right in one pass try giving a fast model a
+[00:24:16] check it can run like your tests and then let it take
+[00:24:18] a few turns. Then compare time per task and cost
+[00:24:23] per task because when I'm talking about being able
+[00:24:25] to run this a few times and it's still being faster
+[00:24:27] like that's where that metric comes in and then
+[00:24:30] also you can now see the global prices for the costs
+[00:24:34] from each takes token counts. The home page cost
+[00:24:38] 10 whole cents at the start which was a bargain.
+[00:24:42] So now I'm going to go through some security
+[00:24:45] and responsible AI pieces. At the start when I
+[00:24:48] had my triangle, I said I was going to come
+[00:24:50] back and wrap something around it. So here we
+[00:24:52] are. The fourth question of what you would ask
+[00:24:55] when you're using this was all about control.
+[00:24:58] And this is what goes on the outside of that triangle
+[00:25:00] we started with. It's also what your security team
+[00:25:03] are going to ask before they care about any corner.
+[00:25:06] So can we trust this with our code and our data?
+[00:25:11] The other half is all about control. This is another
+[00:25:14] part I think people get really excited about open
+[00:25:17] waits because they really want to fine tune it, but also
+[00:25:20] think about the control that open waits gives you.
+[00:25:23] Because ergo is open wait, you can run it where
+[00:25:27] you choose and decide when you upgrade, so
+[00:25:29] you're not stuck on one provider's timeline.
+[00:25:32] Sam showed you what that looks like on AWS.
+[00:25:37] Now I'm gonna go through some
+[00:25:38] target use cases for Ergo.
+[00:25:41] So the first one, like the cart fix that we did is
+[00:25:44] one kind of job, and Ergo is built for software
+[00:25:48] engineering work and agentic work. So more broadly, things
+[00:25:52] like building features, debugging, migrating old
+[00:25:54] code, and DevOps work. Up here on the slide, we have
+[00:25:57] app and front-end development. I personally have not
+[00:26:01] had time in the 24 hours since launch, but I'm really,
+[00:26:04] really excited to work with Amplify V3 that got
+[00:26:07] announced in the developer keynote on Monday and used
+[00:26:09] that alongside because it's also built for agent work
+[00:26:12] also and I think Ergo with that will have like a
+[00:26:15] lot of really fast outcomes that are easy to deploy.
+[00:26:18] Then also debugging and bug fixing. As part of this
+[00:26:22] when we're talking about those like long-running
+[00:26:24] agents that you could have running in the background all
+[00:26:26] day, this is where the model being so nimble because
+[00:26:29] it is cheap, fast, and intelligent will really help
+[00:26:33] you to get to the root cause of different issues.
+[00:26:36] modernization and migration is something that we've
+[00:26:39] been talking to you about for a long time everyone
+[00:26:41] has been struggling with it for a long time and often
+[00:26:44] those are such big and scary and hairy tasks that the
+[00:26:48] amount of tokens you would actually need to tackle
+[00:26:50] some of those is just so prohibitive and I personally
+[00:26:53] am really really excited to see the ways that people
+[00:26:56] apply ergo to those like really big scary cobalt
+[00:27:00] tasks to be able to upgrade dependencies and frameworks
+[00:27:04] not just because it's going to help them develop
+[00:27:07] more but I think like we've all seen some security risk
+[00:27:10] come up because it's been too like people haven't
+[00:27:13] updated things because it's been too hard and so I'm
+[00:27:16] really hopeful we'll be able to help people get back
+[00:27:18] on track with some of their tech debt through being
+[00:27:20] able to modernize and migrate the apps also DevOps
+[00:27:24] and infrastructure this also comes back to being able
+[00:27:28] to run this all day without being worried so you'll
+[00:27:31] be able to configure infrastructure and containers,
+[00:27:34] automate, build, test, and deployment pipelines.
+[00:27:37] For all of these, if you're using AWS for
+[00:27:40] any of your work, I also really recommend the
+[00:27:42] agent toolkit for AWS. If you go on the
+[00:27:44] homepage for it, it's me doing this, but it will
+[00:27:46] give you access to the AWS documentation.
+[00:27:49] It's also going to give you access to skills
+[00:27:52] specifically developed for building and deploying
+[00:27:54] on AWS, and those will help with any model to
+[00:27:57] get you to the outcome as quickly as possible,
+[00:27:59] but especially for this, I think it's going to
+[00:28:02] be lightning speed with the model and then being
+[00:28:04] able to get to that correct or deployed app.
+[00:28:08] So these are some agentic workflows tasks as
+[00:28:12] well, because outside of coding, things like
+[00:28:15] processing documents, customer service, and teams
+[00:28:17] of agents splitting up a big task are really
+[00:28:19] important. So for business process automation,
+[00:28:22] being able to really quickly process docs, because
+[00:28:25] lots of this has been possible with other models. It's
+[00:28:28] just prohibitive for a lot of use cases because doing
+[00:28:31] that with a really big model is going to take so
+[00:28:35] long. It's going to annoy your users or you'd have to do
+[00:28:38] other things around it. So being able to have the
+[00:28:41] speed of this model applied to lots of things for business
+[00:28:44] process automation, although not that vigorously
+[00:28:47] exciting, I think would be really helpful for users.
+[00:28:50] Also complex tasks like agent swarms. This gets back
+[00:28:54] to the thing I was talking about earlier about like time
+[00:28:56] to complete a task, when you're able to run a really
+[00:29:00] nimble fast model that's intelligent enough to get
+[00:29:03] there, you'll be able to then have a swarm of coordinated
+[00:29:06] agents to divide up the work, execute those tasks in
+[00:29:09] parallel, and combine results. And then also for customer
+[00:29:13] service, this like the first one for business
+[00:29:15] process automation is an area where people have been able
+[00:29:18] to use various AI models for a long time. It's just
+[00:29:22] that interaction feels weird if things are really slow.
+[00:29:26] So being able to answer questions, troubleshoot issues,
+[00:29:29] and resolve customer requests. This is another area
+[00:29:32] where like time to complete a task is more important
+[00:29:35] as well as being able to actually complete that task.
+[00:29:38] So things like this are going to be really helpful.
+[00:29:41] If you're not sure where to start, ask who's
+[00:29:44] waiting on the answer. When it's you, so you're
+[00:29:46] debugging or prototyping, you'll notice the
+[00:29:49] speed the most. When it's your customer in a support
+[00:29:52] chat, they'll get a notice that speed too.
+[00:29:55] And when nobody's watching, say like that swarm
+[00:29:57] of agents we talked about through a migration,
+[00:29:59] this is where cost per task is the number
+[00:30:02] that really starts to add up or in this case drop
+[00:30:05] down because the cost per task is fantastic.
+[00:30:07] One thing it doesn't do is images. So remember in the
+[00:30:10] very start I said it was text only. It is text in and
+[00:30:14] text out. So if a step in your agent needs screenshots,
+[00:30:18] give that step to a different model and then and
+[00:30:20] figure out how you can work with this across everything.
+[00:30:23] Being text in and text out is
+[00:30:24] part of what makes this so fast.
+[00:30:26] So think about instead of just trying to get
+[00:30:28] everything done with one model, now the developer
+[00:30:31] experience has gotten so much better, it's going
+[00:30:33] to be easier to chop and change between them.
+[00:30:36] So whichever one you start with,
+[00:30:39] you do not need a new tool.
+[00:30:41] Any harness that can call Bedrock can use Ergo, and the
+[00:30:45] user guide has that set up. If you don't want to read
+[00:30:47] the user guide yourself, use the agent toolkit for
+[00:30:50] AWS in your agent to read it also and if you want to run
+[00:30:54] those open weights yourself you'll probably start on
+[00:30:57] hugging face so welcome to the stage Jeff I was I was
+[00:31:01] just saying like my first job when I joined hugging
+[00:31:04] face six years ago was to set up a strategic partnership
+[00:31:07] with AWS to make all the open models that are available
+[00:31:10] on hugging face easy to use for you in your own AWS
+[00:31:15] account and so Ergo being released yesterday was really
+[00:31:21] the biggest gift before Christmas I could ask for
+[00:31:24] because it puts everything together pushing the open
+[00:31:28] frontier with a homegrown model by Amazon trained on
+[00:31:33] Trainium which we've been working on for many years to make
+[00:31:36] easy that runs really fast on Tranium and you can
+[00:31:40] download with a permissive license on Hugging Face. So
+[00:31:44] this is really, really amazing. And personally, I'm
+[00:31:48] incredibly excited about it. But let me take a step back.
+[00:31:51] And how many of you here have a Hugging Face account?
+[00:31:57] Quite a few.
+[00:31:59] There are 20 million of us now 20 million ai builders
+[00:32:04] that rely on hugging face every day to access discover
+[00:32:09] and build on top of open models data sets and
+[00:32:13] applications there are more of 5 million of these publicly
+[00:32:19] accessible free to download or use models data sets
+[00:32:24] and applications on hugging face and that's all thanks
+[00:32:27] to you um this is fueling the ai building and the ai
+[00:32:34] economy we are serving billions we are serving exabytes
+[00:32:40] uh worth of models that assets every single month
+[00:32:44] so it's really amazing to see the hugging face community
+[00:32:49] grow and build their own ai using open models. We
+[00:32:55] just released this week an update to our report on the
+[00:33:00] state of open source AI and the main observations
+[00:33:05] that we're able to document is that one the gap between
+[00:33:10] the open frontier and the closed frontier has continued
+[00:33:15] to narrow over the past few months and ergo is
+[00:33:19] another push that closes the gap between the best open
+[00:33:23] model and the best closed models and another thing that
+[00:33:27] we were able to document is that this is enabling
+[00:33:31] immense cost savings for the community you can run your
+[00:33:37] applications your ai applications about 10 times cheaper
+[00:33:42] with open models than you can with closed models
+[00:33:46] and as a result the share of usage of open models by
+[00:33:54] agents is quickly increasing open router was sharing
+[00:34:00] that about a third of the requests sent by agents are
+[00:34:04] using open models. So Ergo really brings that to play.
+[00:34:12] What is the typical journey for an AI builder?
+[00:34:16] What do they do on Hugging Face? So typically
+[00:34:18] the first step is to discover the model that will
+[00:34:23] fit your use case. And as I said, there are
+[00:34:25] millions of open models available for any task in
+[00:34:29] any language, of every size, of every domain.
+[00:34:32] And so on the Hugging Face Hub, you can quickly
+[00:34:36] browse through all these different model options to
+[00:34:39] find the one that fits your use case, that fits
+[00:34:42] your domain, that fits your customers, and that fits
+[00:34:45] the compute surface that you want to use it for.
+[00:34:49] Once you've found some great models, the next step
+[00:34:52] is to build with it. And to build with it, You use
+[00:34:55] open source libraries, like the Transformers library,
+[00:34:59] to use the model, download
+[00:35:01] it, evaluate it, and train it.
+[00:35:05] And typically, the third step, and this is something
+[00:35:08] you can only do with open models, is that you can
+[00:35:11] really make it yours by customizing it, by adapting
+[00:35:15] it, by post-training it. And typically for a
+[00:35:18] large language model like Ergo, you will use the TRL,
+[00:35:22] which stands for Transformers Reinforcement Learning
+[00:35:24] Library, to do this kind of post-training work.
+[00:35:27] And once you have a great model that you
+[00:35:30] made even better for your use case, of
+[00:35:32] course, the next step is to deploy it.
+[00:35:35] And because Ergo is an open model, you can download
+[00:35:38] it and run it with the infrastructure that you control.
+[00:35:42] That's what you can do with open source libraries
+[00:35:45] like VLLM, like SGLang, like Transformers, all of
+[00:35:49] which shipped with DayZero support for Ergo yesterday.
+[00:35:55] All right.
+[00:35:56] So, this is what Ergo looks like today. If you go look
+[00:35:59] at it on Hugging Face, there are actually a couple
+[00:36:02] differences since I took the screenshot last night.
+[00:36:06] the reception from the Hugging Face community to
+[00:36:09] the release of Ergo has been absolutely amazing
+[00:36:13] within two hours of its release it broke into the
+[00:36:18] top 10 trending models on Hugging Face last night
+[00:36:22] when I took that screenshot Ergo was number three
+[00:36:25] it climbed all the way to number three on the first
+[00:36:27] day of the trending models and when I woke up
+[00:36:30] this morning it was and still is number one trending
+[00:36:34] model on Hugging Face. So congratulations to the
+[00:36:39] Amazon FMR team, Foundation Model Research team.
+[00:36:43] This is really an incredible contribution
+[00:36:46] to the open source community.
+[00:36:50] When you go look at Ergo on Hugging Face, you will
+[00:36:53] find more than one repository. There's actually a
+[00:36:55] collection where you can find four different
+[00:36:57] repositories because the model comes in different sizes
+[00:37:01] and shapes that can fit the compute that you want
+[00:37:05] to use it for and I'll show you some details on
+[00:37:08] what these are. I mentioned again day zero support
+[00:37:13] in transformers in VLLM and SGLang for the model.
+[00:37:19] Another thing that's new today that's not in this
+[00:37:23] screenshot is that to celebrate the release and the
+[00:37:27] incredible success of ergo on hugging face we just
+[00:37:32] today integrated amazon bedrock directly on hugging
+[00:37:37] face what that means is that you can use your hugging
+[00:37:41] face account with our inference providers service
+[00:37:44] to consume ergo directly powered by bedrock and that
+[00:37:50] also means that if you go today on the model page
+[00:37:53] of ergo you can actually evaluate and chat with the
+[00:37:56] model right from the model page so I'm super excited
+[00:38:00] to announce this integration today so I mentioned
+[00:38:06] day zero support for the transformers library of ergo
+[00:38:11] this was the result of an engineering collaboration
+[00:38:14] between the amazon fmr team and our open source
+[00:38:18] teams and as matt unveiled ergo during the keynote
+[00:38:23] yesterday we released a new release of Transformers.
+[00:38:27] It's 5.25 specifically to support Ergo. You can
+[00:38:32] download it and update your Transformers library today.
+[00:38:35] The left-hand side is what a typical code
+[00:38:38] sample will look like for you to serve the
+[00:38:41] model, to use the model in Hugging Face.
+[00:38:43] And today, a lot of these activities are actually
+[00:38:47] not done by humans, but it's done by agents.
+[00:38:50] Actually, one of seven new repositories on
+[00:38:55] Hugging Face are contributed by your agents.
+[00:38:58] So one useful call out is to make sure that you're
+[00:39:04] giving your agents the tools to use Hugging Face to the
+[00:39:08] best of their abilities. There are a couple ones
+[00:39:11] that you should take note of. One is the Hugging Face
+[00:39:14] MCP server so that your agent can quickly look for the
+[00:39:18] right resource on Hugging Face and use the tools
+[00:39:21] that you want to give it from Hugging Face, and the
+[00:39:24] other are the Hugging Face skills, so that your coding
+[00:39:29] agent knows how to use the Hugging Face CLI, which is
+[00:39:33] how you can access and use most of these resources.
+[00:39:38] Okay, so earlier I said with Ergo you can find on
+[00:39:42] Hugging Face four different repositories. Why do we have
+[00:39:45] four different repositories? Because Amazon wanted
+[00:39:49] you to be able to use the model in the most optimized
+[00:39:53] configuration that will fit whatever GPU you have
+[00:39:57] available and want to use for that model. And so these
+[00:40:00] four repositories include an MXFP4 checkpoint, an MXF
+[00:40:06] floating point 8 checkpoint, and a BF16 checkpoint. So
+[00:40:10] if you want to deploy the model on a Blackwell GPU,
+[00:40:15] on a GRACE Blackwell GPU,
+[00:40:17] we have different configurations. so that you
+[00:40:21] can fit the model to the instance you're deploying
+[00:40:24] it for. Depending on the data type, the
+[00:40:28] model will require a different amount of memory.
+[00:40:31] And so we have configurations that are optimized
+[00:40:35] for all these different instance types.
+[00:40:39] Of course,
+[00:40:40] Ergo is built on Tranium and it
+[00:40:44] is running super fast on Tranium.
+[00:40:47] So that's another excellent way of using the
+[00:40:50] model. The fourth checkpoint is a way for you to
+[00:40:53] get even faster performance by using a speculative
+[00:40:56] model using D-Spark to accelerate the serving.
+[00:41:02] All right.
+[00:41:03] Here, I want to just, for those who didn't raise your
+[00:41:07] hand, give you a few tips and best practices as you
+[00:41:12] go and build your own AI using open models you can
+[00:41:15] find on Hugging Face. The first thing is the model
+[00:41:18] card has all the information that you need to know about
+[00:41:21] the model before you go out and use it. And we
+[00:41:24] talked about security. We talked about responsible AI.
+[00:41:27] We talked about the specifications about the model.
+[00:41:30] We talked about what options you have to use the
+[00:41:33] model. All this information is provided by the model
+[00:41:37] provider in the model card. And one very important
+[00:41:40] piece of information is the license. And so always
+[00:41:44] check the license of the model that you want to use to
+[00:41:46] make sure that it's appropriate for your use case.
+[00:41:50] The second thing is that every single
+[00:41:52] repository on HuggingFace is like a Git
+[00:41:56] repository with full version control.
+[00:41:58] And the models will evolve over time, just like code
+[00:42:02] projects will evolve over time. and you have the ability
+[00:42:06] to pin an exact revision within your code so that as
+[00:42:09] the model checkpoint evolves and the model evolves,
+[00:42:13] you can have robustness and a constant user experience.
+[00:42:19] The third one is that you always want to evaluate the
+[00:42:25] model for your specific use case. Of course, every
+[00:42:29] model will provide results for industry standard
+[00:42:32] benchmarks, which is a great way for you to get a sense of
+[00:42:36] how you would perform for what you're trying to do.
+[00:42:38] But the best thing that you can do is to build your
+[00:42:42] own evaluation data sets that make sense specifically
+[00:42:45] for the problem you're trying to solve, for your
+[00:42:48] customers, the way you're talking to them, et cetera.
+[00:42:50] And so building that in-house evaluation
+[00:42:54] data set, I think, is a very important point
+[00:42:57] in your journey to building your own AI, and it
+[00:43:00] will reap benefits because now you can evaluate
+[00:43:03] any new open model that comes along for how
+[00:43:07] we deliver business value specifically for you.
+[00:43:11] And then last,
+[00:43:12] of course, the beauty of these open models that you
+[00:43:16] can host them yourself and you can host them close
+[00:43:20] to your data in a way that whenever you're
+[00:43:23] accomplishing a coding task or whenever you're processing
+[00:43:27] customer information, that information stays
+[00:43:31] securely within your vpc and never leaves your secured
+[00:43:36] environment all right and I have one more thing uh
+[00:43:40] to announce so as I say we've been working for many
+[00:43:43] many years to make open models ever easier to use
+[00:43:47] on aws and as we've said some of the most easy
+[00:43:53] way that you can use Ergo today is via Amazon Bedrock
+[00:43:58] or deploying your own endpoints using SageMaker.
+[00:44:02] Well, we're bringing this deployment experience
+[00:44:05] natively within the Hugging Face CLI, which is the most
+[00:44:11] used way by Hugging Face AI builders to work with
+[00:44:16] open models. And so there is a new extension to the
+[00:44:20] HikingFace CLI that's available to you today. It's on
+[00:44:24] the HikingFace GitHub. It's HF-AWS. And with this
+[00:44:27] extension, you can now do things like HF-AWS deploy
+[00:44:33] ergo. And when I say you, I mean you and your agents.
+[00:44:36] So thank you so much. Really, really excited.
+[00:44:40] Congratulations to the Amazon team. Ergo number one
+[00:44:43] training model in the HikingFace. The day after
+[00:44:46] release, this is an amazing accomplishment and
+[00:44:48] it speaks to the quality of the model. Thank you.

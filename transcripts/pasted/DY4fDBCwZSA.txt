@@ -1,0 +1,699 @@
+# It's live. Now what? Operating AI on Amazon Bedrock
+# URL: https://www.youtube.com/watch?v=DY4fDBCwZSA
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:04] Welcome, everyone, to today's session
+[00:00:08] on running your workload on Bedrock.
+[00:00:11] I'm Jaidev, Principal Product Manager for
+[00:00:15] Admission Control on the Bedrock team.
+[00:00:19] Here with me are Rashim, who runs the
+[00:00:21] Bedrock features team, and Alan, who runs
+[00:00:25] the AI for development team at Airbnb.
+[00:00:28] Today, you're going to learn about how you
+[00:00:31] can use service metrics to resolve latency,
+[00:00:36] throttling, and cost spikes on bedrock.
+[00:00:40] You will also then learn how to go beyond
+[00:00:43] those service metrics to use a model evaluation
+[00:00:47] framework that Airbnb has developed.
+[00:00:50] Let's dive in.
+[00:00:56] Let me take you to launch day.
+[00:00:58] Team has just put a customer
+[00:01:01] support assistant into production.
+[00:01:05] Now, this is where the story gets interesting.
+[00:01:09] They get paged.
+[00:01:11] They're seeing a latency spike.
+[00:01:15] Now, the immediate reaction
+[00:01:17] is, did the model get slower?
+[00:01:21] But as with most of these service metrics, you will
+[00:01:25] see that the picture is more nuanced than your initial
+[00:01:29] instinct or the default metric that you may look at.
+[00:01:33] In this case,
+[00:01:34] the team's initial instinct was to look at
+[00:01:38] time to first token to verify whether there's
+[00:01:43] been an increase in the latency associated
+[00:01:46] with the model. And you will find out that that
+[00:01:49] was not the right answer in this situation.
+[00:01:54] So you can see here on the
+[00:01:55] dashboard, the CF 40% latency spike.
+[00:01:59] What does that really mean?
+[00:02:01] All it means that each invocation took longer.
+[00:02:06] Now, whether it was from the model getting slower
+[00:02:10] or from it just having to do more work, that's
+[00:02:14] where I think the investigation gets interesting.
+[00:02:17] So now you learn that the go-to metric of time
+[00:02:21] -to-first token is a useful starting point,
+[00:02:24] but it does not give you the complete picture.
+[00:02:28] What we encourage teams to look at is really the end
+[00:02:31] -to-end latency, which is composed of three parts,
+[00:02:35] TTFT being only one of those three parts.
+[00:02:38] So think of time-to-first token, but go beyond
+[00:02:42] that. look at both the volume of output tokens that
+[00:02:48] were generated and how quickly those output tokens
+[00:02:52] were generated right so output token per second
+[00:02:55] is the metric that you can use to track how quickly
+[00:02:59] those output tokens were generated when you
+[00:03:02] dive in what do we see in the first chart you can
+[00:03:08] see that time to first token is flat in the second
+[00:03:12] chart output token per second OTPS is also flat.
+[00:03:19] Now the third chart is what is giving you the true
+[00:03:22] picture of what's happening with this latency spike.
+[00:03:26] The volume of output tokens for request
+[00:03:29] has increased and what's behind this?
+[00:03:33] When the team looked at the version history what
+[00:03:37] they realized is they had updated their prompt to
+[00:03:41] generate more thorough responses and unsurprisingly
+[00:03:45] that generates a higher volume of output tokens.
+[00:03:49] So treat your prompt changes like deployments.
+[00:03:53] Maintain a version history so in the event that
+[00:03:57] you get paid for a latency spike you're quickly
+[00:04:00] able to pinpoint what the root causes and you're
+[00:04:04] not always defaulting to the first metric or the
+[00:04:07] most common reaction that a lot of teams look for.
+[00:04:12] Now we've talked about throttling.
+[00:04:16] Now let's also look at how
+[00:04:19] quota fits into this picture.
+[00:04:24] So when you have essentially overcome your latency
+[00:04:30] event, the next page that the team received is about
+[00:04:35] throttling and what is going on in this case the
+[00:04:41] team the initial instinct again is to request a quota
+[00:04:45] increase there are scenarios where a quota increase
+[00:04:49] will tide you over that throttling event but in
+[00:04:53] this case again you want to dig deeper and to understand
+[00:04:57] what's really going on so all you can see on the
+[00:05:00] chart here is that the throttling rate the 429 error
+[00:05:05] rate has gone up but what is really driving that
+[00:05:09] spike in throttling a lot of teams they need to figure
+[00:05:17] out what a quota actually counts what is the
+[00:05:21] metric that is used to drive the throttling behavior
+[00:05:26] now as you can see there are three ledgers that we
+[00:05:32] look at. The first two relate to throttling behavior.
+[00:05:36] The last one is about billing. It does not
+[00:05:39] influence throttling, but I want you to
+[00:05:41] understand these three layers that are
+[00:05:44] important as you navigate a throttling event.
+[00:05:48] At request start, what does the service know?
+[00:05:53] For Anthropic cloud models customers specify two things
+[00:05:59] you provide your input tokens and you provide your
+[00:06:05] max tokens now what is max tokens max tokens is a
+[00:06:10] request parameter that specifies the maximum number of
+[00:06:15] output tokens that you expect the request to generate
+[00:06:19] it is an estimate so at the time of the request start
+[00:06:24] all we are operating off of is the estimated tokens
+[00:06:29] not the actual used tokens and this is a very important
+[00:06:34] nuance right because again the go-to metric for
+[00:06:37] this team was hey I'm getting throttled it must be because
+[00:06:42] I'm already exceeding my quota but there's a
+[00:06:46] disconnect between what the service is actually using to
+[00:06:50] throttle the workload and what the customer is actually
+[00:06:53] tracking their quota usage based on. And in this
+[00:06:56] case, at the request start, you need to pay careful
+[00:07:00] attention to the match token parameter on cloud models.
+[00:07:05] Now, that is at the time of request start.
+[00:07:08] I will walk you through a live scenario
+[00:07:10] where you can see this coming together.
+[00:07:12] The second layer here, the request is
+[00:07:16] completed. Now, we actually know how many
+[00:07:18] actual tokens were used for this request.
+[00:07:22] Another key ingredient for throttling is what's called
+[00:07:26] a burndown. So it does not affect your bill, you
+[00:07:30] do not get charged for this, but it does influence
+[00:07:33] your throttling on Anthropic Cloud models and equally
+[00:07:37] on OpenAI models. So we encourage teams to look at
+[00:07:41] the burndown factor carefully. It is documented in
+[00:07:46] bedrock documentation so you can see the burndown
+[00:07:50] multiplier that is applied for each Anthropic Cloud and
+[00:07:55] OpenAI model. So at the end of the request, now we can
+[00:07:59] reconcile. We know how many tokens were actually
+[00:08:01] used. We look at the output tokens that were generated.
+[00:08:05] We multiply with a burndown factor and that is
+[00:08:08] essentially how it operates at the end of the request.
+[00:08:12] Now billing,
+[00:08:13] again as I called out at the beginning,
+[00:08:16] it is not used to drive throttling, but it is an
+[00:08:20] important question that we get all the time. So this is
+[00:08:23] how we compute sort of the billing metric, right? So
+[00:08:27] we look at your input tokens, we look at cash read
+[00:08:31] only, not cash write, and we look at the output
+[00:08:35] tokens. So those are sort of the three ingredients
+[00:08:38] of what actually counts towards your bill, right?
+[00:08:41] So that is the three ledgers that we look at
+[00:08:45] both for throttling and the last one for billing.
+[00:08:51] So tying it back to the page that the team received,
+[00:08:55] in this case for throttling,
+[00:08:57] what was really going on here?
+[00:08:59] As you can see here, the team had
+[00:09:01] used the default max token parameter,
+[00:09:04] which in many cases may simply
+[00:09:06] be too high for your workload.
+[00:09:09] So in this case, you can see they
+[00:09:11] set the max token parameter at 4096.
+[00:09:14] that led to 141% of their quota being
+[00:09:21] utilized and it resulted in the spike in
+[00:09:24] 429 errors and the resulting throttle.
+[00:09:27] What should they have done instead?
+[00:09:30] We encourage teams to right-size your max token
+[00:09:35] parameter on Anthropic Cloud models, right? Do
+[00:09:39] not rely purely on the model's default setting.
+[00:09:43] make sure that you benchmark, you calibrate against
+[00:09:47] the P99 output and that is how you can right
+[00:09:50] -size the max token parameter. So in this case
+[00:09:53] their estimate of how many max tokens that the
+[00:09:55] request would generate was off by a factor of four.
+[00:10:01] So you can see once they right-sized
+[00:10:03] the last bar all they needed was close to
+[00:10:07] a thousand max tokens for that input.
+[00:10:11] So once they've made that change, you can
+[00:10:13] see they're back in the green zone. They
+[00:10:16] are well under their quota utilization.
+[00:10:18] So again,
+[00:10:20] it's always kind of counterintuitive, right?
+[00:10:23] Like the first instinct or reaction may have
+[00:10:25] been, hey, let's file a quota increase request.
+[00:10:28] Now, with the knowledge that you're walking out
+[00:10:32] with today, you'll obviously be looking at
+[00:10:35] the max token parameter. That's going to help
+[00:10:37] you get to a much quicker resolution without
+[00:10:41] having to go through the quota increase process.
+[00:10:47] So we've talked about how latency spikes and
+[00:10:52] how latent and throttling events can be remedied.
+[00:10:56] So I'm now going to turn it over to Rashim
+[00:10:59] who's going to walk you through cost spikes.
+[00:11:02] Thanks, Jaidev.
+[00:11:04] So Jaidev's on -call just ended, my
+[00:11:08] on-call started, and I got a page.
+[00:11:11] But this time this was not from our CloudWatch
+[00:11:15] dashboard, it was from our finance team. And they
+[00:11:17] said the bill increased, which was to be expected.
+[00:11:21] Traffic went up, so bill
+[00:11:22] should have gone up. So being
+[00:11:25] the on-call engineer, I decided I will go
+[00:11:28] down all the metrics that you typically look
+[00:11:30] at. So So I started by looking at invocations,
+[00:11:32] and I saw that invocations went up 50%, which
+[00:11:35] was expected because our traffic went up.
+[00:11:38] We saw output tokens went up 50%, which was also
+[00:11:41] expected because, as you know, the engineering
+[00:11:44] team had added more tokens in the response.
+[00:11:47] The model did not change, and so
+[00:11:50] the daily spend increased. So again,
+[00:11:52] our hypothesis was, this is fine, it's to be expected,
+[00:11:55] and if the finance team really cares about the
+[00:11:58] cost so much, maybe we should use a cheaper model. But
+[00:12:01] if you look carefully, there's something weird going
+[00:12:04] on here. Firstly, the increases started on day 22,
+[00:12:08] whereas the pushes, if you look at the
+[00:12:10] graph, the code pushes were before,
+[00:12:13] right? So they don't exactly correlate.
+[00:12:15] Secondly, if you do the math,
+[00:12:17] 1.5x traffic times 1.3x increase per request means
+[00:12:22] the bill should have doubled, not tripled. So there's
+[00:12:25] something else going on. It's not just, you know,
+[00:12:28] the expected increase we thought it would be. And
+[00:12:32] so really the ask from finance was two questions.
+[00:12:35] One, why did the cost increase? And secondly,
+[00:12:38] which team has caused the cost to increase? So for
+[00:12:42] the first one, we decided to look at cost per
+[00:12:45] request. And if you look at cost per request, it
+[00:12:47] consists of three things. Consists of the uncashed
+[00:12:50] input, which really means the input tokens that are
+[00:12:52] not from the cache, plus cache reads, which are
+[00:12:56] the number of tokens that can be read from the
+[00:12:58] cache, and the output tokens, which is the response.
+[00:13:02] And if you look at the price, which is just illustrated
+[00:13:04] by the way, but usually output tokens are the most
+[00:13:08] expensive, followed by the uncashed input tokens, and
+[00:13:11] cache reads are the most cost effective. So obviously
+[00:13:14] you want your cache reads to be the maximum, right, for
+[00:13:18] lowering your cost. And so we decided to look at each
+[00:13:22] one of these metrics and on day 22 we can see our
+[00:13:25] uncached input jumped 4x our cached reads went to zero and
+[00:13:31] the output token stayed flat and so this instantly
+[00:13:34] tells you that there's something going on with like the
+[00:13:37] cached requests and and if you do the math like before
+[00:13:41] day 22 each of the requests was causing less than a
+[00:13:45] cent and after the day 22 the cost went up 65%. And so
+[00:13:51] what happened on day 22? So I went and talked to the
+[00:13:54] engineering team and what I discovered was on day 22 a
+[00:13:57] new config was passed. And this config actually said
+[00:14:01] let's make the user ID first, followed by the date,
+[00:14:04] followed by the original prompt. And so the end result of
+[00:14:08] this was every request was basically had a unique prefix
+[00:14:13] and could not be cached. And that is the reason why
+[00:14:16] a small change, which is a very innocent change, if
+[00:14:20] you will, caused the cash reads to be zero and increased
+[00:14:23] the bill substantially. And so the key takeaway here
+[00:14:26] is always put your static content first in your prompts
+[00:14:30] and dynamic last, because if you do the other way,
+[00:14:33] it will mean no cash hits, which is not what you want.
+[00:14:37] And by the way, just one more thing we found,
+[00:14:42] by the way, all of this is illustrated. I'm just
+[00:14:43] telling you a story of what I've heard from customers.
+[00:14:46] If you, this would have been caught if previously
+[00:14:49] Jaideh would not have asked for a higher quota limit.
+[00:14:52] Because he asked for a higher quota limit, the
+[00:14:54] quota never hit, and so this was hidden. Otherwise,
+[00:14:58] that would, if you're, if you're not asked
+[00:15:00] for an increase in quota requests, it would
+[00:15:01] have been caught, right? So sometimes, not
+[00:15:03] every time asking for a quota is the answer.
+[00:15:05] Sometimes it can actually hide the, the underlying
+[00:15:10] issue. And so we answered the first question, which is
+[00:15:13] why did the cost increase now let's look at the second
+[00:15:16] question who's which team is causing the increase in
+[00:15:20] cost and bedrock gives you three different ways to to
+[00:15:23] identify the spend firstly every request that comes
+[00:15:28] to bedrock we automatically allocate to the I am principle
+[00:15:34] that has made the call and you can use this to
+[00:15:38] pass like your team or end -user identity as part of like
+[00:15:41] the IM role. How do you do that? You pass it as part
+[00:15:44] of the session tag. And so once you do that, this is
+[00:15:47] actually sent all the way to billing and usage report,
+[00:15:50] and you can use that and do all kinds of, you know,
+[00:15:54] modeling to see which team and which user. The reality
+[00:15:57] from what I've observed from customers is most customers
+[00:16:00] use like a gateway or a proxy or like a central
+[00:16:03] app to route their traffic to Bedrock, and they do not
+[00:16:07] pass the end user identity or team identity. And so
+[00:16:11] what we end up or what they end up seeing is just the
+[00:16:13] IAM principle right so that's like one takeaway is
+[00:16:16] always populate the end user identity if you want to tag
+[00:16:20] like the application you can pass the application
+[00:16:24] inference profile or all we also support the projects API
+[00:16:27] and the workspaces API from open AI responses and
+[00:16:31] messages API so if you pass any of those you can pass an
+[00:16:36] ARN And now you can allocate the end applications
+[00:16:39] usage, which again shows up in Cost Explorer and Curve.
+[00:16:46] And finally, we also support, if none of these are
+[00:16:50] detailed enough for you, we support per prompt,
+[00:16:53] per feature metadata tagging. How this works is
+[00:16:56] every time you send a prompt, you can actually pass
+[00:16:59] a metadata. And then we can log that. And this is
+[00:17:02] actually stored in our S3 invocation logs. and
+[00:17:05] then you can go back and look at much more granular
+[00:17:09] access. The downside of metadata tagging, though,
+[00:17:12] is one, it does not show up in Cost Explorer and CURR.
+[00:17:16] So you'll have to manually do the attribution. And
+[00:17:22] secondly, we do not do any validation on the tag.
+[00:17:26] So if the end user or the end app is misrepresenting
+[00:17:30] or sending the wrong tag accidentally,
+[00:17:31] we do not know. So the onus is on you.
+[00:17:35] And so this is an example of how you can
+[00:17:38] send a tag using metadata and I think the key
+[00:17:42] takeaway is use identity and profiles for
+[00:17:44] the invoice and use metadata for the prompt.
+[00:17:48] And even though all the three different attributions
+[00:17:52] we talked about work, when an inference request
+[00:17:56] comes in, we are not going to fail an inference
+[00:17:59] request because the usage attribution was handled
+[00:18:02] improperly and there are several cases where you get a
+[00:18:05] 200 okay even though the usage attribution was not
+[00:18:09] set up and let's take specific examples firstly like
+[00:18:12] I said all of the previous things we talked about
+[00:18:15] can go to s3 invocation logs and it could be
+[00:18:18] invocation logs is off by default so it it onus is on you
+[00:18:22] to turn it on and also turn it on per region and
+[00:18:25] if you don't have it per region or you don't turn
+[00:18:27] it on we will still accept the inference request but
+[00:18:29] nothing will be longed. So make sure you do that.
+[00:18:32] Secondly, even though you have it turned on,
+[00:18:34] it's being written to S3. Your administrator
+[00:18:37] might have changed the KMS key or the permissions,
+[00:18:40] right? And so again, it could silently fail.
+[00:18:42] And so make sure you're also checking that.
+[00:18:46] Finally, like I said a lot, the metadata prompt,
+[00:18:50] it depends on the end user or the end app that they
+[00:18:54] are not misrepresenting themselves or not sending
+[00:18:56] a wrong tag so what we recommend is always put the
+[00:19:00] tag at the if you have a gateway or a proxy you're
+[00:19:03] using try to use that where you can send the tag
+[00:19:06] so to make sure validate the tags that come otherwise
+[00:19:09] the attribution may not work so the keep like
+[00:19:15] one of the one thing that will always work is I am
+[00:19:19] principal attribution will always work like I said.
+[00:19:21] It works by default. We highly recommend you use
+[00:19:23] that and pass the end user identity as session tag.
+[00:19:29] Attribution is a pipeline, so make sure you're monitoring
+[00:19:31] it, right? Not just like you set it up once and
+[00:19:33] you're done. Like make sure you're checking every day.
+[00:19:36] In addition to the three things I called
+[00:19:38] out, there are some additional things you should
+[00:19:39] take care of. Firstly, model lifecycle.
+[00:19:42] Bedrock releases models at a very fast pace
+[00:19:46] every month, and models are reach end of life,
+[00:19:51] right? And so you need to make sure just because you
+[00:19:53] have a pipeline set up doesn't mean the model will
+[00:19:56] be there forever. So always monitor this metric legacy
+[00:20:01] model invocations. It tells you how many of your
+[00:20:03] prompts went through legacy models. And legacy models
+[00:20:07] are the models that are going to be end of life
+[00:20:08] soon. And if this metric is high, you need to take care
+[00:20:11] and move those applications to more recent models.
+[00:20:16] Secondly, guardrail interventions.
+[00:20:20] We recommend you always monitor this metric
+[00:20:23] and this metric invocations intervene.
+[00:20:27] You can set up both at the input level like
+[00:20:30] when the inference is sent when the prompt
+[00:20:32] is sent and the response when it's received.
+[00:20:34] If the input is spiking up that's because you're having
+[00:20:38] an abuse and if the output is is spiking up that's
+[00:20:43] because you're having like maybe the model changed or
+[00:20:45] the behavior changed and so always make sure both of
+[00:20:48] these are you're monitoring those and finally if
+[00:20:52] everything if all of your metrics are good that still
+[00:20:55] doesn't mean everything is always going to be okay right
+[00:20:57] like models continue to change the behavior changes
+[00:21:01] nothing like you need to be able to measure quality
+[00:21:05] and you need to set up evals pipeline my colleague
+[00:21:09] alan is next going to talk about how airbnb uses evals
+[00:21:12] but that's another thing for you to look at so to
+[00:21:16] bring this all together we recommend I just want to
+[00:21:19] like talk about like the three different pages we
+[00:21:21] saw what we taught and what it was hiding and what
+[00:21:24] you should really measure so when your latency goes up
+[00:21:27] obviously invocation latency is the first thing that
+[00:21:29] you think of but and what it's hiding is really
+[00:21:33] that you know longer answers from a prompt and so what
+[00:21:36] you should be looking at is not just the invocation
+[00:21:38] latency but TTFT output tokens and OTPS together.
+[00:21:42] If your throttle
+[00:21:45] increases you can look at your bill tokens but
+[00:21:48] really that's hiding the max token reservation
+[00:21:51] so make sure you look at the reserve tokens
+[00:21:53] versus Quora and you are you should you know
+[00:21:56] that's when you need to ask for more Quora's and
+[00:21:58] finally if your bill goes up right I think you don't
+[00:22:01] just think about like the traffic went up or like you
+[00:22:04] know and use a cheaper model while that could solve it
+[00:22:07] I think we need to go look at the underlying issues
+[00:22:09] which in our case was because of cash and so you look at
+[00:22:11] your cash hit ratio and attribution in each of these
+[00:22:15] cases it's not like the top -level metric was wrong it's
+[00:22:18] because it's too high level and too aggregated so I'm
+[00:22:21] not going to pass it to Alan who will talk about how
+[00:22:24] they use evals at airbnb thank you rashim so you've
+[00:22:31] just seen what to watch in production but you're not
+[00:22:36] going to just launch an application and let that model
+[00:22:39] run for all eternity right like new models are going to
+[00:22:43] come out or you're going to use these models for
+[00:22:46] development and you're you want uh people to be using the
+[00:22:50] latest and greatest it for your development workloads.
+[00:22:54] Whether it's user-facing or developer-facing,
+[00:22:57] just monitoring what's happening isn't going to
+[00:23:02] tell you the full story when a new model comes out
+[00:23:04] because you might have to make a switch blind
+[00:23:06] if you don't have evals telling you how well a
+[00:23:11] new model is going to do and what the price
+[00:23:13] efficiency of that new model is going to look like.
+[00:23:17] So at Airbnb, this is roughly what we monitor these
+[00:23:21] numbers are all fake just full disclaimer but the everything
+[00:23:26] not in that orange box is kind of what we just
+[00:23:28] talked about the other thing that we care about is this
+[00:23:33] concept of cost per request and also request per person
+[00:23:36] per week which then roughly sums out to cost per person
+[00:23:41] per week in aggregate but this also tells us for every
+[00:23:46] user of whatever we deploy how much is it costing
+[00:23:49] us and the way we get this measurement is through our
+[00:23:55] architecture this example is our internal development so
+[00:24:00] people will run workspaces in the cloud and they'll
+[00:24:05] use a harness in the cloud using our harness wrapper or
+[00:24:10] they'll do you run a cloud agent in which is kind of
+[00:24:13] unmanaged, dynamically provisioned workspaces also in
+[00:24:17] the cloud. And then all of these requests will funnel
+[00:24:20] into this very important LLM gateway, which then has all
+[00:24:24] of our live observability that then runs on Bedrock.
+[00:24:27] But before we can send anything through
+[00:24:30] this, we need to figure out what models can
+[00:24:34] we expose at the LLM gateway that are
+[00:24:37] reasonable for the workloads that we're doing.
+[00:24:40] And models change really quickly.
+[00:24:43] If you follow the model release
+[00:24:45] schedule, you can definitely see this.
+[00:24:47] I made these slides a while ago,
+[00:24:50] so this is already outdated.
+[00:24:54] But if we just look at September 1st to October
+[00:24:58] 18th, which is when I finished making this slide,
+[00:25:02] um september 1st we see gpt6 astro comes out we run
+[00:25:08] the evaluation on it usage of it starts to ramp up you
+[00:25:11] know more models release um but the the key distinction
+[00:25:16] here is as new models come out usage of them as
+[00:25:21] you run evaluations and find that they're a good
+[00:25:23] model to use will go up, but you also need to know when
+[00:25:27] you can safely switch models. For example, you can
+[00:25:31] see that at some point our usage of GPT-6 Astra dropped
+[00:25:34] off, and this is a slice of some workloads that
+[00:25:39] were coding related, not everything, but this slice,
+[00:25:43] everything that was GPT-6 Astra fell over to GPT 6.1
+[00:25:50] Sol when it came out, and that was backed by evals.
+[00:25:53] And we'll find out how we managed to get that result.
+[00:25:58] So when we do evals, and we're talking about costs,
+[00:26:03] what we care about is a few things. First is the full eval
+[00:26:09] has a cost to run the full thing. But within an
+[00:26:14] agentic multi-turn task there's going to be multiple requests
+[00:26:19] it's going to include all the different token types
+[00:26:22] uncashed input cash reads cash writes outputs and
+[00:26:27] those all have different prices that gives you cost per
+[00:26:29] request there's going to be multiple requests across one
+[00:26:34] or more turns and when you have all the turns that
+[00:26:38] finish your task for what you're evaluating that gives
+[00:26:42] you both a cost and your evaluated score we'll talk a
+[00:26:46] little bit about score later and then the production
+[00:26:51] equivalent of that is you still have cost per request but
+[00:26:55] instead of predefined tasks then you monitor per person
+[00:27:00] how many requests are happening based on the related
+[00:27:04] output of like whatever that person or user is doing
+[00:27:12] so when a new model comes out we have a bunch of
+[00:27:15] benchmark suites each of these suites contains a large
+[00:27:18] number of tasks and all that is required for us to do
+[00:27:23] an evaluation of a new model is to say for every suite
+[00:27:27] and for every effort level that this model supports
+[00:27:30] or configuration each of these boxes is a machine
+[00:27:35] that's running in the cloud that's doing that evaluation
+[00:27:39] of that entire suite of tasks. That might be 24
+[00:27:43] tasks, that might be 100 tasks, it might be five tasks,
+[00:27:48] but they all run in parallel and we quickly get
+[00:27:52] a result that tells us all of these important
+[00:27:56] numbers, the score and cost per task, and sum
+[00:27:59] them up and give us a decision within typically
+[00:28:03] about a day, should we enable this model, and
+[00:28:07] where does this sit in terms of cost efficiency?
+[00:28:12] So let's look, dive a little bit into what
+[00:28:17] a task looks like and how we get those.
+[00:28:22] So this is an example using Harbor, which is an open
+[00:28:25] source framework for defining evals that we do use
+[00:28:29] um and evaluation tasks are just a few things first
+[00:28:35] is the initial prompt that you send to the agent
+[00:28:39] and it could be a one-shot prompt which is the most
+[00:28:43] simple version build x make no mistakes it could
+[00:28:47] also be multi-turn prompts where you have an initial
+[00:28:51] prompt and then you have another LLM that is sending
+[00:28:54] more prompts as turns complete until either it
+[00:28:58] exhausts the max number of turns it's allowed to take
+[00:29:00] or it gets to some predefined accepted end goal.
+[00:29:05] So that's a task. It's kind of a
+[00:29:08] prompt. Now how do you get that?
+[00:29:11] You could write these by hand but what's really
+[00:29:14] important is that it's a lot of work to write
+[00:29:17] them all by hand. Like if you know everything your
+[00:29:20] users could possibly want to do, then you could
+[00:29:23] write them by hand and it would be a lot of
+[00:29:25] work. But what we do is we have a session donation
+[00:29:29] pipeline. So anytime users are doing something
+[00:29:32] or our internal developers are doing something,
+[00:29:35] their sessions get into this session donation pipeline
+[00:29:38] where we analyze sessions that did not go so well.
+[00:29:42] So if an agent constantly needed correction, if an
+[00:29:46] agent was given a task that was too hard for the
+[00:29:49] underlying model to do, these are great tasks for
+[00:29:53] evaluation and benchmarking because they're representative
+[00:29:57] of the hardest tasks that we give agents today.
+[00:30:01] You can have suites with really easy tasks
+[00:30:05] that tells you if, you know, your really baseline of
+[00:30:09] easy tasks still work, but, you know, how many people
+[00:30:12] are still going to an agent or an AI and asking it to
+[00:30:17] do the really basic thing of like give me a snippet
+[00:30:20] of code on like how to color my button on my site right
+[00:30:24] like we people stop doing those kinds of basic tasks
+[00:30:27] so you kind of have to continuously build your suites
+[00:30:30] out of the hardest tasks that are happening in
+[00:30:34] recent times that agents are struggling to do so once you
+[00:30:39] have that pipeline of building these tasks from what
+[00:30:43] your real users are doing you just need to run and
+[00:30:48] configure it to run against the models that you care
+[00:30:50] about at the efforts that you care about at the number
+[00:30:53] of attempts that you can afford to do without people
+[00:30:56] getting mad at you for spending too much money on
+[00:30:58] benchmarking so that might be one attempt if you have a
+[00:31:02] large suite of a suite being something like data analysis
+[00:31:06] if you have a hundred tasks in daily analysis
+[00:31:08] maybe you only need to do each data analysis task once
+[00:31:11] but maybe you have a really small like architecture in
+[00:31:15] building suite that has just a few tasks you might
+[00:31:19] want to run those a bunch of times to reduce variance.
+[00:31:24] So you kind of put this all into a framework
+[00:31:28] and your runner just runs a script and it goes.
+[00:31:33] When you get the result, you still have to grade it.
+[00:31:37] And there's a few really important things for
+[00:31:41] building a rubric because building a rubric
+[00:31:43] really well is really hard and also important.
+[00:31:47] The first thing is that even if you look at this rubric
+[00:31:51] right here, you can't give all the points equally
+[00:31:54] because if an agent scores zero on correctness and 15
+[00:31:59] on autonomy, that doesn't mean it should get 15 points
+[00:32:03] because it did absolutely nothing right you have to
+[00:32:06] have some categories in your rubric that are must
+[00:32:09] achieve you have to get above a certain bar on correctness
+[00:32:13] and verification for example to be able to even
+[00:32:16] earn any points on autonomy or judgment or these other
+[00:32:20] soft things that are nice to have for an agent because
+[00:32:24] you have to have the baseline of getting it correct
+[00:32:27] but it's also important to break it down because
+[00:32:29] if you only judge on correctness then you might have
+[00:32:33] agents that technically output correct work but
+[00:32:36] they never verify their work meaning that they've
+[00:32:38] kind of cheated or they do it in a really poor way
+[00:32:44] that you know goes and deletes random other files
+[00:32:47] and if you're not penalizing for that kind of
+[00:32:49] misbehavior or behaviors that you don't want that can
+[00:32:53] then creep into your score and lead you to believe
+[00:32:56] that something is better than what it actually is.
+[00:32:59] So that rubric building is really important and one
+[00:33:03] thing that we do when building rubrics is that we have
+[00:33:07] a bit of human agent grader alignment iteration. So
+[00:33:14] when building these cases agents will grade and then a
+[00:33:19] human will give a gut check and then we'll compare
+[00:33:22] notes and if the scores are reasonably close then that
+[00:33:24] means that the rubric is likely reasonably usable by
+[00:33:28] an llm grader llm graders also have a weakness that um
+[00:33:35] as much as possible they're non or inevitably
+[00:33:39] they're non-deterministic so as much as possible
+[00:33:41] you should always use deterministic verification
+[00:33:44] if you know the answer to something and you can
+[00:33:46] verify it through unit tests or anything like that
+[00:33:49] you should do that and leave only the really
+[00:33:53] kind of judgment-oriented items to an LLM grader.
+[00:33:58] The final thing about grading and
+[00:34:01] rubricing for evals is that you cannot
+[00:34:04] let model families grade themselves.
+[00:34:06] Claude loves itself.
+[00:34:08] Codex loves itself.
+[00:34:12] DeepSeek loves both Claude and Codex.
+[00:34:15] Wonder why.
+[00:34:18] You have to let a different model family grade the
+[00:34:22] other model family and for example when we let
+[00:34:28] Claude Opus grade itself it would just give itself a
+[00:34:31] nearly perfect score and the moment on the same
+[00:34:34] rubric another model family grades it that score
+[00:34:39] starts to look a lot more reasonable you also need to
+[00:34:43] be careful across families don't let Opus grade
+[00:34:45] Sonnet don't let Sonnet grade Opus things like that
+[00:34:52] So, realistically, let's say this is a real scenario,
+[00:34:56] a new model drops, what do you do? You run your evals
+[00:35:00] and you get this data point. Let's say this is GPT
+[00:35:03] -6 Astra on an unknown effort level using Bailo Bucks.
+[00:35:10] And you find that it does better than the
+[00:35:13] previous model at about the same price.
+[00:35:16] well anything on that Pareto line is a clear winner
+[00:35:21] for some reason or another the top is the best
+[00:35:24] intelligence you can get with without a care for price and
+[00:35:29] some stuff in the middle is a good compromise and
+[00:35:32] the stuff at the bottom is like the cheapest intelligence
+[00:35:34] you can get so your decision on deployment is
+[00:35:38] largely we want to deploy things that are on the Pareto
+[00:35:40] line because anything that's not on the Pareto line
+[00:35:43] isn't worth it for some reason or another, and we
+[00:35:48] want to deploy the right level of intelligence for the
+[00:35:52] workload that's needed. You don't need the smartest
+[00:35:54] model to be doing your file summaries, for example.
+[00:36:00] However, you can't trust cost per task blindly
+[00:36:04] because model capabilities change really quickly and
+[00:36:08] they can come to bite you if you don't go back to
+[00:36:11] the observability that we talked about at the start
+[00:36:13] of this talk so if you give people a really
+[00:36:19] powerful model with a ton of autonomy and a ton of
+[00:36:23] capability that can do long -running work for example
+[00:36:27] and you run evaluations on it on tasks that are more
+[00:36:32] small scoped because people could only do more smaller
+[00:36:36] scope tasks on a lower power model your evals might
+[00:36:41] tell you that yeah it's about the same cost but what
+[00:36:45] we found for example was that when we rolled out this
+[00:36:49] really powerful model people just used it more because
+[00:36:53] they were able to do more in parallel because of
+[00:36:57] its autonomy to do things and because it was more
+[00:37:01] autonomous it ran for longer and it would just build up
+[00:37:04] its context across turns and people would just have a
+[00:37:09] lot more context being sent across their turns so instead
+[00:37:13] we observed about 3x the cost per request and 3x
+[00:37:16] the request per person within the after the first week
+[00:37:20] of deployment when people started to get used to it
+[00:37:24] so what did we do well those sessions that then
+[00:37:28] started running in that style they then fed
+[00:37:32] back into the benchmark building pipeline and
+[00:37:34] once we had those kinds of sessions then our
+[00:37:37] cost per task was much more reasonably modeled.
+[00:37:40] The other thing that happened is
+[00:37:43] the frontier is always moving.
+[00:37:45] So one model that's incredibly powerful but
+[00:37:48] expensive within a few weeks or a month or so
+[00:37:52] might be matched by a model that can
+[00:37:56] do the same job for much cheaper.
+[00:37:59] so if you can't afford to downgrade in intelligence
+[00:38:03] because people have gotten used to it sometimes
+[00:38:06] you can down you can move to a newer model that's
+[00:38:09] equivalent in intelligence or capability based on
+[00:38:12] your evaluations but cheaper in price once it's
+[00:38:15] available so that's what exactly what happened for us
+[00:38:19] and then we observed that based on our index of
+[00:38:23] costs that immediately after switching those equivalent
+[00:38:26] workloads we observed a significant drop-off
+[00:38:30] in cost while people kept and people and users kept
+[00:38:35] their request volume and context length the same.
+[00:38:46] The other interesting thing that this gives you is
+[00:38:49] that once you have evaluations on all your models
+[00:38:51] you might find that some models are equivalent on some
+[00:38:55] tasks. For example there are some tasks that we
+[00:38:58] found both Opus 5.5 and GPT 6.1 sold equivalent on.
+[00:39:02] And this is really useful because
+[00:39:05] sometimes you will saturate your quota
+[00:39:09] and you will run out of quota or run out of capacity
+[00:39:13] or everyone in the world will be trying to use the
+[00:39:16] same model at the same time and we don't have the
+[00:39:18] data centers for it. Whatever it is, if you have a
+[00:39:23] good sense and information in advance of what are
+[00:39:28] equivalent models you can load balance to, you can
+[00:39:31] quickly rebalance those requests onto an equivalent
+[00:39:34] model and not have to deal with your capacity peak.
+[00:39:44] So just to recap,
+[00:39:45] a new model ships, what do you do?
+[00:39:48] You run your entire benchmark suite, you get a
+[00:39:51] score for every effort level and a cost per task.
+[00:39:54] Then you can say, you can plot it on your Pareto
+[00:39:58] chart and decide, is this a model for a particular
+[00:40:02] workload? Is it reasonable? Are there any
+[00:40:05] effort levels that are not reasonable? Are there
+[00:40:07] any configurations that we don't need? Maybe low
+[00:40:10] effort's useless, maybe max effort's useless.
+[00:40:13] but it's still important after you roll it out if
+[00:40:16] it if you find it to be useful to monitor make
+[00:40:20] sure you keep an eye on cost per request and request
+[00:40:22] per person or per user because people can change
+[00:40:25] the way they work as they start using the new
+[00:40:28] model and before you need it make sure you still
+[00:40:30] have equivalent models that you can rebalance onto
+[00:40:39] All right so earlier in the presentation we talked
+[00:40:42] about three things that can happen. Latency.
+[00:40:46] If you see latency longer answers can slow down any
+[00:40:52] requests so that's why in our evals we record how many
+[00:40:56] output tokens each model writes per task so we know
+[00:41:00] before rollout whether a model will increase latency.
+[00:41:03] On throttling, you need to know which equivalent model
+[00:41:07] you can rebalance onto based on your evals in order
+[00:41:11] to handle throttling when you do hit capacity issues.
+[00:41:16] And finally, when it comes to cost, you
+[00:41:19] saw the spend is a sum of token prices.
+[00:41:21] It then adds up to cost per task and the monitored
+[00:41:25] realistic cost per user or cost per request in evals that
+[00:41:32] cost per task is really important because that's what
+[00:41:34] tells you in advance how expensive a model is going to
+[00:41:38] be before you launch it and if you take away one thing
+[00:41:46] about the whole cost thing it's that you price the
+[00:41:50] task but still check the bill all All right, thank you.

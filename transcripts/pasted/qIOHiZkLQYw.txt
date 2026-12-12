@@ -1,0 +1,1152 @@
+# How leading AI builders push the frontier with AWS Trainium
+# URL: https://www.youtube.com/watch?v=qIOHiZkLQYw
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Hello, everyone. I'm really excited that
+[00:00:04] you're joining us here for this session.
+[00:00:06] Hopefully, this has been an eventful week for
+[00:00:09] you at reInvent, and thank you very much for
+[00:00:11] joining us. I'm really excited for this session
+[00:00:13] because you're going to hear from innovators
+[00:00:15] that have been building in their fields. We have
+[00:00:18] four fantastic presenters to join us today.
+[00:00:21] My name is Kamran. I'm part of the Annapurna Labs
+[00:00:24] team. And so today we're going to be hearing from
+[00:00:27] four of our innovators across different segments.
+[00:00:31] Ayush from Cartesia, Quinton from Zyphra, Young
+[00:00:35] from Salesforce, and of course Joe from Luminol.
+[00:00:38] And so before we get deeper on that, I wanted to kind
+[00:00:42] of give you a quick reminder or intro to Tranium.
+[00:00:46] Just show of hands real quick, who has heard of Tranium
+[00:00:49] so far? Oh, that's fantastic. A few years ago, when
+[00:00:53] we would come to reInvent and we would ask that
+[00:00:56] question, we'd get like one hand in the audience. So I'm
+[00:00:58] really happy that more people are learning of Tranium
+[00:01:01] and interested to see how Tranium can be applied in
+[00:01:05] their applications and help them achieve their goals.
+[00:01:08] So real quick, I want to give you a little bit of who
+[00:01:12] we are. And so I'm part of the Annapurna Labs team
+[00:01:15] here at Amazon. We're the hardware division of Amazon.
+[00:01:19] we're building the purpose -built chips across many
+[00:01:22] different types of products. Most notably, that's going
+[00:01:25] to be Nitro, Graviton, and of course, Tranium and
+[00:01:28] Inferentia. And so we were acquired and became part of
+[00:01:31] Amazon in 2015. And since this time and now over a decade,
+[00:01:36] we've been building many different types of chips
+[00:01:39] for purpose-built applications across compute, acceleration,
+[00:01:43] networking, and of course, our ML processors as
+[00:01:46] well. And so over that time, we built, in our decade
+[00:01:50] of different processors, we now have our fourth generation
+[00:01:54] of AI ML processors, that is Tranium 3. There's
+[00:01:59] been a number of stories all throughout reInvent about
+[00:02:02] how Tranium 3 is delivering on performance, on value,
+[00:02:06] and helping lowering the cost of everyday types of
+[00:02:10] applications and really pioneering the frontier of AI.
+[00:02:14] Also at reInvent this year, we introduced a few
+[00:02:17] new products as well. So at the keynote on Tuesday,
+[00:02:21] the Tranium 3 SR line was also introduced. This is
+[00:02:25] a new SRAM-based device specializing for decode heavy
+[00:02:29] applications, and I'll talk a little bit more of
+[00:02:32] that. And then, of course, today in the morning, Ron
+[00:02:35] Diamant, our chief architect of Annapurna Labs in
+[00:02:39] our ML division shared the new Tranium 4 processors
+[00:02:43] in some of its capabilities as well. And so if you
+[00:02:46] haven't seen those, please check out those keynotes.
+[00:02:51] There's a lot of helpful information there as well.
+[00:02:54] And so recap on Tranium as well. So if you're thinking
+[00:02:59] about what we're going to be looking at today with our
+[00:03:01] presenters, we have kind of a full stack approach,
+[00:03:05] full hardware and software stack approach to design,
+[00:03:08] right? We're building purpose -built chips, we're designing
+[00:03:11] the compute sleds and in the environments that are
+[00:03:14] being deployed in, and we're designing the rack and the
+[00:03:16] scale that these chips are going to be delivered in
+[00:03:18] as well. And then, of course, we're designing the ultra
+[00:03:21] servers, the ultra clusters, and the data centers that
+[00:03:25] these are being deployed in. And that gives us a unique
+[00:03:27] advantage of working with our customers as well to
+[00:03:30] see, well, what do they really need? How does it go
+[00:03:32] from acceleration on the chip to making applications, you
+[00:03:37] know, become experiences that their customers are
+[00:03:41] looking for as well. And so when we have this opportunity
+[00:03:44] to kind of build from the chip all the way to the data
+[00:03:47] center and the software stack on top of that, it
+[00:03:50] gives us an opportunity to kind of create really unique
+[00:03:53] performance capabilities. And so some of those performance
+[00:03:56] capabilities were shared at reInvent, one of which
+[00:03:59] I wanted to highlight here, which was the GLM performance
+[00:04:02] and really pushing the boundaries of what token
+[00:04:04] economics can mean and how we can drive scale and volume
+[00:04:08] for applications that really require it. And so this
+[00:04:12] benchmark was published to Semi-Analysis, published
+[00:04:17] this to InferenceX last week, where Tranium 3 is now
+[00:04:21] outperforming other high -performance platforms in the
+[00:04:25] market, delivering twice the tokens per dollar that you
+[00:04:30] can get. And at the same interactivity and kind of high
+[00:04:35] -concurrency workloads when you're really trying to push
+[00:04:37] the boundaries of what scale means. And we see this
+[00:04:40] as an opportunity to really see how can we enable more
+[00:04:43] applications, make token serving even less expensive
+[00:04:48] than it really is, and then unlock the potential of new
+[00:04:51] applications that can be driven off of this as well.
+[00:04:54] And so with that, we also this week introduced Tranium
+[00:05:00] 3 SR inference systems. And this is going to be a
+[00:05:03] new product that's going to be exclusive to Bedrock.
+[00:05:05] it's going to be paired with Tranium 3 and what that
+[00:05:10] really means is we're going to be using Tranium 3
+[00:05:12] for the pre-fill parts of the LLM pipeline and for
+[00:05:17] the decode parts of LLM pipelines now you can utilize
+[00:05:21] TRN3 systems and TRN3 chips and this will come to
+[00:05:25] bedrock very soon and what this allows us to do is get
+[00:05:29] 5x the performance 5x the tokens output tokens per
+[00:05:33] second that you could get with just Tranium 3 alone.
+[00:05:36] And so this is a very kind of like a very
+[00:05:39] exciting place that we're seeing as well.
+[00:05:41] And then on the new Amazon Ergo models that
+[00:05:44] were introduced this week as well, we're
+[00:05:46] seeing fantastic results as well on this,
+[00:05:49] kind of getting double the performance that you can
+[00:05:52] get on a Blackwell GPU. And then of course, that's
+[00:05:57] Tranium 3 alone. And then with the training at
+[00:06:00] TRN3SR systems, we're able to get 5x that performance
+[00:06:03] and output tokens per second. And so this will
+[00:06:05] be available in coming to Bedrock, and we hope to
+[00:06:09] see all of the exciting things that you're going to
+[00:06:11] be able to build with this. And then, of course,
+[00:06:13] all of the hardware capabilities of our chips don't
+[00:06:22] mean a lot if you can't program them, and you can't
+[00:06:25] program them very efficiently and so therefore we've
+[00:06:27] been investing heavily in our PyTorch environments to
+[00:06:30] make it easier for developers to really extract that
+[00:06:34] performance and that's going to take a full stack
+[00:06:36] approach going all the way down to how do you have really
+[00:06:40] really efficient kernels at the chip level as well
+[00:06:44] and you take your models and your algorithms and
+[00:06:47] map them very efficiently into our chips and different
+[00:06:50] accelerators and so with that I've taken more time
+[00:06:53] than I should have already, I want to introduce our
+[00:06:56] first innovator, Ayush from Cartesia, who's been on
+[00:07:02] Cartesia's inference team, optimizing their real-time
+[00:07:06] audio models for cloud inference across accelerators.
+[00:07:10] And so with that, without any
+[00:07:12] further ado, Ayush, please join me.
+[00:07:20] Hi, everyone. Can everyone hear me fine?
+[00:07:23] Okay, great.
+[00:07:24] Awesome. So I guess today I'll be talking about
+[00:07:26] how we've optimized our inference stack at
+[00:07:29] Cartesia to support real -time use cases on Tranium.
+[00:07:34] At Cartesia, we are focused on building interactive
+[00:07:38] intelligent models that run wherever you are.
+[00:07:41] We believe that audio is the most native modality
+[00:07:45] for interaction. We started off by building
+[00:07:47] our text-to-speech line and a speech-to-text
+[00:07:50] line of models. These are called Sonic and Ink.
+[00:07:53] Both of these models have been
+[00:07:54] built for real -time voice agents.
+[00:07:57] This means that latency is a critical
+[00:07:59] concern while designing these models.
+[00:08:05] Now, when we were designing these models, we
+[00:08:07] also realized that people think of different
+[00:08:11] trade-offs when it comes to interactive
+[00:08:12] models. People think that models can either be
+[00:08:14] fast or high-quality or really controllable.
+[00:08:17] But at Cartesia, we disagree. We believe that
+[00:08:20] we should be able to come up with new
+[00:08:21] primitives to create models that are all three of
+[00:08:25] those things, models that are really fast,
+[00:08:27] models that are really high quality,
+[00:08:29] and models that are really controllable.
+[00:08:30] A lot of this work to create those primitives
+[00:08:33] was started by our founders when they invented
+[00:08:35] the state space models, and our research
+[00:08:37] team has continued innovating in this space
+[00:08:39] and has deepened our expertise in this domain.
+[00:08:42] And using their work, we've been able to create
+[00:08:44] more efficient and smarter models with each
+[00:08:48] release. We've also expanded to more than 40
+[00:08:51] languages with our latest audio models. This means that
+[00:08:54] we're powering conversations and real-time voice
+[00:08:56] interactions globally across all the continents.
+[00:09:00] Now, this is where Trainium becomes really critical
+[00:09:02] for us. Trainium helps us expand across four
+[00:09:05] different continents and many more geographies.
+[00:09:08] This is important because we want people to have
+[00:09:11] access to the models wherever they are. If our
+[00:09:14] customers on Australia, we don't want them
+[00:09:16] pinging a server in the US because that would add
+[00:09:18] network latency and that would kill the latency
+[00:09:21] improvements that we show over our competitors.
+[00:09:25] Now, I've talked a lot about interactive models and
+[00:09:29] the difference that we provide with latency and
+[00:09:32] speed, but I wanted to spend some time quantifying
+[00:09:34] this, specifically for our text to speech models.
+[00:09:39] We have two metrics that we care about for
+[00:09:41] text to speech. There's the latency,
+[00:09:43] which is the time to the first audio chunk.
+[00:09:46] This is basically the time between when the user sends
+[00:09:50] us the transcript that they want to see set out
+[00:09:52] loud and when we send them back the first audio chunk.
+[00:09:56] Obviously, we want this to be as low as possible,
+[00:09:58] and our TTFA, or the latency, is best in class.
+[00:10:03] The second metric we care about is
+[00:10:06] the RTF, or the real-time factor.
+[00:10:08] This can be defined as the time spent generating
+[00:10:10] audio divided by the amount of audio generated,
+[00:10:13] or you could just think of it as the number of
+[00:10:15] seconds it takes us to generate one second of audio.
+[00:10:19] Now, if anyone's worked in streaming, it's
+[00:10:22] pretty obvious that we want that RTF to be
+[00:10:25] less than one. So you want to take less than
+[00:10:27] one second to generate one second of audio.
+[00:10:29] The reason this is critical to streaming is because
+[00:10:32] if you take longer than one second to generate that
+[00:10:35] second of audio, the user will actually hear a gap.
+[00:10:38] So they'll hear one audio chunk, then they'll hear a
+[00:10:40] gap where there's a silence, and then they'll hear the
+[00:10:42] second audio chunk. And this breaks the streaming
+[00:10:45] interactive requirement that we have for our models.
+[00:10:49] What I'm trying to show with this plot here is that
+[00:10:53] you can see that our median RTF here, this is again
+[00:10:57] not a real plot, but it's just to emphasize that
+[00:11:00] even if this is what your RTF plot looks like, the
+[00:11:03] median RTF here is obviously way lower than one,
+[00:11:06] right? But the median RTF is not the only thing we care
+[00:11:09] about. We care about the P99 RTF and the max RTF.
+[00:11:13] The tail RTF here is very, very critical because
+[00:11:16] even if the RTF goes above one for a single
+[00:11:18] chunk, that means that the user has, it's already
+[00:11:21] broken the interactive requirement that we have.
+[00:11:24] This is one of the reasons that TTS inference
+[00:11:27] is a slightly different challenge compared to
+[00:11:29] text inference. Text inference, the time per
+[00:11:32] output token, the tails especially for those numbers,
+[00:11:35] are not going to ruin the user experience.
+[00:11:37] But the tail RTF being greater than one would
+[00:11:40] definitely ruin the user experience for TTS.
+[00:11:45] Now let's come to the Tranium piece of it. This is
+[00:11:48] a slide that I feel like people might have seen if
+[00:11:51] they've attended any of the other Tranium talks.
+[00:11:54] Tranium is made up of eight different neuron cores.
+[00:11:57] Each of these cores is made
+[00:11:58] up of four different engines.
+[00:12:00] I want to spend the time for this
+[00:12:04] presentation today on the neuron core itself.
+[00:12:08] As I said, there are four different engines.
+[00:12:10] There is a tensor engine, which is responsible for
+[00:12:13] all the matrix multiplication ops, or the mammals.
+[00:12:16] There is a vector engine, which is responsible
+[00:12:18] for all the vector operations. And there
+[00:12:20] is a scalar engine, which is responsible for
+[00:12:22] the activations of the null linear functions.
+[00:12:24] There's also a GPCMD engine and a DMA engine.
+[00:12:29] Now, the reason I have made Vector and Scaler Engine
+[00:12:32] orange here is because at Cartigio, we tend to
+[00:12:34] really care about those engines, and they've turned out
+[00:12:38] to be really critical in our optimization journey.
+[00:12:40] The reason for this goes back to the
+[00:12:43] primitives that I was talking about.
+[00:12:45] Because we use state -space models, they tend
+[00:12:48] to use these engines more heavily than transform
+[00:12:50] models, And so our optimization stack, our
+[00:12:53] optimization has required us to emphasize the
+[00:12:56] use of these models or use of these engines.
+[00:13:00] This will become clearer with an example.
+[00:13:03] So here we have a self-attention decode
+[00:13:06] layer, which is available, which is
+[00:13:07] used in a lot of transformer models.
+[00:13:09] This is something that people must be familiar
+[00:13:11] with. We have the input projection followed
+[00:13:13] by the QK transpose, the softmax, the
+[00:13:15] weighted sum, and then the output projection.
+[00:13:17] What is evident from the equations that I
+[00:13:20] have below each of the headings is that four
+[00:13:24] out of the five blocks here are mammals.
+[00:13:28] And so they belong on the tensor engine.
+[00:13:30] This means that when you're optimizing a self
+[00:13:33] -attention decode layer, a lot of the focus goes
+[00:13:35] into making sure the tensor engine is filled.
+[00:13:38] The tensor engine has a high utilization.
+[00:13:41] And if you ensure that, then you're
+[00:13:43] very close to your peak performance.
+[00:13:47] Now let's take a look at a Mamba2 decode
+[00:13:49] layer. Mamba2 is a state-space model layer.
+[00:13:53] Again, we have the input projection and the
+[00:13:56] output projection, which are both mammals,
+[00:13:58] so they go onto the tensor engine, but in
+[00:14:00] the middle, we have a convolutional block, a
+[00:14:03] state update, a readout, and a gated norm.
+[00:14:07] All four of those blocks go onto
+[00:14:09] the scalar and the vector engine.
+[00:14:11] The reason this is important is because now, in
+[00:14:14] order to optimize a Mamba 2D code layer, you can't
+[00:14:17] just make sure that the tensor engine is filled.
+[00:14:19] You have to make sure that the scalar engine and the
+[00:14:21] vector engine are also filled, and more importantly,
+[00:14:24] you have to make sure that all three engines have
+[00:14:26] significant amount of overlap to make sure that
+[00:14:28] the utilization for all three engines is quite high.
+[00:14:35] Now, this brings me to my favorite
+[00:14:37] part about working on Tranium.
+[00:14:43] I truly love working with a Tranium profiler.
+[00:14:45] I think it's one of the most detailed
+[00:14:47] pieces of information you can find out there
+[00:14:49] about what's going on on your hardware.
+[00:14:51] It gives you this event -based view with a timeline
+[00:14:54] that's really informative and high fidelity.
+[00:14:57] You have each of these events mapped onto whatever
+[00:15:00] engine they were on. So you have the tensor
+[00:15:02] engine, the vector engine, scalar engine, GP SIMD
+[00:15:04] engine, and the DMA engine, as I was mentioning.
+[00:15:08] And what's really interesting here is that this
+[00:15:10] is not all the information that the profiler
+[00:15:12] provides. The profiler provides a lot more
+[00:15:14] information. I just wanted to show this because
+[00:15:16] this is what I spend most of my time looking at.
+[00:15:22] Also, you can notice that this is not a
+[00:15:25] particularly well-optimized kernel at this point. You
+[00:15:28] can see that there are these bubbles, right?
+[00:15:30] There are portions where the
+[00:15:31] vector engine is super busy,
+[00:15:33] and then the scalar engine and the
+[00:15:36] tensor engine are entirely free.
+[00:15:38] There are other portions where the scalar
+[00:15:41] engine is super busy, and the tensor
+[00:15:42] and the vector engine are entirely free.
+[00:15:44] This is obviously bad for performance because we
+[00:15:47] want to have as few bubbles as possible. We want to
+[00:15:50] maximize overlap between these engines so we can
+[00:15:52] ensure high utilization of each of these engines.
+[00:15:55] And the way we do that is using KernelFusion.
+[00:15:59] KernelFusion is a popular technique for
+[00:16:01] optimization across different hardware.
+[00:16:04] And the reason for that is that it inherently
+[00:16:06] removes some amount of memory movement.
+[00:16:09] Let me explain using the same
+[00:16:11] example with a Mamba 2 decode layer.
+[00:16:13] They're the same blocks I was talking about earlier.
+[00:16:16] We have the input projection, the con block,
+[00:16:18] the state update, the norm, and the apt projection.
+[00:16:21] If we place each of these in their own kernel,
+[00:16:24] then that means that we will be writing to the
+[00:16:27] HPM at each kernel boundary, and then we'll be
+[00:16:29] reading from the HPM. And this is the activation
+[00:16:32] being written to the HPM and read from the HPM.
+[00:16:35] This obviously adds a certain amount of memory
+[00:16:37] movement that can be removed if you just
+[00:16:40] fused this entire layer into a single kernel.
+[00:16:43] This means that you would hold the activations on
+[00:16:47] chip, which means in case of Tranium, that would
+[00:16:50] be the SBuff, and you would just be able to use
+[00:16:53] the activation from the SBuff in the next block.
+[00:16:58] There's a reason that kernel fusion
+[00:17:00] tends to work better on Tranium or is more
+[00:17:03] critical for performance on Tranium,
+[00:17:05] And that is that Tranium has a pretty large
+[00:17:08] S-buffer, a pretty large on-chip memory.
+[00:17:10] This means that there is a significant amount of
+[00:17:13] opportunity to overlap these different blocks as well.
+[00:17:17] If we don't do kernel fusion, this is
+[00:17:21] probably what our profile looks like.
+[00:17:24] We see the input projection happening, then we
+[00:17:27] see the conv-block happening with the state
+[00:17:28] update and so on and so forth. But the input
+[00:17:31] projection and the conv-block are entirely
+[00:17:33] sequential. There is no overlap between those two.
+[00:17:37] This is happening even though the input
+[00:17:40] projection does not fully utilize the on-chip
+[00:17:42] memory. We're only using, let's say, 50% of the
+[00:17:45] on-chip memory during the input projection.
+[00:17:48] If we were to fuse all these different kernels into
+[00:17:53] a single kernel, we would see that we can pre-fetch
+[00:17:57] the weights that we need for the convolutional
+[00:17:59] block into that unused on -chip memory, and that way
+[00:18:03] we can speed up the entire engine. This is an example
+[00:18:06] just for the DMA engine, but you could do the same
+[00:18:08] thing for the compute engines. So now the compute
+[00:18:10] engines could also be overlapped more effectively.
+[00:18:14] This has been a critical idea for us
+[00:18:16] while we have been optimizing on Trinium.
+[00:18:18] But along with that, we've also spent
+[00:18:20] a lot of time on figuring out what exactly
+[00:18:23] layouts work best for our kernels.
+[00:18:25] And with both of those approaches, we've been able
+[00:18:28] to improve our Mamba 2 layer performance by up to 6x.
+[00:18:32] And as you can see, this is
+[00:18:33] especially true at higher batch sizes.
+[00:18:37] And these ideas aren't actually
+[00:18:39] just limited to Mamba 2.
+[00:18:40] Our models use a lot of different layers, and
+[00:18:43] we've been able to extrapolate these ideas to all
+[00:18:45] of those layers, and overall we've been able
+[00:18:48] to improve our Sonic TTS model by up to 4 to 5x.
+[00:18:53] This is really important because our customers really
+[00:18:56] care about the latency and the speed of the models.
+[00:18:59] they lead to real tangible differences in the customer
+[00:19:02] outcomes a faster model often leads to higher containment
+[00:19:06] rates for call center customers they also lead to
+[00:19:09] higher task completion rates that's all I have for you
+[00:19:13] guys today if you guys want to use our TTS and STT models
+[00:19:16] feel free to use the first link and if you guys want
+[00:19:18] to see them in action feel free to set up your own
+[00:19:20] voice agent with the second link thank you so much I'm
+[00:19:27] really excited to see what that 6x speed up and cost
+[00:19:31] efficiencies customers of sonic are going to be able to
+[00:19:34] experience so next up we have quinton um anthony from
+[00:19:38] he's the cto of zyphra which is both the neil lab and
+[00:19:42] a neocloud quinton leads the team optimizing novel
+[00:19:45] model architectures on heterogeneous hardware so without
+[00:19:49] further ado quinton thank you cameron this is my
+[00:19:54] clicker let me test it out uh yeah great I assume everyone
+[00:19:57] can hear me okay? So I'm just going to get started.
+[00:20:00] So as the intro mentioned, so I'm Quinton Anthony,
+[00:20:03] so I'm the CTO of Zyphra, and today I'll be
+[00:20:04] talking about the hardware and software co-design
+[00:20:06] of both training and inference on Trinium 2.
+[00:20:10] So let me go to the next one. So what is Zyphra?
+[00:20:13] So Zyphra, maybe the heady description is that
+[00:20:15] we're a full stack open super intelligence company.
+[00:20:17] We're trying to solve multimodal super
+[00:20:19] intelligence, but sorry, but right now you can think of
+[00:20:22] us as both a NeoLab and as more of a NeoCloud.
+[00:20:25] So NeoLab in that we pre -train our own models from
+[00:20:28] scratch. So we have an 8 billion and a 74 billion parameter
+[00:20:31] model finished up. We're working on a 1T right now,
+[00:20:34] trying to reach the frontier.
+[00:20:36] So we sell intelligence by partnering with other
+[00:20:38] companies, like creating custom models, basically.
+[00:20:41] Secondly, we also sell tokens. So we're an inference
+[00:20:43] cloud. We serve some of the leading open source
+[00:20:46] models like GLM, DeepSeq, and Kimmy, and so on. And
+[00:20:49] we serve these on heterogeneous silicon. So we're
+[00:20:51] trying to put the best model on the best silicon that
+[00:20:53] we can, do these mappings so that we can provide
+[00:20:55] the best performance per dollar for our customers.
+[00:20:58] And lastly, we're a neocloud. So
+[00:21:00] we're doing heterogeneous compute.
+[00:21:02] And the thought here is that we can kind of monetize
+[00:21:04] our ability that, like, we are our own users, right?
+[00:21:07] We're an inference cloud. We're a training cloud.
+[00:21:09] And so, therefore, we can, like, provide compute
+[00:21:12] as best to our customers. Like, we understand their
+[00:21:14] requirements and their needs, and we can sell
+[00:21:15] good compute. So these three layers of the stack.
+[00:21:19] but I'll be talking today about since we're trying to
+[00:21:22] train models and serve inference we're designing and co
+[00:21:25] -designing parallelism schemes and kernels and so on
+[00:21:28] on the Trinium 2 hardware to ensure that it can serve
+[00:21:31] our workloads as best as it can so on this we have two
+[00:21:34] workloads we are training an 82 billion parameter mixture
+[00:21:38] of experts model and then we're also serving a GPT
+[00:21:40] OSS 120b very similar architectures between the two
+[00:21:43] just kind of as a test bed to kind of get ready and get
+[00:21:45] moving. The goal here is that every layer of the software
+[00:21:49] stack should be bottlenecked by hardware only. So
+[00:21:52] if you're on roofline, you're great. If it's not on
+[00:21:54] roofline, we're trying to improve software to get onto the
+[00:21:56] roofline. So that's kind of the setup here. So let's
+[00:21:58] discuss our workloads operations for this model that
+[00:22:01] we're training and as well as this model that we're
+[00:22:03] inferencing and discuss how we optimize it for Tranium 2.
+[00:22:06] So a little bit of background, this is
+[00:22:08] going to be kind of repeated from what's
+[00:22:09] already been discussed on Tranium 2 hardware,
+[00:22:12] but Tranium chips are a bit different from say GPUs.
+[00:22:15] So on GPUs all of your silicon and everything else is
+[00:22:18] spent on doing matrix multiplications on tensor cores
+[00:22:21] as fast as possible. So all of model co-design in
+[00:22:25] most cases is trying to spend all of your time in matrix
+[00:22:27] multiplications, force it into a matrix multiplication,
+[00:22:29] whereas on Tranium it's a bit different. So your
+[00:22:31] silicon is proportionally a bit more evenly split
+[00:22:34] across scalar engines and vector engines and DMA engines
+[00:22:38] and such as well as some of these cores that are
+[00:22:40] specialized for say communication. So like these CC
+[00:22:42] cores for collective, for example, are spent on
+[00:22:45] communication so that you're not like forcing your communication
+[00:22:48] onto those expensive tensor cores, for example.
+[00:22:52] So my work as co-designer is more on keeping all
+[00:22:56] of these different engines active at every
+[00:22:57] compute step. It's kind of compute-compute overlap.
+[00:23:00] One good example of this is distributed attention
+[00:23:02] in this first example. So one might say, for
+[00:23:05] example, load the next tile of attention with my DMA
+[00:23:07] engine at the same time that I'm running a QK
+[00:23:10] transpose matrix multiplication on my tensor engine,
+[00:23:12] and then I'm also overlapping the all-gatherer
+[00:23:14] of my different KVs at the same time. So trying to
+[00:23:17] keep all of these active is top of mind for me.
+[00:23:20] Secondly, we're doing parallelism. So these models are
+[00:23:22] too big to fit on a single chip. They have to go span
+[00:23:24] multiple chips. And each node, instead of using
+[00:23:27] switches, has a torus mesh instead. So if I'm doing like
+[00:23:32] an all-to-all communication across all these different
+[00:23:35] chips, then there's going to be a lot of different
+[00:23:36] hops. So trying to change and modify my parallelism scheme
+[00:23:40] so that they're more amenable to this sort of setup
+[00:23:42] is top of mind, and I'll talk about it a lot today.
+[00:23:44] So now that we understand the hardware a
+[00:23:47] little bit more and how we think about it,
+[00:23:49] let's understand the problem a little bit. So
+[00:23:50] all of these are mixture of experts models.
+[00:23:52] And for those unfamiliar,
+[00:23:54] a mixture of experts is trying to create these sort
+[00:23:57] of expert sub-networks that are specialized in some
+[00:24:00] domain. So let's say we have an input token and it's
+[00:24:03] sent to a router. Let's say that token is a plus symbol.
+[00:24:05] and we have these four experts so maybe expert zero
+[00:24:09] and expert two are the arithmetic expert and calculus
+[00:24:12] expert for example then the plus token is going to
+[00:24:15] be sent to both of them by the router and that will
+[00:24:18] require a dispatch all to all so you're going to do some
+[00:24:20] communication there to get to like to sort of shuffle
+[00:24:24] the tokens to their destination experts and then
+[00:24:27] you're going to combine their outputs back into a final
+[00:24:30] output for the layer so as these models grow, these
+[00:24:33] experts are going to span a lot of different chips.
+[00:24:36] And when they're spanning different chips,
+[00:24:37] we're going to spend a lot of time on
+[00:24:38] communication. That all -to-all communication needs
+[00:24:41] to be handled on the Taurus network that
+[00:24:44] we have. So how do we do this sort of thing?
+[00:24:46] So let's do, this would be our setup. So we have 64
+[00:24:50] experts and we have 64 logical neuron cores. So maybe
+[00:24:54] we would set up our experts like this. So maybe
+[00:24:56] that plus symbol is being routed to expert 38 and
+[00:24:59] expert 13. So you're going to be doing a lot of
+[00:25:01] communication between those two chips with a lot of hops.
+[00:25:03] So this all-to-all is going to be a lot less
+[00:25:06] bandwidth than say an all -gather on my node. So how do
+[00:25:09] I handle this? Three main strategies is what
+[00:25:12] we're going with. So first off is affinity placement.
+[00:25:15] So it tends to be that most of my math tokens
+[00:25:18] are going to be going to the arithmetic and the
+[00:25:20] calculus experts, right? So I should probably place
+[00:25:21] them closer together. So that's expert affinity.
+[00:25:24] How do I place my experts for expert parallelism?
+[00:25:26] Another one is overlapping with compute. So how do I
+[00:25:29] just hide that communication entirely. I have these
+[00:25:30] individual CC cores on my chip and separate DMA
+[00:25:34] engines. I should try and overlap them with the compute.
+[00:25:37] Lastly is trying to compress. This is
+[00:25:39] doing on-the-fly compression of my buffers
+[00:25:42] before I send them over the network.
+[00:25:44] So let me get into those one at a time. So first off,
+[00:25:46] affinity. Remember I mentioned earlier this plus
+[00:25:48] token that I keep talking about. So let's say it's
+[00:25:50] constantly being sent to chip 3 and chip 9 separately.
+[00:25:54] I look at the expert routing statistics for my model
+[00:25:58] over many different distributions. So I record all
+[00:26:00] of the different routing decisions that are made for
+[00:26:03] a bunch of different representative distributions.
+[00:26:04] And then I place my experts for expert
+[00:26:06] parallelism so that tokens that tend to route
+[00:26:09] together, those experts stay on the same, they
+[00:26:12] reside on the same chip so that I can now batch
+[00:26:14] the same message just once instead of twice.
+[00:26:17] And ideally, the token, the proper
+[00:26:20] token is already on the right chip so
+[00:26:22] I don't have to communicate at all.
+[00:26:23] So this is the first thing, very much a free
+[00:26:25] win, but recording the expert statistics for all
+[00:26:27] of my checkpoints when training, or if I'm
+[00:26:29] doing inference for representative workloads like
+[00:26:31] Agent X, placing those experts intelligently
+[00:26:34] is a very important solution that we're doing.
+[00:26:37] So secondly is overlap.
+[00:26:39] So typically one would have separate operations.
+[00:26:43] So the DMA engine will dispatch tokens to
+[00:26:46] their experts, and then we'll do the expert
+[00:26:47] MLP, and then we'll combine again on the DMA
+[00:26:50] engine. We'll do this sort of flip-flop thing.
+[00:26:51] None of this is overlapped, and a lot of engines are
+[00:26:54] sitting idle, which is bad. So instead one can move
+[00:26:58] towards this by chunking. So I chunk the input batch maybe
+[00:27:03] across the sequence and then each one of the DMA engines
+[00:27:05] is only moving a small portion of the sequence and
+[00:27:08] each of my tensor engines is only computing matrix
+[00:27:11] multiplications over a small portion. So doing this is
+[00:27:13] nice like I have some overlap for example but there's
+[00:27:16] still bubbles in my pipeline so I combine this chunking
+[00:27:19] along with dual batch overlap. So this would be the
+[00:27:21] third, the final entry leaf. So I combine number two and
+[00:27:24] number three here so that I can overlap all of my
+[00:27:27] communication with all of my computation as best as I can.
+[00:27:30] And this is what we do here. So one batch will
+[00:27:32] be doing computation, the other one will be doing
+[00:27:33] communication, and then they flip. And we flip
+[00:27:35] back and forth between those two over and over.
+[00:27:39] Another one is that since we kind of leave no stone
+[00:27:43] unturned is kind of what we're trying to do. So
+[00:27:44] the Neuron Collective communication library had
+[00:27:47] an issue where packets were too large. So you
+[00:27:51] sometimes have these inopportune moments where you have
+[00:27:53] a really large collective packet and then you
+[00:27:55] have to do a weight load, this green W right here.
+[00:27:57] And if you are trying to do the gems, the matrix
+[00:28:01] multiplications that require those weights to be loaded,
+[00:28:03] then you might have really large bubbles. So we had
+[00:28:06] to go into the neuron communication library and
+[00:28:08] modify the packet sizes, change the pipelining algorithms
+[00:28:11] for say all-to-all and all-gather and all-reduced
+[00:28:13] and these other collectives. So they use shorter
+[00:28:16] packets but still pipeline within themselves. This is
+[00:28:19] another modification that gave us a lot of speed up.
+[00:28:21] So I mentioned earlier that we do on-the-fly compression.
+[00:28:24] So these tokens and expert outputs that we're
+[00:28:28] sending across the network are sometimes not sensitive
+[00:28:30] enough to require, say, a BF-16 data type to represent
+[00:28:34] them. You can get away with smaller ones. So we worked
+[00:28:37] to create kind of a poor man style like micro scaling
+[00:28:39] where we have a bunch of int8 values in some chunk,
+[00:28:42] and then we have an FP32 -like scale factor for each
+[00:28:44] chunk. And then you only send across the network those
+[00:28:47] compressed bytes, and then you decompress at the output,
+[00:28:50] or at the destination, sorry, the receiver core.
+[00:28:53] This spends a little extra compute to quantize and then
+[00:28:56] dequantize the receiver, but it saves us a lot of
+[00:28:58] bandwidth across the network. So this, as a reminder,
+[00:29:02] these three items are really important of overlapping,
+[00:29:05] compressing before you move anything across the network
+[00:29:08] and then affinity so that everything is like the any
+[00:29:10] communication you're doing is already close if you
+[00:29:13] can make it okay so we did some more work so algorithmically
+[00:29:17] we weren't really satisfied with the parallelism
+[00:29:19] seams that we had to choose from so you could do tensor
+[00:29:21] parallelism where you split weights across different
+[00:29:24] cores like maybe a different attention head per core
+[00:29:26] if you have four cores four attention heads each one
+[00:29:28] gets a separate head but unfortunately the sequences
+[00:29:31] get really long nowadays people like they want agentic
+[00:29:33] coding they want entire code bases being placed in so
+[00:29:36] the the token memory is actually very expensive so you
+[00:29:39] could do sequence parallelism or sp instead so now you
+[00:29:42] shard the tokens across different cores but this
+[00:29:45] without tp now the weights are spending a lot of hbm of
+[00:29:49] your cores so you could do tp and sp together on like a
+[00:29:53] 2d axis for example but the issue here is that there's
+[00:29:55] a lot of replication so for example you can see
+[00:29:57] attention head one is on both core zero and core too. I
+[00:30:01] don't like this replication. I'm also doing now half
+[00:30:03] because I have a 2D axis, only half the weights instead of
+[00:30:06] a quarter of the weights, and same thing for tokens.
+[00:30:09] So instead we came up with TSP, which is a
+[00:30:12] new kind of parallelism scheme that we're
+[00:30:13] pushing, where we sort of collapse that 2D
+[00:30:16] mesh onto a single axis, single dimension.
+[00:30:20] So now every single core gets only a single shard
+[00:30:23] of both the weights and the sequence. The cost
+[00:30:25] of this is that it has more communication. That
+[00:30:28] more communication, though, can mostly be overlapped
+[00:30:30] because it's mostly spent on weight shards
+[00:30:32] instead of sequence shards. So you can overlap most
+[00:30:35] of this additional communication with compute.
+[00:30:38] So all of our parallelism for the attention
+[00:30:40] blocks is with TSP, whereas all of the expert
+[00:30:43] parallelism is all done with EP, with alt-to
+[00:30:46] -als that I mentioned before. So TSP on the
+[00:30:48] attention block and EP on the expert blocks.
+[00:30:52] Okay, I'll skip over this one a little bit for time
+[00:30:54] reasons, but essentially same sort of deal, where
+[00:30:57] you're trying to keep all of the different engines
+[00:30:59] active every single clock cycle on a Tranium chip.
+[00:31:03] One minor note I'll mention here is that removing
+[00:31:06] engines actually is quite useful. So if you can get
+[00:31:09] the vector engine off of the path, that saves us
+[00:31:11] a lot of power, which I'll talk about in a little
+[00:31:13] bit. Power savings are become quite important once
+[00:31:16] you start maximizing the chip as much as you can.
+[00:31:19] Okay, so when you're actually
+[00:31:21] training, you're using optimizers.
+[00:31:24] Optimizers sort of tell you which direction you
+[00:31:26] take your next step in. So that's most accurate.
+[00:31:29] The problem with optimizers is nowadays they use a lot
+[00:31:33] of flops. They use a lot of compute to make that
+[00:31:35] decision as accurate as possible. That extra compute and
+[00:31:39] memory is split across all of your data parallel ranks.
+[00:31:42] And the communication of that splitting
+[00:31:44] is quite expensive. And again, we want
+[00:31:46] to reduce our communication expense.
+[00:31:48] So to do this, we kind of pulled out our old dynamic
+[00:31:51] programming textbooks and we use a knapsack algorithm
+[00:31:54] to instead place boundaries of our parameters
+[00:31:58] so that you don't have to communicate them at all.
+[00:32:01] So, for example, rank zero, this first chip will
+[00:32:03] just have the Q tensor and a KV we batch together. The
+[00:32:06] issue here that I'm trying to show is you have a
+[00:32:08] slight amount of a load imbalance in some cases. So
+[00:32:11] making sure that all of the different chips get an
+[00:32:13] equal slice of parameters is quite challenging. But
+[00:32:15] overall, if you can pull off this communication
+[00:32:17] -free scheme, quite a lot of speed-ups in terms of
+[00:32:20] cross-node communication. This is how we're able to
+[00:32:22] scale across many nodes so we can train efficiently.
+[00:32:27] Okay, so all of this together, what does it give you?
+[00:32:29] So the Megatron baseline that we started with on
+[00:32:32] Tranium had quite a long iteration time, about 7 seconds
+[00:32:34] per iteration. We were able to bring this down
+[00:32:36] quite a bit to about 1.3 to 1.5 seconds per iteration.
+[00:32:40] The reason there's a gap in these two separate ones
+[00:32:42] is the clock and power throttling. So it's kind
+[00:32:46] of a point of pride, but once you have every single
+[00:32:48] engine active, every single clock cycle, you
+[00:32:51] reach your board power limit. So you have to measure
+[00:32:54] both of these. You kind of peter off into this
+[00:32:56] final steady state iteration time, and we wanted to
+[00:32:59] show both. Speed of light would be just like if
+[00:33:01] every single engine was not throttled and operating
+[00:33:04] maximally, that would be the iteration time you
+[00:33:06] would be able to achieve. So we're quite close and
+[00:33:08] we're quite happy with this iteration time for us.
+[00:33:11] For those of you who think an MFU, the
+[00:33:13] peak clock would be about 47% MFU. And then
+[00:33:16] at steady state clock, once it peters off
+[00:33:18] a little bit, about 40% MFU on the chip.
+[00:33:22] Okay, this leads me to a slight aside.
+[00:33:24] So as I mentioned, power becomes very
+[00:33:26] important to those of us optimizing.
+[00:33:28] So we hit a wall around like 35% MFU or so, I believe,
+[00:33:32] where everything was just being throttled. So we
+[00:33:34] were using all the engines, every clock cycle, and
+[00:33:35] everything was throttling down. So actually that last
+[00:33:37] 5% or so was spent making things more efficient.
+[00:33:40] So batching together any communication calls, like
+[00:33:43] for example, if you're trying to pull anything from
+[00:33:45] HBM, you have to pull an entire page, right? You can't
+[00:33:48] just pull a single value. So I'm trying to improve
+[00:33:52] our memory layouts, trying to improve just a single
+[00:33:55] launch for every single kernel, for every single
+[00:33:57] engine, just kind of pare down as much as possible.
+[00:33:59] It's also like on the attention slide, I briefly
+[00:34:02] showed that we removed work from the vector engine so
+[00:34:04] that we no longer have to use it at that step. So
+[00:34:06] trying to like selectively use power intelligently
+[00:34:09] is very important on training him and on
+[00:34:12] any chip in general. You often have more
+[00:34:13] silicon than you have power to supply.
+[00:34:16] You need to be intelligent
+[00:34:17] about how you use those jewels.
+[00:34:19] Okay, so I talked a lot about training.
+[00:34:22] I'll talk a little bit about inference. I
+[00:34:23] don't have a ton of time for it, but similar
+[00:34:26] story. So similar optimizations, TSP on the
+[00:34:28] attention block and then expert parallelism
+[00:34:30] with affinity and such on the expert block.
+[00:34:33] trying to our low concurrency results are getting
+[00:34:36] closer to speed of light but not quite there
+[00:34:38] and then on high concurrency sort of throughput cases
+[00:34:42] we're trying to reduce ultimately our cost as you
+[00:34:44] can see on the right figure our baseline versus what
+[00:34:46] we're at right now in terms of what we can deliver
+[00:34:49] and that's all I have so in summary Tranium 2 like
+[00:34:53] any system they make trade -offs there's no like good
+[00:34:55] or bad hardware it's just different trade-offs of
+[00:34:57] silicon so we should understand those trade-offs and
+[00:34:59] work ground up to find the best sort of setup and
+[00:35:01] stack in order to serve or train on training too
+[00:35:03] specifically since proportionally more silicon is spread
+[00:35:06] across you need to keep everything busy and then you
+[00:35:08] need to worry about power there's some papers we did
+[00:35:11] all of this open source so people can take a look
+[00:35:12] if they're interested and you should join us if you
+[00:35:14] like this kind of thing that's all for me though thanks
+[00:35:18] I know you were speeding up at the end there but
+[00:35:21] I think it was really fascinating talk okay so I hope
+[00:35:25] everyone's enjoying so far Next up, I have Young,
+[00:35:28] who develops automatic speech models at Salesforce.
+[00:35:32] And so he's going to tell us about how
+[00:35:34] they're utilizing Tranium to accelerate
+[00:35:36] their models. Thank you so much.
+[00:35:46] Thank you.
+[00:35:48] Good afternoon.
+[00:35:49] My name is Young.
+[00:35:51] I'm an applied scientist in Mission
+[00:35:54] Force Sovereign AI team at Salesforce.
+[00:35:59] So today, I'll cover who we are and the challenge
+[00:36:05] we faced and how Tranium helped and what's next.
+[00:36:15] Oh, okay. So our team helps governments and enterprises
+[00:36:20] build and own and operate AI for their most sensitive
+[00:36:25] workloads. And we build first-party models and fine
+[00:36:31] -tune them for specialized domains where general-purpose
+[00:36:38] frontier models fall short or cannot be deployed.
+[00:36:45] And speech is one of those areas.
+[00:36:55] So our team builds speech recognition models that
+[00:36:59] turn what someone says into an accurate text.
+[00:37:03] And that text matters because
+[00:37:06] everything after it depends on the text.
+[00:37:10] So the example is dictated Slack message and
+[00:37:15] meeting summary and maybe an instruction to an AI.
+[00:37:19] If the transcript is incorrect, then everything
+[00:37:23] built on top of it is also incorrect.
+[00:37:28] And the accuracy at work is harder than it sounds.
+[00:37:34] Speech in workplace is full of product names,
+[00:37:39] acronyms, and colleagues' names and numbers.
+[00:37:45] So the people speak in every kind of
+[00:37:49] accent and also in every kind of room.
+[00:37:58] And our team builds and fine-tunes
+[00:38:02] speech models for exactly those use cases
+[00:38:05] across Salesforce and our customers.
+[00:38:18] Okay, sorry.
+[00:38:19] Yeah, this thing is... Yeah, sorry.
+[00:38:24] So SlackBot voice is one example.
+[00:38:28] So with SlackBot voice, instead of
+[00:38:31] typing, you can speak to a Slack bot.
+[00:38:37] And our team has been developing an in-house
+[00:38:41] speech model to power voice interface for Slack.
+[00:38:48] And there was the challenge. so the model accuracy
+[00:38:53] is essential but for the voice interface to feel
+[00:38:57] natural the responsiveness matters just as much
+[00:39:00] because no one wants to finish speaking and wait for
+[00:39:05] the system to generate the dictation and making
+[00:39:12] a model larger is one lever to increase the accuracy,
+[00:39:16] but the responsiveness pulls the opposite way.
+[00:39:20] Larger models are slower and for voice
+[00:39:24] every delay hurts the user experience.
+[00:39:29] Furthermore, we had to serve our model reliably
+[00:39:35] at the slack scale. So that meant an
+[00:39:38] increased model capacity without sacrificing the
+[00:39:42] speed or or making it too expensive to serve.
+[00:39:50] So that's where the Tranium came in.
+[00:39:54] We partnered with the AWS Tranium team to
+[00:39:58] optimize our model inference in Tranium.
+[00:40:02] And together, we were able to triple our model size
+[00:40:06] and still reduce the latency even further.
+[00:40:10] So the result is a more capable, more
+[00:40:14] intelligent speech model that is faster to
+[00:40:18] support natural voice interface and efficient
+[00:40:21] enough to serve at enterprise scale.
+[00:40:27] And more recently, we took the next step.
+[00:40:32] So we released SOV Transcribe 1. This is a
+[00:40:37] speech open-weight model under Apache license.
+[00:40:43] And this is our most powerful speech model yet.
+[00:40:47] And this ranks number one open-weight speech
+[00:40:51] model in artificial analysis leaderboard.
+[00:40:58] SOV Transcribe 1 pairs the Whisper encoder with
+[00:41:02] the Gemma 4 decoder. The decoder is large with 26
+[00:41:08] billion parameter and 4 billion active parameters.
+[00:41:12] So serving a model this large at
+[00:41:15] scale and fast is a real challenge.
+[00:41:21] So we are partnering with the AWS Tranium team again
+[00:41:26] to optimize SOV transcribe serving on the Tranium
+[00:41:32] chip. This is a great example of what the partnership
+[00:41:36] made possible, combining the Salesforce innovation
+[00:41:40] with the AWS infrastructure to turn advanced AI
+[00:41:44] into experience that people can use in everyday work.
+[00:41:52] Before I close, I'd like to highlight
+[00:41:55] a recent announcement. So Salesforce just
+[00:41:59] announced the Mission Force Foundry.
+[00:42:04] This is the platform where governments
+[00:42:07] and enterprises to build and control their
+[00:42:13] AI inside their own security boundary.
+[00:42:17] And this lets you train your model, serve your model,
+[00:42:24] and build a custom agent, build applications,
+[00:42:28] and connect to your data where it already lives.
+[00:42:32] To find more, please visit
+[00:42:35] salesforce.com slash government.
+[00:42:37] Thank you.
+[00:42:43] Thank you so much, Young.
+[00:42:45] I'm really excited to see these new models
+[00:42:48] operating really efficiently on Tranium and then
+[00:42:51] speeding up my Slack communications as well.
+[00:42:53] All right, to round us out on our
+[00:42:56] panel today, I have our next presenter
+[00:42:59] is Joe. He's co -founder of Luminol,
+[00:43:04] an inference cloud that runs AI models across
+[00:43:07] accelerators using its own compiler and
+[00:43:10] inference stack. We've been working very closely
+[00:43:13] with them, and so without further ado, Joe.
+[00:43:20] All right, thank you.
+[00:43:22] All right, so hi, I am Joe.
+[00:43:25] I'm one of the co-founders here at Luminal and at
+[00:43:28] Luminal basically we are a compiler company which is a
+[00:43:31] pretty uncommon thing they basically what we realized
+[00:43:36] early on actually this is our agenda we were going to
+[00:43:40] talk about the background of the company kind of why
+[00:43:42] we bet big on compilers and why we think compilers are
+[00:43:45] very important for the future especially on platforms
+[00:43:48] like Tranium why we chose to work with Annapurna on
+[00:43:52] Tranium and why we think There's a very unique opportunity
+[00:43:55] here, especially for a compiler-based approach.
+[00:43:58] And then how we actually use Tranium on Luminal
+[00:44:01] Cloud, how we serve trillions of tokens a day on cloud
+[00:44:04] and with Tranium across a number of different model
+[00:44:08] architectures and kind of the results that we
+[00:44:10] have gotten doing that and the cost advantages and the
+[00:44:13] advantages to our customers that we can deliver.
+[00:44:16] And so Luminal basically began as a open source
+[00:44:20] compiler with an open source community where it was
+[00:44:24] basically asking the question, well, it's very hard
+[00:44:27] to hit roofline on even GPUs. And so, you know,
+[00:44:31] AI models are very intensive. Inference is becoming
+[00:44:34] a very important part of the future. And how do
+[00:44:37] we actually go from a model code that's fairly easy
+[00:44:41] to write, so generally in PyTorch, and automatically
+[00:44:45] generate an implementation for a given back
+[00:44:47] end that gets you as close to roofline as possible.
+[00:44:51] And so, you know, we basically took this very different
+[00:44:54] approach to compilation where we bet really big on
+[00:44:57] compile time search and long compile times where, you
+[00:45:01] know, we realized we're fortunate enough to be in an
+[00:45:03] industry where people don't actually care about compile
+[00:45:05] times. And so if you can get very good utilization,
+[00:45:08] you can take quite a while to compile. And that lets
+[00:45:12] you do a lot of different interesting techniques that
+[00:45:14] you can't normally do in an ordinary compiler stack.
+[00:45:18] And so we started out open source. We started out
+[00:45:21] targeting Macs and NVIDIA GPUs initially. And
+[00:45:26] we grew an open source community around that. And
+[00:45:28] people started using this as part of their
+[00:45:30] business on compute that they already were renting.
+[00:45:32] And what we realized here is this is a very
+[00:45:35] commercially valuable thing to do. And there's a way to
+[00:45:37] actually structure a business model around a compiler
+[00:45:40] that delivers both really good results and you
+[00:45:43] know really good business also without undermining
+[00:45:45] the core open source nature of our project and so
+[00:45:50] we formed a company to monetize compiler technology
+[00:45:54] and realized that by owning the hosting layer we
+[00:45:58] can make a very sustainable good business we can
+[00:46:00] deliver the best inference cloud on earth because
+[00:46:03] of our underlying efficiency and our ability to run
+[00:46:06] on alternative non-standard hardware. So we can
+[00:46:09] deliver better performance, we can deliver cheaper
+[00:46:13] inference, and we can go and do that across a
+[00:46:16] number of model architectures where there does
+[00:46:18] not exist an already pre-optimized solution.
+[00:46:22] And so currently
+[00:46:24] Luminal Cloud serves like three between three
+[00:46:27] and four trillion tokens a day, that number
+[00:46:29] is growing every day, and you know on foundation
+[00:46:32] open source models and on diffusion models,
+[00:46:36] which I'll talk about a little bit later.
+[00:46:38] We even do protein folding models. And so one of the
+[00:46:41] really big, nice aspects of doing a general purpose
+[00:46:44] compiler is that we don't really need to limit ourselves
+[00:46:47] to certain types of model architectures. And so I like
+[00:46:50] to call us, you know, PyTorch complete, so to speak,
+[00:46:52] meaning that if you can
+[00:46:53] represent your model in PyTorch,
+[00:46:55] we integrate right in with
+[00:46:57] PyTorch and we can compile it.
+[00:46:58] And so you kind of see on the slide here that
+[00:47:01] we have very, very good attractive prices.
+[00:47:04] because we're able to get such a very high throughput
+[00:47:07] on platforms like Tranium, including Tranium.
+[00:47:10] We have our four big platforms that
+[00:47:13] we use on the slide there. We started
+[00:47:17] out on NVIDIA, and we also did AMD.
+[00:47:20] We worked early with a startup called Positron,
+[00:47:23] and we're most excited about Tranium, and
+[00:47:25] we're scaling up the fastest on Tranium, because
+[00:47:28] that's where we see the biggest opportunity.
+[00:47:31] And so, yeah, like I said, we ingest PyTorch. We are
+[00:47:35] a Torch Compile backend. And so if you can represent
+[00:47:38] your model in PyTorch, we integrate with the Torch
+[00:47:42] Neuron toolkit. And so you basically write your model
+[00:47:45] in PyTorch, you place your tensors on the Tranium devices
+[00:47:48] using the Torch Neuron toolkit, and then you pass
+[00:47:53] your model in through Torch Compile, you specify the
+[00:47:56] luminal backend and then we're off to the races and
+[00:47:59] we go and handle everything that is executable between
+[00:48:02] the input tensors distributed on devices and the
+[00:48:05] output tensors distributed on devices as long as you
+[00:48:07] specify those mappings you can you can let us go and so
+[00:48:12] we generally target tranium 2s tranium 3s and tranium
+[00:48:16] 3 ultra servers there's very interesting economic
+[00:48:19] things that we can do especially with the ultra servers
+[00:48:21] but we're very excited about the the tranium roadmap
+[00:48:24] Tranium 2 was the first platform that we targeted
+[00:48:27] and we have very compelling results on that.
+[00:48:30] And then Tranium 3 even more so.
+[00:48:34] And so kind of peeling back the curtain a little
+[00:48:37] bit of why our compiler is different, why we
+[00:48:40] think there's a really interesting opportunity here,
+[00:48:42] and why traditional compilers have tried to
+[00:48:46] and not really came through with delivering on the
+[00:48:49] full vision of hitting roofline automatically.
+[00:48:51] So basically, when we go from PyTorch, we initially
+[00:48:55] start out with basically a PyTorch A10 IR graph. It's
+[00:48:58] essentially PyTorch's representation of a given model.
+[00:49:01] And what we do immediately is we translate that
+[00:49:04] into our logical intermediate representation.
+[00:49:07] And so basically, this represents the math of the
+[00:49:10] model logically without specifying anything about
+[00:49:13] implementation. It's a very reduced instruction
+[00:49:15] set, which means that we can represent arbitrary
+[00:49:18] models from PyTorch in under 20 different operations.
+[00:49:21] It's a very, very constrained instruction set.
+[00:49:25] And what that does is it simplifies the life for
+[00:49:27] the rest of the compiler. It means that the rest of
+[00:49:29] the compiler doesn't need to go and think about 2
+[00:49:32] ,000 plus ops, which PyTorch generally likes to use.
+[00:49:36] And it also means that the rest of the compiler, we
+[00:49:38] can start reasoning about things algebraically rather
+[00:49:41] than just purely in terms of implementation details.
+[00:49:44] And so because we don't consider anything about
+[00:49:47] implementation here, we don't consider device placement, we
+[00:49:50] don't consider sharding, we don't consider tensor
+[00:49:53] layouts or anything at this layer, just purely the math
+[00:49:56] and the data movements, it means that we can do very
+[00:49:59] interesting things like take a representation of naive
+[00:50:02] attention through purely automatic rewriting, go and
+[00:50:05] reach a very optimized form of tiled flash attention.
+[00:50:09] And we've done that. And so one of our early
+[00:50:12] kind of claims to fame was that we were able to
+[00:50:14] purely through general purpose rewriting, go
+[00:50:17] from naive attention to a equivalent flash attention
+[00:50:21] to kernel over a year and a half ago now.
+[00:50:26] So, you know, once we have a logical IR represented
+[00:50:30] out here, our next step is we go to a data structure
+[00:50:33] called an e-graph. And so this is broadly based on a
+[00:50:36] technique called equality saturation which we're really
+[00:50:39] big believers in it's a very academic technique it's not
+[00:50:43] very well used yet but I think that's changing over
+[00:50:46] time and we're you know I think the biggest industrial
+[00:50:49] application of equality saturation and so basically
+[00:50:53] on the slide where you see here is an e-graph so
+[00:50:57] essentially what this does is it specifies a dag so a graph
+[00:51:01] a directed acyclic graph specifying an ir and then it
+[00:51:05] actually specifies as many equivalent forms of that
+[00:51:08] graph. And so what it lets us do in a very compact way
+[00:51:12] is store an exponential number of equivalent programs
+[00:51:16] in a linear amount of space, which is really
+[00:51:18] important because once you start defining qualities
+[00:51:21] for a given program, the number of equivalent programs
+[00:51:24] explodes, gets super massive. And so being able to
+[00:51:27] compactly store that to const a lot of these common parts
+[00:51:32] of the graph is very important to us. and so well what
+[00:51:36] what kind of equivalencies do we do we determine I
+[00:51:38] guess what does equivalence even mean well for us it
+[00:51:41] means that you are going to get you know given the inputs
+[00:51:44] you're going to get the same outputs in the specified
+[00:51:46] memory space and depending on the level of precision
+[00:51:49] we have several modes that you can set you can even get
+[00:51:51] bitwise deterministic outputs or you can get you know
+[00:51:54] within some slight tolerance bounds the same outputs
+[00:51:57] and so this lets us explore that space. And then when
+[00:52:02] we actually go and do this rewriting, the types of
+[00:52:04] things we search are instruction orderings, tensor layouts,
+[00:52:08] tensor shardings, engine placement is a really big
+[00:52:11] one, various tiling schemes, and scheduling is, I would
+[00:52:17] say, I would call out like the single biggest and most
+[00:52:19] important thing that we search because it is so vital
+[00:52:22] to get right. You know, as you've seen in former
+[00:52:24] presentations today, the bubbles that that you can incur
+[00:52:28] with bad schedules are killer. And they really kill the
+[00:52:32] total MFU that you're gonna get out of your machine.
+[00:52:34] And so by searching through various equivalent
+[00:52:37] schedules with various weak memory models, where we know
+[00:52:40] that these things, this data will be eventually
+[00:52:42] consistent, but not perhaps immediately consistent, it
+[00:52:45] means that the compiler is free to reorder things
+[00:52:48] in the eGraph and then get to the same output only
+[00:52:51] at the end, at some given synchronization point.
+[00:52:55] And so yeah, that's kind of what we searched through
+[00:52:57] in the eGraph and what we're able to do is go and pull
+[00:53:01] out a bunch of different equivalent programs there and
+[00:53:03] then as long as you're within a time budget you can
+[00:53:06] keep searching and searching and searching and figure
+[00:53:08] out what would run fastest and our cost model for this
+[00:53:11] is not actually a strict formal cost model it's actually
+[00:53:15] the the hardware itself we use hardware in the loop
+[00:53:19] profiling which means that we don't actually have to
+[00:53:21] maintain a cost model our cost model is the most accurate
+[00:53:23] cost model out there, which is the actual machine.
+[00:53:26] So once we do that, we pull out an IR graph out of
+[00:53:29] our quality saturation engine. We actually go and
+[00:53:33] have to, we have to generate an executable. And so
+[00:53:35] we go and we lower that down to instruction streams
+[00:53:37] and an F, and that's what we go and we run on the
+[00:53:40] device. And so we can get a real timing from that.
+[00:53:43] And so yeah, what does this actually look like in
+[00:53:45] practice? This is a given compile run. What we really care
+[00:53:48] about is overall device utilization typically with
+[00:53:51] a memory bound workload that means memory bandwidth
+[00:53:53] utilization and so as measured as a proportion of
+[00:53:57] bandwidth utilization we can see an overall improvement so
+[00:54:00] generally the metric that we try to optimize against
+[00:54:03] is wall clock run time so just purely minimizing end
+[00:54:06] -to-end given some you know computational graph and
+[00:54:10] some input tensor shapes how do we actually get that to
+[00:54:13] run end-to-end in the least amount of time possible
+[00:54:16] and naturally that's going to result in higher memory
+[00:54:19] bandwidth utilization over time and so as we run
+[00:54:22] through many iterations I think this one was something
+[00:54:25] like 10,000 iterations or something like that
+[00:54:27] you can see that the frontier actually is improving
+[00:54:31] improving improving we use pretty standard search
+[00:54:34] algorithms to do this but I like to kind of think of
+[00:54:36] this almost as chess as well because this is in a
+[00:54:39] similar way how chess chess was solved by scaling up
+[00:54:42] search and yeah I mean we really think of like
+[00:54:46] compilation of this kind as an NP-hard problem but you
+[00:54:50] know in many ways so is chess or go and so you know
+[00:54:53] standard search algorithms are very good at solving
+[00:54:55] those games as well and so by treating compilation
+[00:54:57] as a game we can hill climb performance quite well.
+[00:55:02] What does this actually look like results wise? This
+[00:55:05] is on a Tranium 2 node and we got some pretty phenomenal
+[00:55:09] results or sorry no this is a Tranium 3 node my bad.
+[00:55:12] We got some pretty phenomenal results especially
+[00:55:14] focused on throughput so we focused on throughput
+[00:55:17] very heavily here and you can see throughput
+[00:55:19] being the left hand side of this throughput
+[00:55:22] interactivity curve and so we actually have come out
+[00:55:25] ahead of these other platforms these other platforms
+[00:55:28] are you know pretty much the latest and greatest
+[00:55:30] comparable platforms you can get on the market
+[00:55:33] and by running search for a very long time
+[00:55:35] I believe this compilation was about a two
+[00:55:38] hour run we were able to get pretty unbeatable
+[00:55:41] throughput per dollar tokens per dollar
+[00:55:44] and this was on a single node. Now I don't have the
+[00:55:48] results to show here but we've been able to get even
+[00:55:50] better throughput and tokens per dollar on a Tranium
+[00:55:54] 3 Ultra server where we're able to run across four
+[00:55:56] nodes so that's you know in total that is 64 chips and
+[00:56:01] we're able to do ultra wide parallelism ultra wide
+[00:56:04] expert parallelism and get really phenomenal really
+[00:56:07] phenomenal throughput. And for us, you know, speed is very
+[00:56:10] important, of course, and there are certain use
+[00:56:11] cases you can unlock with speed, but there's also huge
+[00:56:14] amounts of use cases you can unlock with lower cost.
+[00:56:16] And our customers, we have a lot of customers on the
+[00:56:19] speed end, but we have a lot of customers on the cost
+[00:56:21] end as well, and this lets us give them better cost.
+[00:56:25] And so I mentioned we also do image diffusion, and
+[00:56:28] so these were our pretty early results on image
+[00:56:31] diffusion on a Tranium 2. And so this was, I believe,
+[00:56:34] Flux Context. We power a lot of Flux Context. At any
+[00:56:38] given day, we generate a few million images of
+[00:56:40] Flux Context. And so this is a very important workload
+[00:56:43] to us. And we were able to get not just better
+[00:56:46] price performance, but also better objective performance
+[00:56:49] end-to-end in terms of image generation time.
+[00:56:52] And so we can get more images per hour out of this
+[00:56:55] setup here, which is very important to our customers.
+[00:56:58] And it's very important to us because it means we
+[00:56:59] need to provision less compute for a given workload
+[00:57:02] or it means we can do we can serve more customers
+[00:57:04] and get more revenue for a given amount of compute
+[00:57:08] and so yeah we are pushing the frontier boundaries
+[00:57:12] of what you can do on fixed hardware and I'd
+[00:57:15] like to fashion this as a frontier lab for inference
+[00:57:17] and so if you're interested in running your
+[00:57:20] workloads at roofline or getting hosted inference
+[00:57:22] at roofline go to luminal .com or reach out at
+[00:57:26] contact at luminal.com and we'd be happy to talk.
+[00:57:34] Thank you so much, Joe.
+[00:57:36] And I'd like to
+[00:57:37] give another thank you to all of our presenters
+[00:57:40] again, from Ayush to Young to Quinton and Joe,
+[00:57:44] sharing some of the stories and some of the
+[00:57:46] exciting things they've been working on and
+[00:57:48] seeing how they can extract performance across a
+[00:57:51] number of different applications on Tranium.
+[00:57:53] As you saw from the reInvent and from the intro, is
+[00:57:58] we have a lot of exciting things coming with our chips
+[00:58:01] with our servers with our software stack we want to
+[00:58:04] invite everyone to kind of come build with us come
+[00:58:06] build with our innovators here as well and so with that
+[00:58:10] thank you very much for joining us today we're going
+[00:58:12] to be around for questions and if you have any please
+[00:58:15] join us up up here and we can take some questions.

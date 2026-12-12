@@ -1,0 +1,1052 @@
+# Token Counts to Business Impact: Measurable AI Architectures at Scale
+# URL: https://www.youtube.com/watch?v=1zpAgkOAJvA
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] My name is John Massey. I'm a Principal
+[00:00:02] Optimization Solutions Architect
+[00:00:04] here at AWS, and I work on a specialist overlay
+[00:00:07] team called Optics. We help customers work
+[00:00:10] backwards from their cost efficiency goals
+[00:00:12] and also maximize the value that they get from AWS.
+[00:00:17] And I'm joined here by Pranav
+[00:00:19] Sharma and Alex Iankolsky,
+[00:00:22] who are Peer Principal Solution
+[00:00:24] Architects focused on AI frameworks.
+[00:00:27] And today we're gonna be getting started
+[00:00:29] with AIM 319 tokens to business impact.
+[00:00:36] Cool. So we're going to start with the question that
+[00:00:38] everyone is asking right now, which is what are they
+[00:00:41] getting for their AI spend? This is a tough question
+[00:00:45] for us to answer for a couple of different reasons.
+[00:00:48] The three main reasons are that we have a lot of
+[00:00:51] different people who are asking that question and they
+[00:00:53] all have different personas. They're looking at it from
+[00:00:56] different levels of depth, and they have different
+[00:00:59] expectations for what that response is going to be.
+[00:01:01] Second tricky part is that we
+[00:01:03] have a lot of different workloads.
+[00:01:05] These workloads all have different economics
+[00:01:07] behind them, different architectures, and also
+[00:01:10] different expectations for what the output is.
+[00:01:12] And that's the third tricky part, is that the
+[00:01:15] type of value that we expect from these workloads
+[00:01:17] varies widely, and it's usually not just one.
+[00:01:21] Sometimes it's more productivity. Sometimes it's
+[00:01:24] being able to do more with less. Sometimes it's
+[00:01:26] launching a new feature or being able to
+[00:01:28] generate more revenue for the business. These can
+[00:01:31] overlap, but sometimes they're completely different.
+[00:01:33] We have to measure them in different ways.
+[00:01:36] So today we're going to be using agentic development
+[00:01:39] in depth in order to be able to walk through
+[00:01:41] some scenarios and show you all how we can
+[00:01:44] go through and help measure the outputs and have
+[00:01:46] expectations around optimizing and being able
+[00:01:49] to deliver optimal value from your AI workloads.
+[00:01:53] So our goal for today is to leave you all with the
+[00:01:56] pieces that you can use as a framework for measuring and
+[00:01:58] understanding the value from your workloads. And it is
+[00:02:01] a 300-level conversation, so we're going to be going
+[00:02:04] into architectures, going into demos, demonstrations,
+[00:02:07] and talking about service -level depth across the stack.
+[00:02:12] I want to start with a scenario that might be
+[00:02:15] familiar to a lot of folks here, which is, you know,
+[00:02:18] you're in an organization and all of a sudden,
+[00:02:20] you know, 500 developers get coding agents and
+[00:02:23] get really excited about being able to create new
+[00:02:26] things, move faster and, you know, see their ideas
+[00:02:29] come to life. But with this comes an increase
+[00:02:32] in the token cost. And each month that passes by,
+[00:02:36] we watch that token cost continue to increase.
+[00:02:39] Maybe a couple months into this, the CFO is going
+[00:02:42] to come back and say, well, our AI cost has tripled.
+[00:02:45] What are we getting back for this? And it's a really
+[00:02:48] hard question for us to answer if we're only
+[00:02:51] looking at the consumption and we're not looking at
+[00:02:53] any of the outputs that we're actually generating.
+[00:02:57] and one of the challenges that we have here is that
+[00:02:59] it's easy for us to focus on the execution side of things
+[00:03:03] and we actually have to focus on four other key areas
+[00:03:06] in line with the execution you know a lot of that
+[00:03:08] excitement that drives the execution is very valid very
+[00:03:11] genuine right like we're seeing the new technology
+[00:03:13] come alive before us you know we're doing things that we
+[00:03:15] couldn't do before we may miss these four areas that
+[00:03:19] are important for us to take into account I'm going to
+[00:03:21] walk through those right now and want you all to think
+[00:03:25] about these not as checkboxes but as you know areas
+[00:03:28] where the depth that we go into for each of these is
+[00:03:31] going to vary based on the workload itself right so
+[00:03:34] probably not going to look the exact same across all of
+[00:03:36] our workloads and we need to calibrate this based on
+[00:03:39] the workload itself and what we're expecting to produce
+[00:03:42] from it but the first one is looking at visibility
+[00:03:45] and attribution and again this can mean a lot of different
+[00:03:47] things. You know, in some cases, this means using
+[00:03:50] things like the IAM principal caller in order to be
+[00:03:52] able to reconcile token cost and spend back over to a
+[00:03:56] user or a team. Or maybe it means going a few layers
+[00:04:00] deeper and taking the token spend and cost and lining
+[00:04:03] this up to a more specific unit of work, like a PR or
+[00:04:06] ticket or feature, something we're actually delivering.
+[00:04:09] And then it could mean even going deeper than
+[00:04:12] that and looking at things like the request level
+[00:04:14] metadata and finding out what type of request
+[00:04:16] -specific parameters am I using at a finer grain.
+[00:04:22] Now, once we start looking at unit of work, we
+[00:04:25] automatically start to ask ourselves questions about the
+[00:04:29] architectural decisions under that, right? So I'm
+[00:04:31] looking at the total cost for me to produce the output
+[00:04:34] for my JIRA ticket. Well, which models that I
+[00:04:37] use? What's the cost per token for each one of those?
+[00:04:40] What was the thinking depth for each one of those
+[00:04:43] requests? What's the platform that I ended up using in
+[00:04:46] order to be able to go through and do this? And I
+[00:04:48] start asking myself, if I was making the right architectural
+[00:04:51] decisions, is there a way to go through and
+[00:04:53] improve this? But we often end up stepping into questions
+[00:04:56] around efficiency and optimization just by asking
+[00:04:59] questions around what the total cost per output was.
+[00:05:04] The third one is looking at controls and governance
+[00:05:08] because we can't go through and police thousands
+[00:05:10] of different workloads all by hand. And we have
+[00:05:13] to go through and find ways to do this at scale
+[00:05:15] and give freedom within guardrails so that folks
+[00:05:18] can go through and do the right thing. And this
+[00:05:20] could be creating things like agent core policies
+[00:05:24] or using AWS budgets to track forecasted spend,
+[00:05:27] but could take a lot of different forms. And this is
+[00:05:30] where we also look at areas around waste reduction.
+[00:05:33] And waste reduction can mean saving money on wasted
+[00:05:36] cost and improving maybe utilization of the resources
+[00:05:39] that I have. but it could also mean reducing waste
+[00:05:42] with time so I reduce idle periods and I'm seeing more
+[00:05:47] action I'm moving faster and can do that with governance
+[00:05:50] around my operating models with how I'm actually
+[00:05:53] doing things so I want us to keep that in mind as
+[00:05:55] we're looking at some of the examples from Alex and
+[00:05:59] Pranav in a few moments now those three dimensions are
+[00:06:02] all going to roll back up into you know our value ROI
+[00:06:06] and outcome measurement we're going to look at all
+[00:06:08] these different dimensions as we start to look at this
+[00:06:10] and this is where we're going to match you know our
+[00:06:12] goal to the outcome that we're able to go through and
+[00:06:14] measure but this isn't really new right like you know
+[00:06:19] going through and trying to create a business case
+[00:06:22] around something around our investment shouldn't be
+[00:06:24] a new concept we're going to always start with that
+[00:06:27] core business case which is really the justification
+[00:06:30] for the investment it's like what am I expecting to get
+[00:06:33] out of this you know investment that I'm producing
+[00:06:36] what's it going to do for the business and how much
+[00:06:38] can I justify, you know, investing back over to that.
+[00:06:42] And then we're going to use our attribution and
+[00:06:44] visibility that we just talked about in order to
+[00:06:46] be able to measure actual usage units against
+[00:06:49] that business case as we start to produce there.
+[00:06:52] And we're going to have some near-term and long
+[00:06:54] -term output tracking that we'll have as well.
+[00:06:58] And this is all going to help us report back against
+[00:07:01] that goal. And that's going to tell us to do
+[00:07:03] one of three things. Do we continue to do what
+[00:07:05] we're doing as we are now? Do we pivot and maybe make
+[00:07:08] a change with the architecture, the resources,
+[00:07:11] the cost levers that are in place, or expectations
+[00:07:13] around the workload? Or do we stop doing this?
+[00:07:16] And this is what's going to drive a continuous
+[00:07:18] improvement loop for us that drives improvements
+[00:07:22] across those dimensions we just talked about.
+[00:07:24] So our governance and our efficiency levers,
+[00:07:26] maybe better visibility and better attribution.
+[00:07:30] and we're going to do this across three different
+[00:07:33] output domains which is going to be how we go through
+[00:07:36] and build the thing and then how we run and operate the
+[00:07:40] platform and then also the uh you know directional
+[00:07:44] as well as hard outcomes that we're driving for the
+[00:07:47] business itself so framing these you know across these
+[00:07:49] three different domains right and sometimes it's best
+[00:07:53] to look at this from you know a real use case or
+[00:07:56] at least a hypothetical one so we're going to walk
+[00:07:57] through kind of a hypothetical business case here where
+[00:08:00] you can imagine an e-commerce company who is trying
+[00:08:03] to cut their cart abandonment rates from 30% down to
+[00:08:08] 20%. And we can measure what we expect this to do for
+[00:08:11] the business, and that can help us budget the cost
+[00:08:14] for producing the new capabilities that we're going to
+[00:08:17] need in order to go through and do this. So you can
+[00:08:19] think about the measurements that we'll have on the
+[00:08:21] build side will be our engineering metrics, the DORA
+[00:08:24] metrics. So we'll look at things like our lead time,
+[00:08:27] you know, deployment frequency, what the CFR
+[00:08:29] change failure rate looks like, maybe individual
+[00:08:33] attribution down to like cost per story.
+[00:08:35] And then we'll also look at similar metrics on the
+[00:08:38] run, the platform side of things. We'll look at the
+[00:08:40] cost per checkout. How am I running and operating the
+[00:08:42] platform? You know, where is the inference landing?
+[00:08:45] What are my architectural decisions there? And maybe
+[00:08:47] my checkout has, you know, an AI assistant as a part
+[00:08:51] of it. I would want to look at, you know, what the
+[00:08:53] run rate is for actually going through and doing this.
+[00:08:56] So look at those separate from the build metrics.
+[00:08:58] And then the third area will also be a separate
+[00:09:01] system, which is going to be looking at the
+[00:09:02] business metrics where I'm going to have some
+[00:09:04] business analytics components that we'll be looking
+[00:09:07] at around cart abandonment rates and maybe the
+[00:09:11] churn upsell is doing what we think it's doing.
+[00:09:13] And we're going to join all this together in
+[00:09:14] what we call the ROI Lake. And again, this is
+[00:09:17] going to tell us to continue, pivot, or stop.
+[00:09:25] Now, we're going to see that spend continue to
+[00:09:27] increase here as we're ramping our usage but what's also
+[00:09:31] going to be moving is the value per dollar and
+[00:09:34] that value per dollar is going to be continually
+[00:09:39] shifting as we drive you know those improvements which
+[00:09:43] are going to be supporting you know an acceleration
+[00:09:44] point you know across the workloads right so this
+[00:09:46] is kind of the non-obvious part here where we're
+[00:09:49] improving efficiency across those areas and that's
+[00:09:51] driving the acceleration point and even here at
+[00:09:54] Amazon the Prime video team has a concept of how they
+[00:09:58] look at their AI adoption in terms of AI native
+[00:10:00] levels, and those all have their own characteristics
+[00:10:02] with them around different ways that they improve
+[00:10:05] the operating model to drive more value per output.
+[00:10:09] And in one example of that, the Prime Video checkout
+[00:10:13] team was navigating hundreds of different markets
+[00:10:16] worldwide, each with their own characteristics. And
+[00:10:18] the way they solved for this was using AI to build
+[00:10:21] common reusable components where their upfront
+[00:10:24] investment would pay dividends, whereas they put it,
+[00:10:27] they were designing for compounding and each launch
+[00:10:30] was amortized over the cost of the future launches,
+[00:10:33] making each launch cheaper. But not just cheaper,
+[00:10:36] also faster in order to be able to move quicker,
+[00:10:39] where they're able to take their workloads and in one
+[00:10:41] case drive the engineering time from 80 weeks up front
+[00:10:45] at the start down to 15 weeks and then down to a
+[00:10:47] minimal engineering effort. So these are kind of the
+[00:10:49] non-obvious parts that we see when we're just looking
+[00:10:52] at a usage bill that's showing the cost and the
+[00:10:54] tokens going up but we're missing the outputs that are
+[00:10:57] happening under the scene so I'm going to pass this
+[00:11:00] over to pranav who's going to lead us into the next
+[00:11:03] section of our talk thank you john so yeah who here
+[00:11:07] is doing agentic software development pretty much
+[00:11:11] everyone right so uh in next few slides and for rest
+[00:11:14] of the session And we will be diving deep into agentic
+[00:11:17] software development, but with a lens of AI ROI,
+[00:11:21] right? Like how do we weave in AI ROI at every stage
+[00:11:24] and level and every process so that we can basically
+[00:11:27] answer the question that what return of investment are
+[00:11:30] we getting from it, right? So this is what we call as
+[00:11:33] the maturity ladder of agentic software engineering,
+[00:11:36] where L0 is a stage where you're just coding manually.
+[00:11:40] L1 is the smart autocomplete where you know you type
+[00:11:43] in you begin typing and then do a tab and AI completes
+[00:11:46] it and really the entire transformation started with
+[00:11:49] the L2 stage right that's where you download Kero,
+[00:11:52] Cloud Code, Codex or any tool of your choice and then
+[00:11:56] you start kind of in interactive vibe coding with it
+[00:11:59] right this is where how you generate code and this is
+[00:12:01] what is the transformation that's been going on for last
+[00:12:04] year and a half and as you start doing this at scale
+[00:12:07] multiple agents running in parallel you realize that
+[00:12:10] maybe I can use ai not just for code generation but
+[00:12:14] also for say requirements clarification design testing
+[00:12:18] etc so applying ai to basically all stages of software
+[00:12:23] development that is level three which is ai workflows
+[00:12:27] and there are quite a few ai workflows out there
+[00:12:29] like for example ai dlc from aws some of you might have
+[00:12:33] use that there is spec kit from github there is this
+[00:12:37] grill me skill which quite a few of my customers are
+[00:12:40] using and found it pretty helpful so there's a lot of
+[00:12:43] options that you have in ai workflows and here as you
+[00:12:47] observe the the above that they still you are very much
+[00:12:50] at the story level right you are interactively working
+[00:12:53] with the agents at per story level and then as you
+[00:12:57] start moving to l4 that's where you go a level higher
+[00:13:01] more at an epic level right so you design and create
+[00:13:04] the entire epic working with the AI agents and then
+[00:13:07] break it down into multiple stories do the architecture
+[00:13:11] and design and look for ways that you can basically
+[00:13:14] assign the whole package of work to the agents and
+[00:13:16] then they can develop it more so as you go higher sort
+[00:13:20] of the autonomy increases so level four is where imagine
+[00:13:24] an experience where you've just created like a Jira
+[00:13:27] ticket and assigned an agent to it and then agent
+[00:13:30] comes online spins up in maybe Kubernetes or any other
+[00:13:34] cloud computing platform and then develops the entire
+[00:13:37] story and creates a pull request. So that's the kind
+[00:13:40] of experience we talk about in L4. And L5 is really,
+[00:13:44] you know, going beyond the inner loop of development.
+[00:13:47] The inner loop of development is still your developer
+[00:13:50] account, right? But the outer loop is thinking about
+[00:13:54] security workflows, thinking about release management,
+[00:13:57] thinking about once you've gone live, if there
+[00:14:00] is a live incident, could AI agents help you
+[00:14:02] resolve that. So, that's where the L5, the
+[00:14:05] software factory is. So, a very good and simple
+[00:14:08] way, which I've seen resonate quite well for my
+[00:14:11] customers, have been stage one is story level,
+[00:14:14] stage two is epic level, and stage three is release
+[00:14:17] level. These are the three blocks, if you try and
+[00:14:19] understand sort of usage of AI, it kind of resonates quite
+[00:14:22] well there. May I share your thoughts here as well?
+[00:14:27] So,
+[00:14:28] this scale has implications in
+[00:14:31] all sides of the AI industry.
+[00:14:38] And think of autonomous driving, for example.
+[00:14:41] Autonomous driving is also defined with levels
+[00:14:45] of autonomy from L0 to L5, where at L0 you
+[00:14:50] everything is manual and at L5 the vehicle can
+[00:14:54] drive you anywhere in any weather conditions
+[00:14:58] completely autonomously and it's all about the
+[00:15:02] complexity of the task and the level of autonomy.
+[00:15:07] Same applied for software engineering with L0 everything
+[00:15:16] is manual and with L5 all of your software development
+[00:15:21] happens autonomously and what we want to try to
+[00:15:27] convince you of today is that software factories are
+[00:15:31] here and we want to share a project with you that we've
+[00:15:36] worked on which hopefully you can also use thank you
+[00:15:41] Alex there so let's begin with stage one right that
+[00:15:43] coding agents on your desktop right imagine you're just
+[00:15:46] getting started I know many of you would be far ahead
+[00:15:49] in this journey but you know I just wanted to share
+[00:15:51] the entire experience of this project agentic developer
+[00:15:54] platform that we have worked working closely with our
+[00:15:57] customers so at the start of the year when we were
+[00:16:00] talking to multiple customers, we understood that there
+[00:16:02] are four common requirements that most of them have.
+[00:16:06] The first one is the developers look for choice. They
+[00:16:11] don't want to be told that, okay, work for Cloud Code
+[00:16:13] for the next three years. They want options like they
+[00:16:16] want to work with Kero, Cloud Code Codex, maybe even
+[00:16:20] for one use case with one agent and the other use case
+[00:16:23] with other agent or maybe at times all in parallel.
+[00:16:25] Yet the security teams want to ensure that how
+[00:16:28] can I offer a unified login and sign-in experience.
+[00:16:31] No long-term API keys. So these were sort
+[00:16:34] of fundamental requirements our customers have.
+[00:16:37] The second one is,
+[00:16:39] you know, the agents are as effective as many tools
+[00:16:43] that we can expose them to. So as developers work on
+[00:16:46] these developing stories, they want these agents to have
+[00:16:49] access to GitHub, Jira, many other developer tools.
+[00:16:52] So the key challenge our customers had that rather than
+[00:16:55] every developer configuring them on their own machine?
+[00:16:58] Could there be a way in which this could be offered
+[00:17:00] as a centralized experience through the same unified
+[00:17:03] login experience? So that was requirement number two.
+[00:17:06] Requirement number three and four are really around
+[00:17:09] the topic of today, the AI ROI piece, right? Now, many
+[00:17:12] of these commercial products come up with pre-canned
+[00:17:15] packages like ProPack, MaxPack, ProMaxPack, right? But
+[00:17:20] guess what, right? They don't always fit in with the
+[00:17:23] developer requirements because developers requirement
+[00:17:26] and project requirements are not consistent they continue
+[00:17:29] to evolve some projects might be going in this phase
+[00:17:32] where there's loads of work and there are others which
+[00:17:34] are going with a bit of a pause right so so the
+[00:17:38] requirement that customers had that how can they own and
+[00:17:41] define their own budgets at weekly monthly level at
+[00:17:44] team level at developer level so essentially again this
+[00:17:48] was a flexibility requirement of defining budgets based
+[00:17:51] on the needs of their business rather than adopting
+[00:17:53] something that was pre -canned offered and then the
+[00:17:56] fourth one which I mean earlier we never knew but when we
+[00:17:59] started working with the customers realized so often
+[00:18:01] these centralized login experience are offered by a
+[00:18:04] platform team and then there are feature team a b c d
+[00:18:07] who consume this and they all have developers within
+[00:18:09] them but initially when they deploy it the entire spend
+[00:18:13] comes to this central platform account right but even
+[00:18:17] though you have all the budgeting built in you have
+[00:18:19] this you know a system wherein you know okay this developer
+[00:18:22] has spent this much this has spent this much but
+[00:18:24] at the end the bill still comes back to the accountable
+[00:18:26] executive who owns the central account and they did
+[00:18:29] not want that they wanted that if feature team a developer
+[00:18:32] is using 500 dollars worth of credit of bedrock
+[00:18:35] then it should go to that feature team's account so that
+[00:18:38] it's accountable executive is kind of accountable for
+[00:18:41] settling that aws bill right so some of this like
+[00:18:44] requirement four was not very obvious when we started but
+[00:18:47] as we started working deeper into this it became very
+[00:18:49] clear that yes it is kind of obvious if we have we
+[00:18:52] build a solution it should be something like this. So
+[00:18:55] now let's look at solving each requirement one by one.
+[00:18:59] Now when we started thinking about this login experience
+[00:19:02] we obviously have to start with strong fundamentals
+[00:19:04] and that strong fundamentals is provided by Amazon
+[00:19:07] Bedrock. Amazon Bedrock provides wide model choice models
+[00:19:11] from open AI from Enthropic loads of labs which provide
+[00:19:15] open source solutions so we started with that as a
+[00:19:18] foundation to this solution next component that we wanted
+[00:19:22] to build was this gateway right ai gateway and I'm
+[00:19:25] sure you all are you know quite conversant with quite
+[00:19:28] a few out there right so this was a choice for us when
+[00:19:30] we were thinking about this is should we just go and
+[00:19:32] start using light llm or some other solution which are
+[00:19:35] quite popular in the industry but some of our customers
+[00:19:38] were apprehensive about open source licensing because
+[00:19:41] it can change with very short notice and in a gateway
+[00:19:45] it is almost at the you know at a key point a key
+[00:19:49] junction of every traffic that is going to all their agentic
+[00:19:53] ai workloads so many customers were a bit apprehensive
+[00:19:56] in using that solution and also many of these
+[00:19:58] solutions were easy to start with and free to start with
+[00:20:02] but the moment you start growing you know from 5 10 20
+[00:20:05] to 100 developers they became expensive very quickly
+[00:20:08] right or you had to compromise in security, like have
+[00:20:11] long-term API keys stored on developer's machine, which
+[00:20:14] is again something our customers didn't want. So the
+[00:20:17] choice we took at that point was how hard can it be to
+[00:20:20] develop this from scratch? It turns out it is not that
+[00:20:23] hard. So we built the entire gateway from scratch with
+[00:20:26] modern agentic coding tools. I'm sure you are not
+[00:20:29] surprised that it is not too difficult, right? So built the
+[00:20:32] gateway from scratch. It is deployed on, it's a
+[00:20:34] Kubernetes-based deployment and we fronted it with the api
+[00:20:37] gateway the experience the developers get is actually
+[00:20:41] very simple they have this light cli which we call as
+[00:20:44] adp cli which is on their machine they do something like
+[00:20:47] adp login when they do adp login in their browser
+[00:20:51] sort of the hosted ui experience opens up and there there
+[00:20:55] is a button called sign in with github now most of
+[00:20:57] the developers from our customer already had github
+[00:21:01] account so we wanted to reuse that we didn't want to create
+[00:21:03] another friction So most of them had GitHub, they
+[00:21:06] would click GitHub and, you know, the flow will happen,
+[00:21:09] Lambda will come into picture, Cognito will, you know,
+[00:21:12] dish out a token and that token will get stored in
+[00:21:15] the laptop, right? Now that token stored on the laptop
+[00:21:18] allowed our developers to then do something like ADP
+[00:21:21] Cloud, ADP Codex and we'll show those in demos that
+[00:21:25] it provides the seamless authentication experience
+[00:21:28] across multiple coding agents because everything was
+[00:21:31] using the same backend connectivity that is available.
+[00:21:34] so this is how using a simplified login singular
+[00:21:38] login experience we allowed our developers to have
+[00:21:41] choice of tools that they want to use and we integrated
+[00:21:44] this with cloud code codex we even did cloud desktop
+[00:21:48] chat gpt work you name it this solution can work
+[00:21:51] with any of the tools that you have in mind all right
+[00:21:55] so the next bit was how do we add the tool capability
+[00:22:00] right because we wanted to enable access to Jira,
+[00:22:04] Slack, many other tools, right? And here, AgentCore
+[00:22:08] Gateway is one of the service that comes in pretty
+[00:22:10] handy. What AgentCore Gateway provides is that
+[00:22:13] imagine if you have an API tool, already built an
+[00:22:16] API, it can very easily convert it into an MCP tool,
+[00:22:20] right? It also, AgentCore Identity provides you this
+[00:22:24] three-legged authentication experience. so when imagine
+[00:22:27] you are connecting with a github mcp server agent
+[00:22:30] core identity can do that authentication for you and
+[00:22:33] store the token refresh the token all that complexity
+[00:22:37] of token management is taken care of by agent core
+[00:22:40] identity so these are the two services that we brought
+[00:22:43] into the mix to provide this unified sort of centralized
+[00:22:46] tool gateway and through that tool gateway we gave
+[00:22:49] access to github we gave access to jira we gave access
+[00:22:53] to web search and many other such tools and developers
+[00:22:56] experience remained the same they go on their
+[00:22:58] machine they do adp login and through that login their
+[00:23:01] agentic coding tools have access to not just the models
+[00:23:05] on bedrock but also all these tools through a unified
+[00:23:07] sign-on experience all right now coming to the
+[00:23:12] requirement three and four in one go right so we've implemented
+[00:23:16] this budget controller in the gateway the idea
+[00:23:19] of budget controller is this budget controller gets
+[00:23:21] limits set by the organization admins they can come and
+[00:23:25] set limits at team level at individual level monthly
+[00:23:29] weekly with loads of flexibility that is available
+[00:23:32] once that limit is set in the gateway we maintain a
+[00:23:36] running kind of ledger in elastic cache wherein every time
+[00:23:40] a consumption happens elastic cache keeps a track
+[00:23:43] of every developer and when the request comes in the
+[00:23:46] first thing the gateway tries to do is check the elastic
+[00:23:50] cash to see that can this request be paid right and
+[00:23:54] the key point to note here is it it follows the
+[00:23:57] methodology to reserve and settle right so it does not
+[00:24:02] allow the request to go through and then you know the
+[00:24:05] cost to be incurred and then to see oh can I bear this
+[00:24:08] cost what it does is it estimates that how much this
+[00:24:11] request is going to cost me tries to reserve that in
+[00:24:15] elastic cash if the reserve goes through fine it allows
+[00:24:18] the request to go back and when the response comes
+[00:24:20] in bedrock actually tells you how much that request
+[00:24:22] cost and it then tries to settle it to see how much was
+[00:24:25] the actual so this is the kind of approach that we
+[00:24:28] took with the gateway now here is an example the first
+[00:24:31] request went in and the second request when it came
+[00:24:33] in there was not enough in the pool and it was immediately
+[00:24:36] designed so this gave sort of the organization
+[00:24:39] that flexibility to own and define their own budgets
+[00:24:42] rather than you know be caged with pre-canned commercial
+[00:24:46] products of like pro max budget or pro or whatever.
+[00:24:50] And then the next one was really about this bring
+[00:24:53] your own account. So the centralized team deployed
+[00:24:56] this gateway in a central AWS account but allowed the
+[00:25:02] other feature teams to bring their own account and
+[00:25:04] what does that mean? Typically the admin will download
+[00:25:07] a cloud formation template from the ADP gateway
+[00:25:09] and give it to sort of the admin of that team and that
+[00:25:13] team admin will run it in their AWS account and
+[00:25:16] that cloud formation will basically provision a role
+[00:25:19] in that account which will allow the gateway to assume
+[00:25:22] the role to proxy the request into that account.
+[00:25:26] So whenever, imagine the
+[00:25:27] developer of feature A comes in,
+[00:25:29] logs into cloud code on their
+[00:25:31] machine, when they put in a request,
+[00:25:33] it will go to the bedrock of the account owned by their
+[00:25:37] team and not the central team, right? So this allowed
+[00:25:40] our customers to really not just account for where
+[00:25:44] the spend is, but actually in real time charge back to
+[00:25:47] the right sort of cost center within that AWS account.
+[00:25:54] So as these requirements were met,
+[00:25:57] I'm sure you're not surprised.
+[00:25:59] People asked for more, right? Because this allowed
+[00:26:02] them to scale. And when they asked for more, what did
+[00:26:05] they ask for? now if you are running really agents at
+[00:26:09] scale one of the first things you'll like in in few
+[00:26:11] months you'll start feeling is that you are running five
+[00:26:14] six seven agents they create these git work trees
+[00:26:16] very soon your hard disk starts going off your memory
+[00:26:20] of your laptop keeps going in pressure these days there
+[00:26:22] are cyber incidents everywhere so your organizations
+[00:26:25] are continuously pushing security updates to your
+[00:26:28] laptop and you want to run these agents for long not
+[00:26:31] just minutes now even hours and your laptop is no longer
+[00:26:35] you know the right place to run this right so how
+[00:26:38] can we run these agents for long was the question second
+[00:26:42] as you run these multiple agents all at once at
+[00:26:45] least I for myself and then some of my colleagues to whom
+[00:26:49] I talk to everyone struggled to keep pace with the
+[00:26:52] agents right so we almost thought that could we have
+[00:26:55] this chief of staff experience right which will know
+[00:26:59] everything that I am working on across sessions right
+[00:27:02] because in one session every agent knows what I am
+[00:27:05] working on but could there be a way that I can set up
+[00:27:08] something which will know across all my coding sessions
+[00:27:10] what am I working on what are my priorities and be
+[00:27:13] able to answer to my questions so that was sort of the
+[00:27:17] second requirement and then really the third one which
+[00:27:20] I'm sure you would have felt this pain point is when
+[00:27:23] you are coding with agents the first thing you have
+[00:27:26] to do is pick a model choice so imagine if you're
+[00:27:29] using anthropic family of models with cloud code your
+[00:27:31] choice is that okay do I need to do this session with
+[00:27:34] haiku do I need to do this session with opus sonnet or
+[00:27:38] fable these are the choices but guess what right from
+[00:27:42] an entire story development session from designing
+[00:27:46] the story to you know actually developing code to
+[00:27:49] testing and everything the complexity level is never the
+[00:27:53] same right it keeps going up and down right that's the
+[00:27:57] journey of kind of classic software development so
+[00:28:00] am I as a developer supposed to every time keep switching
+[00:28:02] between these models and you know expected to keep
+[00:28:06] track of could there not be a way that I just do my
+[00:28:09] bit and someone behind the scene automatically chooses
+[00:28:12] the model based on the complexity and that was the
+[00:28:15] requirement that can this model choice be done
+[00:28:18] automatically based on request complexity at the backend so
+[00:28:21] I as a developer do not have to make this choice now
+[00:28:24] let's look at how we try to solve these requirements
+[00:28:30] so for the first two requirements that is you know
+[00:28:34] running continuously without you know pause and the chief
+[00:28:38] of staff we built a capability called dev box dev box
+[00:28:41] is a very simple capability that every developer which
+[00:28:44] logs into the platform has an option that they can
+[00:28:47] click a button in the UI or in this through the CLI and
+[00:28:50] provision an EC2 machine in cloud right that is that
+[00:28:54] dev box that you see there this EC2 machine comes pre
+[00:28:58] -packaged with cloud code codex already signed into the
+[00:29:01] gateway so you don't have to go and do any login it
+[00:29:04] already comes pre-signed into the gateway when you click
+[00:29:07] you get into that machine and we will show you in
+[00:29:10] the demo as well this bit and then you already have these
+[00:29:13] all pre-setup with you for you connected to the
+[00:29:16] gateway not just this right this dev box comes with something
+[00:29:20] called as kiro crew have any of you heard about
+[00:29:23] kiro crew so that is something one ask I will have for
+[00:29:26] you is please go and check it out right kiro crew is an
+[00:29:29] open source solution from aws it has been built on
+[00:29:32] top of open claw right so all you all I'm sure would be
+[00:29:36] aware about the memory management capabilities of open
+[00:29:39] claw right so kiro crew inherits all those memory
+[00:29:42] management capabilities across sessions it is open source
+[00:29:46] so you can you know deploy even if you don't do any
+[00:29:48] of this and you just have your own coding harness you
+[00:29:50] want to set up I would highly recommend to give it a go
+[00:29:53] so kiro crew allowed us on this dev box to provide
+[00:29:57] this chief of staff experience that I talked about that
+[00:30:00] as you work with it across multiple sessions kiro crew
+[00:30:04] will do memory management for you so your sessions or
+[00:30:08] your context is always retained and then we also build
+[00:30:11] in loads of resilience features like for example
+[00:30:13] every 15 minutes we will checkpoint the dev box context
+[00:30:17] into s3 so that even if the box goes down you know you
+[00:30:21] have this checkpoint to go back to or we would also do
+[00:30:24] an ebs snapshot every end of the day so these are the
+[00:30:27] capabilities that we build to support you know this
+[00:30:31] kind of always on dev box where you can run for many
+[00:30:34] many hours long sessions and then also do this chief of
+[00:30:38] staff experience now finally the last requirement for
+[00:30:42] this stage is this sort of auto mode right where
+[00:30:46] automatically agents are selected or the smart endpoint so
+[00:30:49] how we have built this is when the request comes into
+[00:30:51] the gateway rather than going straight to bedrock it
+[00:30:55] goes to this decision model decision model is a system
+[00:30:59] one model hosted on sage maker hyperpod on EKS. Now
+[00:31:03] these decision models are different from LLMs. They do
+[00:31:06] not generate tokens for text but what they essentially
+[00:31:10] do is you give them a text and you give them a choice
+[00:31:14] admist for this. So for example here we were giving
+[00:31:17] them a choice that we gave the entire text of the prompt
+[00:31:20] that came from the developer and choice of haiku,
+[00:31:24] sonnet, opus and fable that tell us based on this
+[00:31:27] request to which kind of model should we route it
+[00:31:30] to. So the decision model in milliseconds would make
+[00:31:33] that decision based on that complexity and it will
+[00:31:36] go back to the gateway which will which will based
+[00:31:38] on that decision call the model. So as the complexity
+[00:31:41] changes it makes this call based on that complexity
+[00:31:45] and also in its decision making it accounts for
+[00:31:48] prompt caching because we do not want to invalidate
+[00:31:52] the prompt cache as we are switching between the
+[00:31:54] models. So this is the solution that we used to
+[00:31:58] provide this sort of auto model selection experience.
+[00:32:03] now at this stage we still had this question that okay
+[00:32:06] we have done all this but is this all worth it that
+[00:32:09] question was still we felt is not quite answered so we
+[00:32:13] built we knew now more what it is costing because we
+[00:32:16] built so many tools and visibility as I explained to you
+[00:32:19] but we also needed to know more about what has been
+[00:32:22] delivered how do we know exactly what has been delivered
+[00:32:25] and we had to find a way to tie these two things
+[00:32:29] together and we did this do using something called as
+[00:32:33] apache dev lake apache dev lake is an open source solution
+[00:32:36] which comes up with connectors that connects to all
+[00:32:38] these sort of developer tools like github ci jira etc
+[00:32:43] so as and when events are happening in these tools
+[00:32:47] automatically apache dev lake captures those events sends
+[00:32:50] them to S3 and that is where we do the joining of these
+[00:32:55] events based on the lineage and then calculate Dora
+[00:32:58] metrics on top of that and these Dora metrics were
+[00:33:01] telling us exactly how well we are doing in our delivery
+[00:33:07] so what did we build right we built this gateway
+[00:33:11] experience we added tools to it then we added the budget
+[00:33:16] controller to provide you know cost enforcement we did
+[00:33:19] this you know team level proxying to bedrock accounts.
+[00:33:23] We did this kiro crew and decision models and
+[00:33:27] finally we started measuring everything up via
+[00:33:30] Apache DevLake to produce those Dora metrics.
+[00:33:34] And now let's have a quick demo with Alex.
+[00:33:38] Okay, can you hear me okay?
+[00:33:43] Okay, so we are sharing with you today a project that
+[00:33:47] was just released available at this short link bit
+[00:33:51] .ly adp-aws this will take you to github in the AWS
+[00:33:58] labs org we call the project agentic developer
+[00:34:05] platform and this gives you everything that you're seeing
+[00:34:10] here today you can deploy it to your own account.
+[00:34:16] We're also building a workshop for it and the first
+[00:34:21] thing that you might want to do is install the ADP
+[00:34:24] client. So I have installed this client here on my
+[00:34:28] laptop and I'll demonstrate the unified login experience.
+[00:34:37] ADP login goes to the deployed version of your
+[00:34:44] platform. You can sign in with github. I'm already
+[00:34:48] authenticated in this browser with my github login
+[00:34:51] and as you can see here the client provides a confirmation
+[00:34:59] code. I compare this with the authentication,
+[00:35:04] approve the sign-in, and now my
+[00:35:08] client is signed in successfully.
+[00:35:10] Let's say I'm a cloud code
+[00:35:13] user. Now I can do ADP cloud
+[00:35:19] and my cloud instance is now authenticating and
+[00:35:25] rather than going directly to the bedrock API it
+[00:35:31] goes to the controller to the ADP gateway and it
+[00:35:50] provides this opportunity for us to measure
+[00:35:58] the cost of all of the requests and what
+[00:36:00] work this agent is basically working on.
+[00:36:07] Simultaneously, let's say I'm a codex user,
+[00:36:12] I like codex more, instead of using cloud
+[00:36:15] I can do ADP codex and And same thing,
+[00:36:20] my codex is now connected through the ADP gateway.
+[00:36:31] So regardless of what the client is,
+[00:36:34] this experience is completely unified.
+[00:36:44] The work that I do on my desktop stops the moment I
+[00:36:50] close the lid of the laptop. and we don't want that.
+[00:36:54] That is why we've included a dev box in the platform.
+[00:37:01] So one click launches your dev box in the cloud.
+[00:37:04] All of the context that you already worked
+[00:37:10] on from your laptop because it went through the
+[00:37:15] API gateway it's already available for the
+[00:37:20] DevBox as well. So this here is KiroCrew. It has
+[00:37:26] access to the same tools, it
+[00:37:28] has access to your sessions.
+[00:37:31] Here I've asked it what I have been
+[00:37:36] working on recently, what tools it has
+[00:37:40] available, and I've some web search queries.
+[00:37:46] More importantly, I also have a terminal here and here
+[00:37:52] I don't even have to do ADP login or ADP cloud, I
+[00:37:57] can just do cloud and launch this and use the same tools
+[00:38:03] that I use on my desktop only on my cloud machine.
+[00:38:12] And talking about budget,
+[00:38:15] because everything is going through the ADP
+[00:38:18] gateway, I know exactly how much I've spent.
+[00:38:22] I can go to the usage breakdown
+[00:38:27] and I know exactly when I've spent it. And
+[00:38:32] then I can also go to my agent activity and I
+[00:38:36] get a breakdown of what I have spent it on.
+[00:38:39] So full transparency, full visibility
+[00:38:42] just by using this one platform.
+[00:38:47] Thank you, Alex, for the demo.
+[00:38:50] So now I think going back to what John presented
+[00:38:54] earlier, right? You remember the business case
+[00:38:56] for checkout? I think with all the tooling that
+[00:38:58] we have built with the engineering insights with
+[00:39:00] Apache DevLake capturing Dora metrics and
+[00:39:02] everything else that's flowing through the gateway,
+[00:39:04] everything, it become kind of straightforward for us
+[00:39:08] to capture something like this. So target column is
+[00:39:10] where, you know, coming from the business case that
+[00:39:13] based on the business case, you are expected to hit
+[00:39:15] this target. And then, you know, stage one with all
+[00:39:18] these tooling built in, you know, with DevBox and many
+[00:39:21] others, we could already start seeing acceleration
+[00:39:24] within our teams. But then guess what? There is, you
+[00:39:27] know, some more acceleration to be done so this kind
+[00:39:31] of scorecard or this became kind of mechanism to
+[00:39:33] continuously measure and update the management and finance
+[00:39:37] teams about are we keeping on track with the business
+[00:39:39] case now let's look at you know agents in cloud
+[00:39:43] now here our focus is to run many stories all at once
+[00:39:49] so the first requirement is can we build an experience
+[00:39:53] like I described where we just describe the
+[00:39:55] story in cloud like in jira or for example in github
+[00:39:59] issues and tag an agent an agent comes online and
+[00:40:02] develops the whole story and creates a pull request
+[00:40:05] but to achieve something like this again the agent
+[00:40:08] will need to talk to say for example sign into aws
+[00:40:11] account it might need to talk to multiple other tools so
+[00:40:14] I need to have some kind of credential broker where
+[00:40:17] I can have a very audited way of providing access to
+[00:40:21] agents only when they need it exactly as much they
+[00:40:25] need it so we wanted to build something like a credential
+[00:40:27] broker service which agents can use ask for limited
+[00:40:31] time access exactly scored access and provide that
+[00:40:35] and then with these two core fundamental things in
+[00:40:39] place could we then imagine build an experience that
+[00:40:43] from idea to a fully built you know experience can
+[00:40:48] be done completely autonomously so we start with a
+[00:40:52] high level idea we iterate with ai to kind of create
+[00:40:56] epics and stories and then assign that whole epic
+[00:40:59] and story to a delivery flow in cloud and then everything
+[00:41:02] builds autonomously right this is like a complete
+[00:41:04] epic level automation is what the expectation and
+[00:41:09] the ask was so now let's look at how we build this
+[00:41:15] so to give that experience of you know creating a story
+[00:41:20] and assigning a agent to it imagine here is an
+[00:41:23] example that a story is created in github issues and when
+[00:41:27] we go and tag this at the rate mention on github what
+[00:41:30] happens is it triggers a webhook and that that webhook
+[00:41:33] trigger listener is sitting behind api gateway in
+[00:41:36] a lambda function that webhook is received that lambda
+[00:41:39] function enriches the webhook based on who it is
+[00:41:42] coming from how much budget they have which team they
+[00:41:45] belong to all these kind of sort of enrichment of the
+[00:41:48] webhook data is done by lambda function and put it into
+[00:41:52] an sqs queue and there a cada listener is listening
+[00:41:56] to that queue and based on that request it spawns a pod
+[00:41:59] in eks right and that pod has like a developer agent
+[00:42:05] packaged into it right and that pod again rather than
+[00:42:09] going directly to bedrock talks to the same gateway
+[00:42:12] that we built in stage one so that every request that
+[00:42:15] is coming is going via that gateway now because this
+[00:42:19] capability is built on top of eks auto mode you do
+[00:42:23] not have to worry about if you are tagging one agent
+[00:42:25] 100 agent all at once because eks auto mode will
+[00:42:29] automatically scale and add nodes to the cluster and you can
+[00:42:33] spawn any number of agents as you like so think of
+[00:42:36] a team of 10 20 50 developers all tagging agents all
+[00:42:39] at once the platform has this capability to auto scale
+[00:42:42] yet provide isolation boundaries to help you do what
+[00:42:46] you would like to do at scale to provide autonomy now
+[00:42:53] let's look at the credential broker part right so we
+[00:42:56] built the credential broker it nothing but yet another
+[00:42:59] service as part of the gateway and behind the scenes
+[00:43:02] it's built on top of secrets manager so all the kind
+[00:43:06] of secrets that we are getting we are storing it in
+[00:43:09] the secrets manager and that and the metadata of those
+[00:43:12] secrets are stored in the rds database and it is
+[00:43:16] exposed via simple api service which knows exactly how
+[00:43:22] and when to give agents access so agents call this service
+[00:43:25] via the gateway and based on if they are authorized
+[00:43:29] the token is created for them and handed back to
+[00:43:33] the agents so this credential service allowed us to give
+[00:43:36] agents access scoped access to aws accounts and many
+[00:43:39] other tools to provide deployments and other things
+[00:43:45] all right now let's take a look at this experience of
+[00:43:49] building end-to-end from idea to fully working solution
+[00:43:52] via autonomous agents in cloud here going back to the
+[00:43:56] checkout or the cart experience we want to build a
+[00:43:59] cart product almost near production like with real apis
+[00:44:03] how can we do that so this is the intent we start with
+[00:44:06] and we tag something called as ai dlc agent which is
+[00:44:10] part of the system the ai dlc agent's job is basically
+[00:44:14] to capture the high level intent that you are giving
+[00:44:17] it and work with you back and forth to ask you clarifying
+[00:44:20] questions and then create these artifacts like
+[00:44:23] requirements analysis document delivery planning document
+[00:44:26] it would do reverse engineering if it's a brownfield
+[00:44:28] project those kind of things but if it's a green field
+[00:44:31] project like in this case it is adaptive so it will
+[00:44:33] skip that step and move on so the entire job of this ai
+[00:44:37] dlc agent is to run this clarification back and forth
+[00:44:41] with you and basically build the context of the story.
+[00:44:45] And its end goal is to create this loop
+[00:44:47] proposal or a story graph, right? So based
+[00:44:52] on this, it creates this story graph.
+[00:44:56] And this story graph defines that in
+[00:45:00] this particular epic of building this card
+[00:45:02] product, how many stories do we need?
+[00:45:05] What exactly is the dependency order between these
+[00:45:08] stories? In what sequence should they be executed?
+[00:45:11] and this entire graph is then fed into delivery engine
+[00:45:15] right which is a deterministic delivery engine of
+[00:45:18] the platform earlier we thought why don't we build
+[00:45:21] just a multi-agent solution where the orchestration
+[00:45:24] rather than being deterministic also will be by an
+[00:45:27] agent but our experience there had been that agents
+[00:45:30] are quite patchy in following the exact rules that we
+[00:45:33] were defining in these flows so then we went back
+[00:45:36] to a deterministic engine and those results have been
+[00:45:39] much better compared to orchestration by just a
+[00:45:42] agent so two outcomes the ai dlc flow gave us this graph
+[00:45:46] of stories and the actual stories that it registered
+[00:45:50] in github right these are the two things it did
+[00:45:53] so how did it happen behind the scene we started with
+[00:45:56] the intent gave it to the ai dlc engine it generated
+[00:45:59] the actual epics actual stories and created and locked
+[00:46:03] them in github issues and then gave that entire graph
+[00:46:07] to the delivery engine which then basically via
+[00:46:11] developer agents and review agents on the same ADP platform
+[00:46:14] going to the same ADP gateway executed it right and
+[00:46:18] that gave you this end-to -end experience of starting
+[00:46:20] from a simple idea coming up with a fully working
+[00:46:23] solution via agents autonomously in cloud at epic scale.
+[00:46:30] With this work we realized that it was about time we
+[00:46:35] stopped giving budgets to developers but we actually
+[00:46:38] budgeted the work itself so we said okay for this epic
+[00:46:41] we will give you like maybe we block 500 dollars for
+[00:46:45] this epic we like block 1000 dollars and then give that
+[00:46:49] budget to the delivery engine and then it was delivery
+[00:46:52] engine's job to maintain that budget and we saw in
+[00:46:55] the solution which we have open sourced which you can
+[00:46:57] check it out actually the delivery engine adhered to
+[00:47:00] that budget and followed along so this is how kind of
+[00:47:03] setting the budget and tracking it build on the
+[00:47:05] foundations of the gateway proved to be quite successful.
+[00:47:09] So what did we build in this stage right the
+[00:47:12] AI DLC engine we talked about the delivery
+[00:47:14] engine we talked about we talked about how
+[00:47:17] you know the story and the flow could be done
+[00:47:20] and then engineering insight continues to be the same
+[00:47:23] solution that we use from stage one but now with much
+[00:47:26] increased pace from stage two we could do you know
+[00:47:31] I think I'll move on in interest of time for the demo
+[00:47:34] uh but you know please come back stage and we'll happy
+[00:47:38] to show you some demo of more details you know at our
+[00:47:41] own time so here as you can see with more automation
+[00:47:44] of stage two we could obviously do much faster and you
+[00:47:49] know be much closer to the target that was required by
+[00:47:52] the business case kind of meeting our AI ROI targets
+[00:47:57] and now the final stage that is the release
+[00:48:00] stage right so we have done the story level we
+[00:48:03] have done the epic level now we are at the release
+[00:48:05] level this is the outer loop of development
+[00:48:10] so the requirements here were not surprisingly
+[00:48:13] security now security is one of the most how do I say
+[00:48:17] complex thing but very very important thing to follow
+[00:48:20] like in my previous organization we would get only
+[00:48:23] one pen testing before going live and one of the
+[00:48:25] problem as engineering leader I had was I would ask
+[00:48:28] like can I not have like pen test after end of every
+[00:48:30] week of my development so I know issues as they are
+[00:48:33] happening rather than write like one week before I'm
+[00:48:36] going live but guess what it couldn't be done right
+[00:48:39] but now with agents can we improve this could we
+[00:48:42] do pen testing like every night is that possible so
+[00:48:45] those were the questions that we wanted to explore
+[00:48:47] then release could this nightly release be completely
+[00:48:51] automated by agents what would that experience look
+[00:48:54] like will that all be driven by agents or my github
+[00:48:58] actions workflow or my ci pipelines will also have a
+[00:49:01] role to play what is the right balance of agents driving
+[00:49:05] it and deterministic workflows so these were some of
+[00:49:08] the questions we wanted to answer while trying to
+[00:49:11] automate the release flows and then finally once you've
+[00:49:15] gone live if there is a live incident what agents can
+[00:49:19] help me with right could there be a way that a live
+[00:49:22] incident happen even before a human logs into their
+[00:49:24] machine and agent has already done the analysis and comes
+[00:49:27] back with some recommendation of fixes so these were
+[00:49:30] the kind of questions we wanted to explore on behalf
+[00:49:33] of our customers in this release stage but before
+[00:49:39] doing anything one thing we realized that we had to
+[00:49:41] build something called as product context now what is
+[00:49:44] meant by product context think of this as for checkout
+[00:49:47] experience that you are discussing think of checkout
+[00:49:49] as a product right now to build that product context
+[00:49:53] and product profile we wanted to add all the surrounding
+[00:49:56] services that that product support like kind of uses
+[00:49:59] so for example what are its code repositories, what
+[00:50:02] are its AWS environments, what are its backlog, etc.
+[00:50:06] We went after and kind of created identities in all
+[00:50:11] these systems connected to this product. With that,
+[00:50:14] it allowed the agents and humans to both kind of get
+[00:50:18] the context around this product in a secure manner.
+[00:50:21] And what did this unlock, right? One fundamental
+[00:50:25] surprise came to us was this unlocked us.
+[00:50:27] Basically, it made software development a team sport
+[00:50:31] again because I don't know if you have observed since
+[00:50:33] these agents have come in when I am working with my
+[00:50:37] own cloud code instance my fellow colleagues do not know
+[00:50:40] what exactly I am working on until I am checking in
+[00:50:42] into github but with the cloud agents that I talked
+[00:50:46] to you about the delivery flows when they are running
+[00:50:49] in EKS with this product context view my colleagues can
+[00:50:53] also see what the agents are working they can also
+[00:50:56] steer those agents so it became collaborative back again
+[00:51:01] so how did we work it's kind of build this right on
+[00:51:04] the security side we used aws continuum aws continuum
+[00:51:08] is the service that provides automated threat research
+[00:51:12] automated code review analysis and automated pen
+[00:51:18] testing also and threat modeling these are the three
+[00:51:20] capabilities that aws continuum offered and rather than
+[00:51:24] building agents for these capabilities what we did was
+[00:51:28] in our solution just reuse the capability so once you
+[00:51:31] have defined the product context that I showed to
+[00:51:34] you in previous slides basically the adp agents by
+[00:51:37] themselves could create everything on aws continuum so you
+[00:51:41] didn't even have to go in aws continuum the adp agents
+[00:51:44] were able to configure aws continuum and autonomously
+[00:51:47] do all these services for you using aws continuum
+[00:51:51] so that was the automation that agents could do using
+[00:51:55] the product profile that we built in previous stage
+[00:51:58] similarly for the next one for release management what
+[00:52:02] we did was we built a release agent but rather than
+[00:52:05] that doing deployment by itself what we did was we had
+[00:52:10] to drive the github actions pipeline release pipeline
+[00:52:14] so that way we tried to find a right balance between
+[00:52:18] deterministic and non -deterministic workflows and this
+[00:52:21] agent rather than just trying to deploy if the deployment
+[00:52:24] failed it will automatically log issue in issue
+[00:52:27] tracking system and assign a developer agent to work
+[00:52:31] on it and once the developer agent has applied the fix
+[00:52:34] the agent will again try the release so this kind of
+[00:52:37] autonomous working collaboratively is something we
+[00:52:41] have implemented in this release a release agent
+[00:52:48] and finally once you've gone live with aws devops
+[00:52:53] agent this brings in this autonomous incidence
+[00:52:55] management capability so this is again something
+[00:52:58] we did not build but rather use the aws devops
+[00:53:01] agent so every time an incident happens and it is
+[00:53:04] logged in say in pager duty or a cloud watch alarm
+[00:53:07] goes off the devops agent can come online
+[00:53:10] autonom automatically and then create a kind of an
+[00:53:13] analysis for you even before a developer logs in.
+[00:53:16] And again, the setup of DevOps agent, you don't
+[00:53:20] have to do it because again, because of the product
+[00:53:22] profile, we knew everything. We knew the code
+[00:53:24] reports, we knew the AWS accounts, we knew
+[00:53:26] everything. So ADP agents itself can do setup for
+[00:53:30] you. So it basically runs autonomously. So all
+[00:53:32] these other AWS frontier agents experience, we reused
+[00:53:36] and packaged it together in this experience.
+[00:53:42] So with this, kind of we built this end-to-end
+[00:53:46] capability, still reuse that measuring capability,
+[00:53:49] still, you know, talk to the same
+[00:53:51] scorecard of same five Dora metrics.
+[00:53:55] But as you can imagine now,
+[00:53:57] with inner loop and outer loop both automated,
+[00:54:01] we obviously had this opportunity to do much
+[00:54:03] well on the scorecard against, you know,
+[00:54:06] the target that we had in the business case.
+[00:54:08] At that stage, I would hand it over to John.
+[00:54:13] Great. So we looked at the metrics that we were
+[00:54:16] collecting during the build phase, but still doesn't tell
+[00:54:19] us exactly, you know, was this worth it? We've got
+[00:54:21] to look at those other two domains that we have up
+[00:54:23] here on the run side and tie this back over to our
+[00:54:27] business case in order to fully answer that question
+[00:54:29] and look beyond just the development process itself.
+[00:54:32] So how do we prove it? Well,
+[00:54:35] from what Pranav showed us, we looked at the
+[00:54:37] cost of the unit of work and we looked at the
+[00:54:41] overall cost. We saw the improvements
+[00:54:42] throughout that journey where we were able to
+[00:54:44] reduce the cost per story, deliver them faster.
+[00:54:47] But did we reach the business goal?
+[00:54:49] Well, in our case here, yes, we did. We were able
+[00:54:51] to exceed the business goals that we had in the
+[00:54:54] business case, making this a success and being
+[00:54:56] able to tie those metrics back over together to
+[00:54:59] the actual outcome that hit the business itself.
+[00:55:01] So let's bring this all back to kind of where we
+[00:55:03] started at the beginning. we talked about you know a couple
+[00:55:06] of key areas here around you know visibility and
+[00:55:08] attribution that we saw as pranav and alex walked us
+[00:55:11] through we talked about the efficiency levers that'll
+[00:55:14] apply both on the build side and the run side the
+[00:55:17] controls and governance we have and then the ability to
+[00:55:20] reconcile this back over to what actually happens to
+[00:55:22] the business itself we looked at it from those two
+[00:55:24] domains of the build and the run side which are both
+[00:55:27] going to report back for us the cost of the unit of
+[00:55:30] work right but the last layer that we have down below
+[00:55:33] is looking at that you know overall business impact
+[00:55:35] which is going to be a combination of you know directional
+[00:55:38] signals for us and then also the hard outcomes
+[00:55:40] that we can use to tie back over to our original goal
+[00:55:44] so there's one thing for us to you know take away from
+[00:55:47] today it's these three questions that we're going
+[00:55:48] to put up there which is you know what are your units
+[00:55:51] of work and how are you going to measure that to what
+[00:55:54] grain and do can you reconcile the cost back over
+[00:55:57] and then do you have a business case right so if we're
+[00:56:00] going to tell if this is a success or not we're
+[00:56:01] going to get an output from it we have to tie this back
+[00:56:04] to an original goal that we start with right and then
+[00:56:08] lastly you know is the data connected you know this
+[00:56:10] is the part where we get tripped up sometimes is
+[00:56:13] looking at just a single source of data as something
+[00:56:15] that's going to tell us the entire story we have to
+[00:56:18] actually reconcile this back in a few different places
+[00:56:20] right and making sure that that data is connected
+[00:56:23] whether it's manual or fully instrumented in order to be
+[00:56:26] able to validate back over to us the business case.
+[00:56:30] So I've got a couple of resources, you know, here
+[00:56:33] for you all. I know we started the conversation by
+[00:56:34] saying, hey, a bunch of different personas out there.
+[00:56:37] So we have four different resources here that are
+[00:56:39] going to span from, you know, technical to more business
+[00:56:42] oriented. Yeah, so I recommend, you know, take a
+[00:56:44] screenshot or take a photo of this one here. It starts
+[00:56:46] with the ADP reference architecture. Alex and Pernav
+[00:56:49] walked over. If you're looking for governance
+[00:56:52] examples, the agentic AI lens well-architected page is
+[00:56:56] a great starting point. more on attribution, take a
+[00:56:59] look at the tokenomics pillars, and then more for
+[00:57:01] how business leaders are looking at value, mapping this
+[00:57:04] out, and setting expectations around different use
+[00:57:06] cases. We have our reimagined report which interviewed
+[00:57:09] 150 different executives on their perspectives.
+[00:57:13] I want to say thank you to everyone for
+[00:57:15] joining us today for the talk. Thank
+[00:57:18] you again, and I hope everyone enjoys the
+[00:57:20] rest of their time here at re-event.
+[00:57:21] Thank you.

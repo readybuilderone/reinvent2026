@@ -1,0 +1,799 @@
+# Scalable LLM inference, easy on the ops: CrowdStrike on SageMaker AI
+# URL: https://www.youtube.com/watch?v=wJdYBGLtchU
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Hello, and welcome to this silent session. As a
+[00:00:02] reminder, this is a silent session, so please
+[00:00:05] put on your headphones. If you see the light on
+[00:00:07] the side, that means that it's on. There's going
+[00:00:09] to be a **** on the side to adjust the volume.
+[00:00:12] If you guys can hear me, can
+[00:00:13] you please give me a thumbs up?
+[00:00:15] Okay.
+[00:00:16] Great. Thank you.
+[00:00:18] Well, once again, hello, and thank you for taking
+[00:00:21] time during the lunch break to come join us on
+[00:00:23] this session. I hope it will be a good investment
+[00:00:26] of your time. My name is Felipe Lopez, and I'm
+[00:00:29] a principal AI architect with AWS, where I cover
+[00:00:32] our AI services like Amazon SageMaker AI, and I
+[00:00:36] focus on AI applications in the cybersecurity
+[00:00:39] space. I'm joined today by my colleague, Swapnil.
+[00:00:42] He's from the SageMaker AI team, and we have Ruxandra,
+[00:00:45] director of data science with CrowdStrike. And
+[00:00:48] it's great that we're joined by these two teams because
+[00:00:51] the topic for today's presentation is going to be
+[00:00:54] on CrowdStrike's implementation of their agentic
+[00:00:58] SOC, their security operations center, that is running
+[00:01:01] on Amazon SageMaker AI through managed inference.
+[00:01:10] Okay, so we have a fun agenda for today. We're
+[00:01:13] going to start by talking about AI in
+[00:01:16] cybersecurity, and we're going to focus on speed.
+[00:01:19] First, from the attacker side, because adversaries
+[00:01:23] are getting faster, so you need a system that
+[00:01:26] is going to be equally as fast or faster so
+[00:01:29] you can stay protected. Then we're going to move
+[00:01:31] on to SageMaker AI and how it is that AWS services
+[00:01:36] can provide managed inference, even for these
+[00:01:39] latency-critical applications like cybersecurity,
+[00:01:42] you know, where milliseconds really matter.
+[00:01:44] Then we're going to talk about CrowdStack's
+[00:01:48] implementation on the Agentex Talk. Roxandra
+[00:01:50] is going to share how her team built this
+[00:01:53] system, taking inference and speed into account.
+[00:01:56] Towards the end, we're going to have Roxandra
+[00:01:59] share some of the lessons that her team learned
+[00:02:02] so that if you or your team are embarking on a
+[00:02:06] journey of inference, inference optimization,
+[00:02:09] latency-critical applications,
+[00:02:12] you can hear from their recommendations and
+[00:02:15] hopefully be more effective along this route.
+[00:02:21] so let's let's talk about how much the world has
+[00:02:26] changed in the past five years just saying that the
+[00:02:28] world is different is an understatement it is very
+[00:02:32] different you guys are using agents and that's cool but
+[00:02:35] so are your adversaries people that are trying to
+[00:02:38] break into your systems are using agents and that is
+[00:02:41] showing in how fast these attacks are happening now
+[00:02:49] unfortunately agents and ai in general is really good
+[00:02:53] at at this type of activities at breaking into systems
+[00:02:58] they can run many processes in parallel they can
+[00:03:01] try to find vulnerabilities in your system they can
+[00:03:03] try to find credentials that have leaked ports that you
+[00:03:06] have left open and through reasoning they can stitch
+[00:03:09] all of that information together and create an attack
+[00:03:12] path and then go and execute it. So what can you do
+[00:03:17] in this space? Well, you need to be fast because what
+[00:03:22] we're seeing is that what used to take 98 minutes
+[00:03:26] in average for an intrusion to happen in a system has
+[00:03:29] decreased significantly to about 29 minutes in 2025.
+[00:03:34] That is a 70% decrease in the last five years. Two
+[00:03:39] things to mention from here. The first one is that
+[00:03:42] there's a clear downward trend and I don't think
+[00:03:45] that this is changing considering the advances in
+[00:03:49] agentic AI in the past couple of years. I expect this
+[00:03:53] time to decrease even further as we have very
+[00:03:55] powerful models that are fast and that can run even more
+[00:03:58] tasks in parallel. And the second thing to highlight
+[00:04:01] from here is that so far we are seeing the average
+[00:04:04] breakout time. Now what about the fastest one?
+[00:04:08] That's 27 seconds. We have already spent
+[00:04:12] more time talking about AI in cybersecurity
+[00:04:14] than what it takes to break into a system.
+[00:04:17] So what can you do?
+[00:04:20] Well the good news is that it's not all bleak in
+[00:04:23] the space of AI in security. Just like adversaries
+[00:04:26] are using AI, so are companies that are trying to
+[00:04:29] defend your systems like CrowdStrike but this is
+[00:04:32] where we start focusing on speed and where speed really
+[00:04:36] matters because if your adversaries only need
+[00:04:38] 27 seconds to break into your system then how long
+[00:04:42] does it take for your model to respond two seconds
+[00:04:44] 10 seconds 30 seconds you may already be too late
+[00:04:51] and it's not just response time that is critical in
+[00:04:54] this space if there's one thing that sets cybersecurity
+[00:04:58] and AI in cybersecurity, aside from other verticals,
+[00:05:01] is the sheer volume at which these guys operate.
+[00:05:04] We're not talking about tens or hundreds of invocations
+[00:05:08] per day. We're talking about billions of invocations
+[00:05:11] per day because you have relatively verbose
+[00:05:15] logs from the network or from the endpoint that you
+[00:05:18] need to run into your system to see if there's something
+[00:05:21] that requires quarantining or reporting or not.
+[00:05:24] I vividly remember a conversation that I had with a
+[00:05:28] cybersecurity company where we started running some cost
+[00:05:31] estimates of how much it would take if we were to run
+[00:05:35] these security workflows with frontier models, paid per
+[00:05:40] token on Bedrock. And the estimate was that, yes, you
+[00:05:44] can run billions of invocations per day. it's going
+[00:05:47] to be about like a million dollars on ai tokens per day
+[00:05:50] the sales theme was static the customer not so much so
+[00:05:57] there's one thing to take into account for this cost
+[00:06:01] is that just like you wouldn't use a doctor to
+[00:06:05] put on a band-aid why would you try to use a frontier
+[00:06:09] model for tasks that are well-defined, repetitive,
+[00:06:12] and that you can probably do better with a
+[00:06:17] custom model that has been specialized in that
+[00:06:20] space. There is an added benefit of working with a
+[00:06:23] custom model, and that comes on the speed side.
+[00:06:26] When you invoke a model, let's say a frontier model
+[00:06:31] from Bedrock or a different provider through an
+[00:06:33] API, if it's a frontier model, how long is it going
+[00:06:38] to take? I actually looked into that question this
+[00:06:41] morning. I saw the P99 end-to-end latency of some
+[00:06:47] of our security-specific models, and the P99 was two
+[00:06:51] minutes. And if your attackers are breaking into
+[00:06:53] your system at 27 seconds, then you're already too
+[00:06:56] late. You could do inference optimization to get a
+[00:06:59] system to run faster by shortening the sequence
+[00:07:02] length, by changing the rolling batch configurations.
+[00:07:05] But to do that, you need to own the inference stack.
+[00:07:09] You can not optimize a system if you're just invoking
+[00:07:11] the API. The good news is that if you work with a
+[00:07:14] custom model that has been specialized for your task,
+[00:07:17] then you solve both problems, both speed and cost.
+[00:07:21] The challenge is that it doesn't come for free.
+[00:07:25] So yes, you trained a beautiful custom model that
+[00:07:29] runs well for your task. Now you don't pay a million
+[00:07:32] dollars per day in AI tokens. You just pay for a
+[00:07:36] few thousand dollars on compute. But your data science
+[00:07:41] team may not be that happy. And that is because
+[00:07:43] now they have to own other parts of the operation.
+[00:07:46] Now you had a team of data scientists that were
+[00:07:48] building the model and now they own the containers.
+[00:07:51] Now they own the capacity planning. Now they
+[00:07:54] own the scaling, fell over, benchmarking to make
+[00:07:58] sure that your deployment is actually optimal.
+[00:08:01] And the most dreaded of them all,
+[00:08:03] the ping at 2 a .m. to go reset a
+[00:08:06] system because something failed.
+[00:08:07] You had a team of data scientists that wanted to focus
+[00:08:10] on the model. And now because of the heavy load of
+[00:08:13] the ops part, they have become an infrastructure team.
+[00:08:18] That is not a good place to be in. They're not
+[00:08:21] going to be happy, but there's good news in that
+[00:08:23] it doesn't have to be that way. There's a world
+[00:08:25] of managed inference that comes not just with
+[00:08:29] the hosting of the models, but with some added
+[00:08:32] capabilities that are going to be helpful in this
+[00:08:35] space where milliseconds really matter. And my
+[00:08:37] colleague Swapnil is going to talk about that.
+[00:08:47] Thank you, Felipe.
+[00:08:48] Thank you, everyone, for coming here.
+[00:08:51] Today, I'm going to be talking about what it
+[00:08:54] takes to manage the AI infrastructure at scale.
+[00:08:59] Now, what do we mean by managed infrastructure?
+[00:09:02] Some of the common challenges that comes to our mind
+[00:09:06] are you have to manage your own containers,
+[00:09:09] you have to manage how you will manage your
+[00:09:12] GPUs and capacity, and how do you auto
+[00:09:14] -scale when the request volume becomes big.
+[00:09:17] Now, these are some of the core challenges which are
+[00:09:20] present in managed infrastructure for AI at scale
+[00:09:25] for a very long time. And these are table stakes now.
+[00:09:29] In the industry, there are plenty of platforms
+[00:09:32] and even the DIY stacks are available that can
+[00:09:34] help you solve them in one or the other way.
+[00:09:37] A lot of industry has caught up on this.
+[00:09:40] However, there is one big problem
+[00:09:42] which not many people talk about today.
+[00:09:45] And this alone problem is pretty hard.
+[00:09:50] Now, the main problem with this is today you
+[00:09:54] have many different parameters that you need to
+[00:09:56] set to be able to serve your traffic at scale.
+[00:10:00] Now, this involves you need to be able
+[00:10:03] to set dozens or maybe sometimes hundreds
+[00:10:05] of configurations and parameters.
+[00:10:08] You need a strong infrastructure team that
+[00:10:11] has these niche expertise and understand
+[00:10:13] this problem at scale and be able to
+[00:10:15] optimize this configuration settings for you.
+[00:10:19] Sometimes it takes weeks, maybe months.
+[00:10:23] Now, all of this comes with a cost. You have
+[00:10:26] to fund the engineering team and they have to
+[00:10:28] come up with this optimized set of configuration
+[00:10:31] and software and be able to serve at scale.
+[00:10:34] But it doesn't end here.
+[00:10:37] Once you put your inference in production,
+[00:10:40] after a few weeks, you will start to see
+[00:10:43] that your performance started to regrade.
+[00:10:45] And that's where the challenge comes again. You
+[00:10:47] have to again go back and retune your parameters,
+[00:10:50] retune your configuration and comes back to it.
+[00:10:52] There are a lot of cool softwares or infrastructures
+[00:10:56] such as orchestration engines, such as Kubernetes,
+[00:10:59] and there are serving engines such as VLLM,
+[00:11:02] SGLang. They all give you a lot of knobs to
+[00:11:04] optimize your model performance in production.
+[00:11:08] However, none of them knows your workload exactly. So
+[00:11:12] you need a team, a person who understands this well
+[00:11:15] and be able to run different benchmarks, different tests,
+[00:11:19] and be able to simulate the scenarios in production
+[00:11:22] and come up with the best optimal solution for you.
+[00:11:26] Now, this is what SageMaker solves for you.
+[00:11:29] In SageMaker AI, I'll cover in next few slides
+[00:11:33] what all different capabilities which we
+[00:11:35] have built this year, which can help you solve
+[00:11:38] this at very ease and reduce your cost and be
+[00:11:40] able to attain the latencies and other KPIs
+[00:11:44] which are needed for use cases
+[00:11:47] such as cybersecurity. security.
+[00:11:49] So let's move on to the first core challenge.
+[00:11:54] What is one of the most core challenges you
+[00:11:57] need to serve the inference at scale is you need
+[00:12:00] to create your own containers. To create a
+[00:12:03] container, you need to come up with the CUDA
+[00:12:05] version, be able to come up with the softwares,
+[00:12:08] VLLM serving engine, and other needed parameters you
+[00:12:12] need to be able to create this container. and then
+[00:12:15] finally you have to deploy those containers for you.
+[00:12:17] Sometimes just to create the container, it takes
+[00:12:20] weeks for teams to create those containers.
+[00:12:22] With SageMaker, you get the pre-optimized containers.
+[00:12:26] SageMaker provides you the LMI containers
+[00:12:28] which runs on the VLLM-based engine.
+[00:12:32] It is tuned for your throughputs. It
+[00:12:35] accepts the custom inference code.
+[00:12:37] And all you have to do is basically bring your model
+[00:12:40] and pick a container of your choice and start serving.
+[00:12:44] If you are using SGLang, Onyx, PyTorch, or any
+[00:12:47] other softwares, we also have deep learning
+[00:12:49] containers available. They work the similar way.
+[00:12:53] SageMaker, once you choose the
+[00:12:54] container from SageMaker AI,
+[00:12:56] we run those containers.
+[00:12:58] What does it mean? We scale those containers, we
+[00:13:01] patch them when new CV is released, or if there is
+[00:13:04] any other patch needed, and we monitor it for you.
+[00:13:07] And these are all included with the pre-optimized
+[00:13:10] containers we got. Later in the presentation,
+[00:13:13] Ruxandra from CrowdStrike will show how these LMI
+[00:13:16] and the containers are being used by CrowdStrike.
+[00:13:24] Now, another core challenge, which is actually
+[00:13:27] one of the very common issues across
+[00:13:29] all the ML infrastructure, is the capacity.
+[00:13:33] Capacity management, although it sounds simple
+[00:13:36] when you have ample of capacity, But we all
+[00:13:39] know the capacity, especially the GPU capacity,
+[00:13:42] is the most scarce resource in the industry.
+[00:13:46] So we need to have a way to be
+[00:13:48] able to manage the capacity.
+[00:13:50] One of the other data points I'll share with you
+[00:13:52] is when we looked at our telemetry, we found that
+[00:13:56] the most common error or the common issue which
+[00:13:59] customers run into while they are scaling their capacity
+[00:14:02] or scaling their workload is insufficient capacity
+[00:14:06] errors. These are called as ICE errors in AWS.
+[00:14:09] And they happen when you're trying to basically
+[00:14:12] scale up your workload from one GPUs or one
+[00:14:16] instance to multiple of them, and then you run into
+[00:14:20] an issue where there is no capacity available
+[00:14:22] for the instance type you're trying to scale up.
+[00:14:25] How do we solve it? So, of course, we cannot recreate
+[00:14:28] the capacity for you, but we can give you the
+[00:14:31] tools to best optimize this capacity and allow you to
+[00:14:36] manage your capacity in a most optimal way so that
+[00:14:38] your utilization can be as high as you could try.
+[00:14:42] Now, there is one feature which we
+[00:14:45] have released earlier in the year.
+[00:14:46] This particular feature is called as
+[00:14:50] the Capacity-Aware Instance Pools.
+[00:14:53] In this particular feature, what you do is you
+[00:14:56] provide the list of different instance type which
+[00:14:59] actually works for your workload, your model, and you
+[00:15:02] provide it to the SageMaker infrastructure layer
+[00:15:05] while serving the traffic and if you're
+[00:15:08] trying to scale up, if you run into
+[00:15:11] an issue of ICE or any other failure,
+[00:15:14] we will automatically fail you over or fall
+[00:15:17] you back onto the second instance type.
+[00:15:20] For example, if you're running your workload with
+[00:15:22] G5s and suddenly you run into an ICE error when
+[00:15:26] you're trying to scale up, we will move you to
+[00:15:28] the G6. and if G6 is also not available, then we'll
+[00:15:32] go to the next one and we will not put you onto
+[00:15:35] a random instance type just for the heck of it.
+[00:15:38] We'll move your models and your workload
+[00:15:40] to the instance types which you
+[00:15:42] have already tested your model with.
+[00:15:44] Now, this covers a very important aspect of the
+[00:15:47] capacity management within a region, how you
+[00:15:50] can manage your capacity within a single region.
+[00:15:52] But what happens if this capacity is
+[00:15:56] not available in this region entirely?
+[00:15:58] Just a couple of weeks back, we launched
+[00:16:01] something called as Cross-Region Router.
+[00:16:04] Now, this Cross-Region Inference Router, what
+[00:16:07] it does, it actually runs the same model
+[00:16:10] on different endpoints in different regions.
+[00:16:14] Today, without this feature,
+[00:16:17] if somebody has to run the model across
+[00:16:23] different regions, they have to run the
+[00:16:25] different endpoint in several regions.
+[00:16:28] and if they run into the capacity shortage and failures
+[00:16:30] in one region, they have to go and build some sort
+[00:16:33] of a routing layer or a logic on their end to be able
+[00:16:36] to move it to the next region. And then in the next
+[00:16:38] region, they have to collect the metrics from each and
+[00:16:40] every region and then decide when to move the traffic,
+[00:16:43] how to move the traffic, what is the best optimal way,
+[00:16:46] how many retries they need to put in, what type
+[00:16:49] of recovery they need to do, when they have to
+[00:16:51] do it. All of these are very complicated problems
+[00:16:54] when you put all of them together at once.
+[00:16:57] Now, with cross-region inference router,
+[00:17:00] we have solved it in SageMaker AI for you.
+[00:17:03] Now, with the inference router,
+[00:17:04] that turns your single -managed call, a single
+[00:17:08] -managed request, into a cross-region routing layer.
+[00:17:14] Your application invokes a routing target. The
+[00:17:16] router prefers the healthy local endpoint, which
+[00:17:19] is within your local region. However, in case, if
+[00:17:23] you run into a failure, it will automatically
+[00:17:26] shift your new request to another eligible region.
+[00:17:30] Then restores the traffic slowly after recovering
+[00:17:33] so that nothing flaps for you or your workload.
+[00:17:37] Now, the endpoint owner sets how much cross-region
+[00:17:41] traffic you want to move. So we have provided different
+[00:17:44] knobs to you as well. Like you can say, oh, only 70% of
+[00:17:47] my traffic should move. The rest of them, I definitely
+[00:17:49] want to serve it from this region. And you can also
+[00:17:52] set it up on the other side where you can say, okay,
+[00:17:54] only X percentage of traffic I can take in this region.
+[00:18:00] The end pointer, as I said, the endpoints
+[00:18:03] can live in different region, but there is
+[00:18:05] another twist to it. We also allow you to run
+[00:18:08] these endpoints in different accounts too.
+[00:18:10] So it's not just a cross region, but it is
+[00:18:13] also a cross account inference router for you.
+[00:18:17] Now, of course, you have to provide the
+[00:18:19] explicit permission for different accounts to be
+[00:18:22] able to talk to each other. and that endpoint
+[00:18:24] owners can do it, and the AWS network will
+[00:18:28] make sure that no traffic goes out of AWS.
+[00:18:30] Each response will tell you that which endpoint it's
+[00:18:35] serving the traffic from and why did it do the routing
+[00:18:40] if it needed to do it. Now, what it doesn't create, it
+[00:18:44] doesn't create the endpoint for you. It doesn't solve
+[00:18:47] the capacity. It does not create or buy a capacity
+[00:18:50] for you. Those things I think you will be in charge of.
+[00:18:55] So now moving away from the
+[00:18:58] capacity challenges a bit,
+[00:18:59] there are more deeper questions, and this
+[00:19:02] is where I want to talk more deeply today.
+[00:19:06] The capacity and container questions have
+[00:19:08] already been addressed in some or the
+[00:19:10] other way by the other platforms as well.
+[00:19:12] However, the one thing that people cannot,
+[00:19:16] that people has a hard time doing it is
+[00:19:19] coming up with the right set of configuration,
+[00:19:20] which I covered in my first slide as well.
+[00:19:23] Now, if you look at the total
+[00:19:25] inference stack, what it takes today,
+[00:19:27] you have a model weights that are deployed
+[00:19:30] in S3 or some other storage layer.
+[00:19:33] Then you have to load that.
+[00:19:35] You have to load it into a serving container.
+[00:19:39] That could be a VLM, SGLAN.
+[00:19:42] Then you need to run all of that into a
+[00:19:45] single GPU instance or multiple GPU instances.
+[00:19:48] Now, at each layer, there is a real
+[00:19:51] decision which you have to make.
+[00:19:53] What quantization of weights you need,
+[00:19:56] which containers you need, and how you should
+[00:19:59] batch the request, what instance type
+[00:20:02] you need, and how do you parallelize it.
+[00:20:05] So, all of these are the five different
+[00:20:07] challenges which every time you have
+[00:20:10] to create your inference endpoint,
+[00:20:12] you will need to answer it.
+[00:20:14] Now, there are dozens of valid
+[00:20:15] configurations, and exactly one configuration
+[00:20:18] is right for you or for your workload.
+[00:20:20] Now, it doesn't stay solved at the moment until
+[00:20:25] and unless you have exactly same traffic pattern.
+[00:20:29] It doesn't stay solved because the model weights can
+[00:20:33] change because you are deploying probably a new checkpoint
+[00:20:36] or maybe you have a new version of the VLM engine
+[00:20:41] that has been released or the traffic changes
+[00:20:43] drastically. So, any of this can actually throw all the
+[00:20:47] configurations you have come up with into the haywire.
+[00:20:51] It also goes into the little bit deeper here because
+[00:20:54] not only these five or six different parameters we
+[00:20:57] have to tune, there are more to it because we can
+[00:20:59] actually choose different techniques such as you can
+[00:21:02] figure out whether speculative decoding works for you
+[00:21:05] or if kernel tuning works for you or you want to
+[00:21:08] use chunk refills and these are all real open source
+[00:21:13] problems
+[00:21:14] open source software that helps you solve the
+[00:21:17] problem and each one only helps if it actually fits
+[00:21:21] your workload. If it doesn't fit your workload it
+[00:21:23] can actually make the problem worse and finding that
+[00:21:26] out today takes weeks and it requires you to do
+[00:21:30] the real benchmarking as everything else you do.
+[00:21:33] Now everything up to this point is handled
+[00:21:36] for you by SageMaker, but this was not.
+[00:21:41] However, we launched last year something
+[00:21:46] called as Gen AI inference recommendation.
+[00:21:49] Now, with this inference recommendation,
+[00:21:51] all you have to do is describe
+[00:21:53] your workload and set the targets.
+[00:21:55] And the targets could be a goal in your cost or
+[00:21:59] latencies or throughput or the actual number, such as
+[00:22:03] operational number like TTFT, your time to first token,
+[00:22:07] P99 to be 200 milliseconds or less.
+[00:22:11] Now SageMaker on behind the scenes,
+[00:22:14] we will benchmark the real configuration
+[00:22:16] on real GPUs for you, and gives
+[00:22:19] you the ranked and validated results.
+[00:22:22] Whether they meet your target or not,
+[00:22:24] you will at least have a list of all the
+[00:22:26] different parameters and configuration,
+[00:22:28] which will tell you, okay, if you choose option
+[00:22:31] one, then this will give you this much
+[00:22:33] benefit in the latency. If you go to the next set
+[00:22:35] of options, then this will give you that much
+[00:22:37] benefit with your other parameters as well.
+[00:22:39] So it actually helps you to figure out a
+[00:22:43] lot of stuff which earlier your engineering
+[00:22:45] team used to take weeks to do it. And now
+[00:22:49] you can do it with SageMakerI within hours.
+[00:22:52] Now this is not, right now, today,
+[00:22:54] inference recommendations if you have been using it.
+[00:22:57] You can use it as a one-time job when you set up your
+[00:23:00] endpoint or sometime during the lifecycle of endpoint.
+[00:23:04] we launched just two weeks back something
+[00:23:07] called as Performance Drift Watch.
+[00:23:09] Now with this feature
+[00:23:13] you don't just pick the configuration once
+[00:23:17] and what we do is on the back end we
+[00:23:20] monitor your endpoint continuously.
+[00:23:24] So most of the teams find out if their
+[00:23:27] chosen optimized configuration
+[00:23:30] works the way they would like to do it
+[00:23:33] after weeks of serving or not. So they realize that
+[00:23:37] either through a customer ticket or some angry user or
+[00:23:39] some other life site happening into the production.
+[00:23:43] Now what happens is with this particular feature,
+[00:23:47] if you have the SageMaker AI inference platform,
+[00:23:52] then this feature will automatically watch your
+[00:23:55] performance of today with your history of the performance.
+[00:24:00] you don't require any setup it is on for you
+[00:24:03] by default as soon as you create an endpoint
+[00:24:07] and as I said it compares your live performance to
+[00:24:09] the endpoints own history and it tells you when sustained
+[00:24:13] regression shows up and tells you when a new
+[00:24:17] technique could be do better for you and even though it
+[00:24:21] doesn't break anything for you you know it is advisory
+[00:24:24] and it never deploys or changes anything to your
+[00:24:27] endpoints. You will get a notification which you can
+[00:24:30] decide whether you want to act on it or you want to
+[00:24:33] sustain the current set of configuration you have.
+[00:24:36] Every time it generates a fresh recommendation
+[00:24:39] and it is only a one single action
+[00:24:41] that you need to take. But it is you who
+[00:24:43] decides whether you want to do it or not.
+[00:24:46] So before you hear it from your customers or user,
+[00:24:50] SageMaker will tell you
+[00:24:53] your particular endpoint is going.
+[00:24:56] off the rails from your
+[00:24:58] performance you've chosen from.
+[00:25:00] Now with this, I will hand over the mic to
+[00:25:03] Roxana from CrowdStrike, and she will talk about
+[00:25:05] how the CrowdStrike team is using it for
+[00:25:08] their innovations. Thanks. Thank you, Swapnil.
+[00:25:12] Hi, I'm Roxandra.
+[00:25:14] I'm leading the science team building
+[00:25:17] a genetic socket CrowdStrike.
+[00:25:21] Swapnil walked you through the manage the infrastructure
+[00:25:25] AWS provides. I'll walk you through how we use
+[00:25:28] that infrastructure and we're using I must say most
+[00:25:33] of the services that he presented and high level
+[00:25:38] we're gonna touch upon why we need machine speed defense
+[00:25:43] what's the architecture we ended up using in
+[00:25:46] order to accommodate that and the lessons learned so
+[00:25:50] that you don't have to go through the same mistakes.
+[00:25:55] What we see in the wild is not so much AI creating
+[00:25:59] a new attack surface, although we're seeing
+[00:26:01] a bit of that as well, but we're seeing a lot
+[00:26:04] AI supercharging the adversary on multiple axes.
+[00:26:10] So first, adversaries are
+[00:26:13] becoming more sophisticated.
+[00:26:16] They attack at a higher scale,
+[00:26:22] and they do that faster.
+[00:26:26] For example, in the past year,
+[00:26:28] 82% of attacks were malware-free, so attackers
+[00:26:34] aren't breaking in. They're logging in.
+[00:26:39] They're doing that across endpoint identity cloud and
+[00:26:44] they do it at scale which means you'll see more
+[00:26:49] attacks that you've seen before and both of these add
+[00:26:58] time to your response to the time you have to respond
+[00:27:04] so the 27 seconds are where this will hurt you the
+[00:27:07] most because if given the sophistication and scale
+[00:27:11] the time to respond will be way more than than the 27
+[00:27:17] seconds mentioned here and for this machine learning
+[00:27:23] machine speed we have agentic sock this is a console
+[00:27:28] for agentic sock it's not the product if you want
+[00:27:32] to see a demo of the product, you can go to the
+[00:27:34] CrowdStrike booth. But I wanted to emphasize that you have
+[00:27:38] everything in one product, in one console, a single
+[00:27:43] interface for triage, investigation, and response.
+[00:27:49] On a continuous basis,
+[00:27:52] detections come in. They go through triage these
+[00:28:01] come from endpoint identity cloud email and guardian
+[00:28:06] or aidr we're adding those as well they are triaged
+[00:28:11] by a triage agent which needs to be fast deciding
+[00:28:15] whether we're seeing an fp or we need to pass that
+[00:28:21] detection on to the investigation phase then we
+[00:28:24] have the response and other steps in the pipeline.
+[00:28:29] Behind the scenes, each of these steps is powered
+[00:28:33] by a different model or agent architecture. We're
+[00:28:38] choosing the one that best fits each task. So
+[00:28:42] for triage, we're going with a certain architecture
+[00:28:44] for investigation. Depending, again, on the type
+[00:28:47] of detection, we're going to go with different
+[00:28:49] architectures. And we're doing that while benchmarking
+[00:28:53] against the data we have from the analysts.
+[00:28:58] Next, I'm gonna show you, like, focus on the triage.
+[00:29:02] I mentioned a bit that the
+[00:29:04] purpose of triage is to be fast,
+[00:29:07] so that detections that we consider to
+[00:29:10] be malicious are rapidly handed over to
+[00:29:13] the investigation, which is more complex.
+[00:29:16] For triage, we have LoRa fine-tuned models. We
+[00:29:21] also have other approaches besides LoRa fine-tuning
+[00:29:27] like GRPO and RLVR, but those can serve other
+[00:29:34] use cases and are not so low latency as these LoRa
+[00:29:38] adapters, which are small models and very fast.
+[00:29:43] here's where SageMaker comes in and I'll talk
+[00:29:48] more about it in the next slide where we're
+[00:29:51] going to see the triage requirements and here
+[00:29:58] it's not that we want one or two or three of
+[00:30:02] them we want all of them because so for example
+[00:30:06] for speed we need sub-second latency in
+[00:30:10] order to not spend so much time on this phase.
+[00:30:13] We also need massive scale and, in
+[00:30:17] the same time, cost control, which all
+[00:30:19] these pull in different directions.
+[00:30:23] At the scale of millions, tens of
+[00:30:26] millions of detections per day,
+[00:30:28] you can't, like,
+[00:30:30] adding capacity just to be there will not round up to
+[00:30:34] zero. So you need to be careful about scaling and
+[00:30:37] ensure that you have the capacity available to scale.
+[00:30:41] So these are the hard requirements.
+[00:30:50] Why are we using custom models for triage?
+[00:30:55] We do have annotated data from our Falcon
+[00:31:01] Complete team and from other SMEs in the company.
+[00:31:06] So given we have this, we can build a corpus to
+[00:31:12] train the models. We can have the strong benchmarks.
+[00:31:16] And we actually tested out the alternatives.
+[00:31:20] The alternative being either closed weights
+[00:31:23] or closed source models models or open weights
+[00:31:28] models, and none of them surpass the performance
+[00:31:31] that we get with the fine-tuned models.
+[00:31:36] And this is the accuracy. So for this one, like
+[00:31:40] 84%, for the triage phase, we don't care if the
+[00:31:45] model says it's a TP or escalate this detection
+[00:31:49] because the investigation will say it's an FP.
+[00:31:51] So that 84% also contains those types of detections.
+[00:31:59] On top of this,
+[00:32:01] given we have the data, we can also build in
+[00:32:05] adversarial robustness. We can train with adversarial
+[00:32:08] modified samples so that models are robust. We
+[00:32:12] can retrain models as much as we want and keep up
+[00:32:18] with the threat landscape because as that changes,
+[00:32:21] we will have that incorporated in our models.
+[00:32:24] And we can track model degradation and, again,
+[00:32:30] take the steps in order to avoid that in
+[00:32:34] production and retrain as often as needed.
+[00:32:40] Another decision that proved out to
+[00:32:43] be very important for us was to have
+[00:32:46] these models customized in a sense.
+[00:32:50] And what I mean by that is we're training these
+[00:32:54] models as a classification task and not a generation
+[00:32:58] task. So these models will only yield one token.
+[00:33:02] We're only interested in the first one to see whether
+[00:33:05] it's a TPA or an FP. And we're using the log
+[00:33:08] props to identify the confidence the model has in
+[00:33:12] that token. And we're using that in order to establish
+[00:33:16] thresholds and see what we drop as FPs at that
+[00:33:20] stage and what we keep and move to the next stage.
+[00:33:27] Next, I'm going to walk you through what happens
+[00:33:32] to a detection as it enters our pipeline.
+[00:33:35] A detection enters as an alert,
+[00:33:38] which doesn't have any context to it.
+[00:33:43] And the first step is not the model itself,
+[00:33:45] but it's adding context from our telemetry,
+[00:33:49] from other sources in order to have
+[00:33:53] more information for the model to process.
+[00:33:56] And then once we have this whole context added
+[00:33:59] to the detection, we pass that to the decision
+[00:34:03] model, which is actually the fine-tuned dilemma
+[00:34:05] I was talking about earlier. This model yields
+[00:34:08] out the TPFP token and a confidence score.
+[00:34:16] And using the disposition router, which is actually
+[00:34:19] kind of a NIF, it either auto closes the detection
+[00:34:23] as FP or it escalates it to the investigation.
+[00:34:27] And we also have an explanation model, which
+[00:34:30] is separate, that will yield an explanation for
+[00:34:34] why that detection was either a TPO or an FP.
+[00:34:40] Now, from all these pieces, I'm gonna
+[00:34:44] focus on the custom decision model.
+[00:34:47] And this is the architecture where we use SageMaker
+[00:34:52] in all the places.
+[00:34:53] So first we use SageMaker LMI containers,
+[00:34:58] which are, and we're using them for three reasons.
+[00:35:03] They are easy to deploy, they come pre-optimized
+[00:35:08] for throughput latency cost as Swapnil also
+[00:35:12] mentioned, and the most important one is you can write
+[00:35:18] custom inference code and we needed that badly
+[00:35:21] because we do need to post -process the log props.
+[00:35:25] So the first step is having the LMI container,
+[00:35:30] which is VLM-based. The second step is to get
+[00:35:35] inference recommendations with regards to what kind
+[00:35:41] of hardware should we use or VMs and what are the
+[00:35:46] properties we should set up for the containers.
+[00:35:52] With the inference recommendation
+[00:35:54] service that Swamnil also presented,
+[00:35:57] we can kind of load test with the traffic patterns
+[00:36:02] that we have in production. We can load test and see
+[00:36:07] very different dimensions of our problem. And
+[00:36:12] again, the dimension can be the type of instance,
+[00:36:14] it can be G5 to X large, G6 to X large, and so
+[00:36:18] on, but it can also be the serving properties.
+[00:36:22] And we can vary those. And at the
+[00:36:25] end, we'll get a ranked list of
+[00:36:31] priorities that we can use in order to, again,
+[00:36:35] have better throughput.
+[00:36:39] And third, but not least, we're using capacity-aware
+[00:36:46] inference pools so that we don't run into insufficient
+[00:36:51] capacity. And we're using the exact ranked configurations
+[00:36:55] we got from the previous step in order to have
+[00:36:59] a ranked list of the inference types we want to use
+[00:37:03] and the configurations we want to have in production.
+[00:37:09] And I'm going to show you how these decisions help
+[00:37:13] us improve throughput. And one thing I'll mention
+[00:37:17] from the beginning is that the other inference
+[00:37:22] server is not an outdated version of the other
+[00:37:25] inference server because if you have an outdated
+[00:37:27] version, the graphs would look like way more, you
+[00:37:34] would see the performance improve like 100x maybe.
+[00:37:38] We did have that situation where for a couple
+[00:37:41] of months we didn't update the inference server
+[00:37:43] and we ended up with those kinds of numbers.
+[00:37:49] But this performance improvement is just by having the
+[00:37:56] possibility to try out multiple configurations. For
+[00:38:00] some base models, maybe you need an instance that has
+[00:38:06] one GPU, a bigger one with bigger memory, and you do
+[00:38:10] inference against that. For some others, maybe you
+[00:38:13] need four GPUs and have two models, each on two GPUs.
+[00:38:18] We've seen all kinds of configurations. That's
+[00:38:21] why I'm mentioning that you can have any of these.
+[00:38:25] So, what we obtained, as you see, the number of
+[00:38:32] requests per second is almost double, and the latency
+[00:38:36] is lower, and it's sub -second as we wanted. it.
+[00:38:45] And I'm going to end by highlighting some
+[00:38:50] lessons learned. And as I was mentioning,
+[00:38:53] at the beginning, we started out with an inference
+[00:38:57] server that had multiple knobs to tweak. And we
+[00:39:02] thought that this is the best approach because you
+[00:39:05] could customize everything. But in the same time
+[00:39:08] having freedom in all those dimensions actually
+[00:39:13] doesn't help in the beginning at least because you end
+[00:39:17] up choosing some paths you didn't test for. So
+[00:39:23] it's better to begin by picking an out-of-the-box
+[00:39:28] solution that is pre -optimized for you if you have
+[00:39:35] that possibility and you do have that possibility.
+[00:39:38] Another lesson learned is that we also, when we
+[00:39:45] first saw the improvements we had for the first
+[00:39:49] inference type, we said, okay, this is the inference
+[00:39:52] type, we're going to deploy everything on it, but
+[00:39:54] this is not the right way to do it as well. Like you
+[00:39:58] need, for each type of model you have, you'll need
+[00:40:01] to benchmark and see which inference type is best,
+[00:40:06] what configurations are best for that model, and
+[00:40:11] assure that you have the best one in production.
+[00:40:14] That saves you a lot. It saves you in terms of
+[00:40:18] money, but it also saves you in terms of latency.
+[00:40:23] And I think this goes hand -in-hand with tweaking. I
+[00:40:26] mean, tweaking the model also emphasizes that you need
+[00:40:30] to think about ways to tweak the model. Like if we
+[00:40:37] would have generated 10 tokens or more, even with all
+[00:40:42] the Amazon LMI and benchmarking, we wouldn't have
+[00:40:47] obtained the latency we have now if we didn't decide,
+[00:40:52] okay, let's just yield one, the first token, that's it.
+[00:40:58] Also, configurations drift as you update your model,
+[00:41:04] as you switch from a base model to another, like
+[00:41:08] for example switch from Lama to Mistral or to Nemotron
+[00:41:14] or to other base models, the configuration will
+[00:41:18] be different across these models because they are
+[00:41:20] different. So you'll need to redo the benchmarks and
+[00:41:24] choose again the best configuration for that yeah
+[00:41:29] and the last one is more like yeah match match the
+[00:41:32] tool to the workflows maturity some like for for the
+[00:41:37] beginning to start with you can deploy via the
+[00:41:40] interface I know via SageMaker inference you can also do
+[00:41:44] deployments by clicking through the interface and
+[00:41:49] then as you mature you can have you can opt for the
+[00:41:53] automated deployments and you can improve
+[00:41:57] your pipeline as your use case matures.
+[00:42:03] That's about it from my side.
+[00:42:06] If you want to see how Argentic SOC works, you
+[00:42:09] can come to the CrowdStrike booth. It's 7.12.
+[00:42:12] And now I'll leave it to Felipe. Thank you.
+[00:42:23] Thank you, Ruxandra.
+[00:42:25] We have spoken a lot
+[00:42:27] about AI and security, about
+[00:42:30] SageMaker, and about CrowdStrike.
+[00:42:33] But there are a few things that I want you to
+[00:42:35] remember as you walk out of this session. The first one
+[00:42:40] is to right-size your model to your use case. I'm
+[00:42:44] going to go back to my analogy. Nobody would ask
+[00:42:46] a doctor to go and put on a Band-Aid. You don't need
+[00:42:49] to ask a frontier model to run a classification
+[00:42:52] task of do I need to allow this to pass or not? Do
+[00:42:55] I need to flag this or not? If you have the data,
+[00:42:59] to train a custom model, you can get similar
+[00:43:02] or better performance with a model that
+[00:43:05] has less than 1% the number of parameters.
+[00:43:09] The second takeaway that I want you to remember is
+[00:43:12] that once you have fine -tuned your model, it's time
+[00:43:17] to serve it, and you have to pick the right inference
+[00:43:22] framework. Make sure that you don't just serve
+[00:43:25] it with the lowest common denominator, like one would
+[00:43:29] do with a provider that sells tokens via an API.
+[00:43:33] If you know how the model is going to be invoked,
+[00:43:36] that allows you to use that information to make sure
+[00:43:39] that the way that you deploy the model and serve
+[00:43:41] it is optimized for your use case and your traffic
+[00:43:44] patterns. So it's going to need some optimization.
+[00:43:48] The good news there is that the very platform that's
+[00:43:53] going to host the model can also help you find the
+[00:43:56] optimal serving configurations for your use case.
+[00:44:01] I don't think that any company has as many
+[00:44:03] GPUs or accelerators as they want. We
+[00:44:05] don't want you to run into capacity issues.
+[00:44:09] As Sandra mentioned,
+[00:44:10] limited capacity could be a vulnerability. So build
+[00:44:13] resiliency into your workflow by adding heterogeneous
+[00:44:18] inference pools, by making sure that you have
+[00:44:20] a configuration for different instances that may be
+[00:44:22] available, for having fallback mechanisms into other
+[00:44:26] regions. And when you have all of this in a managed
+[00:44:30] inference platform like SageMaker, that's going
+[00:44:33] to allow you to keep your data scientists working
+[00:44:36] on models instead of on ops. They're going to be
+[00:44:38] happier. You're going to be happier. So, in summary,
+[00:44:42] right-size your model, package it, and let the
+[00:44:46] very platform that's going to do the hosting
+[00:44:48] handle the rest, including the optimization.
+[00:44:51] If you want to learn more about SageMaker and how it
+[00:44:55] is used for inference, there are a handful of sessions
+[00:44:58] that I would like you to be aware of. there is a
+[00:45:03] workshop in the afternoon that last I checked still
+[00:45:05] had room so if you want to get hands-on experience on
+[00:45:08] inference optimization on SageMaker that would be the
+[00:45:11] place to go it's the very first one there's also
+[00:45:14] going to be a chalk talk on how to do the entire life
+[00:45:18] cycle of training to deploying a model that one's
+[00:45:21] happening tomorrow if you're more interested in going at
+[00:45:25] your own pace, we have a link for a SageMaker inference
+[00:45:29] workshop that you can run in your very own AWS
+[00:45:33] account. And we also have a GitHub repo with serving
+[00:45:39] properties for some of the most common open source
+[00:45:42] models. They're not going to be optimized for your use
+[00:45:46] case, but they're going to be a good place to start.
+[00:45:48] If you have more questions about SageMaker
+[00:45:50] or want to see a demo, SageMaker also has a
+[00:45:53] booth at the expo, so come check us out. And
+[00:45:56] with that, I want to thank you for your
+[00:45:58] attention from the side of AWS and CrowdStrike.
+[00:46:01] Please, if you learned something interesting,
+[00:46:04] if you got a piece of information that was thought
+[00:46:08] -provoking, we would appreciate your feedback. Please
+[00:46:11] log into the app. The code for the session is AIM213.
+[00:46:16] If we said something that you liked, a five star
+[00:46:19] rating would be appreciated. If you have any
+[00:46:21] questions we'll be here on the side. Thank you.

@@ -1,0 +1,1128 @@
+# How ISVs ship agent products faster: Twilio and Typeform on AgentCore
+# URL: https://www.youtube.com/watch?v=WdEQ2IT6Xqw
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:01] Are we ready?
+[00:00:03] Awesome.
+[00:00:04] Hello and good morning, everyone.
+[00:00:07] Thanks for joining us and warm welcome.
+[00:00:09] And thanks for joining us on the day one of the
+[00:00:12] reInvent in the morning. I hope you're all geared up for
+[00:00:15] an exciting week ahead because it is indeed going
+[00:00:18] to be exciting. In the way of introductions, my name
+[00:00:21] is Veena Vasudevan. I'm a Principal Partner Solutions
+[00:00:24] Architect from the AI Partner Go-To-Market team.
+[00:00:27] I lead the worldwide Asian core Go-To-Market for
+[00:00:30] our partners, including ISVs like yourselves.
+[00:00:33] And today, I'm very delighted and I'm very
+[00:00:36] honored to be joined by our two amazing partners,
+[00:00:40] Andy and Peter. I'll let them
+[00:00:41] introduce themselves. Peter.
+[00:00:42] Hey, I'm Peter. I lead architecture for
+[00:00:45] our conversational AI platform at Twilio.
+[00:00:48] Hi, folks. My name is Andy. I'm
+[00:00:49] a staff engineer at Typeform.
+[00:00:52] Awesome. So how many of you joining
+[00:00:54] today are ISVs, software vendors?
+[00:00:57] Awesome. So, as the title reads, it's how ISVs
+[00:01:02] ship agent products faster with AgentCore.
+[00:01:05] If you're a customer, you can still stay on.
+[00:01:08] This is still a useful information for you, and
+[00:01:10] a lot of these concepts apply to you as well.
+[00:01:13] So, when we talk to ISVs, what we find
+[00:01:16] is that their customers are expecting
+[00:01:17] agents in the products they sell today,
+[00:01:19] right?
+[00:01:20] And building, hosting, maintaining, managing
+[00:01:24] all of these agents is a ton of work. And
+[00:01:26] today's session is all about how AgentCore takes
+[00:01:28] all that heavy lifting off of your plate
+[00:01:31] so you can focus on what's really important.
+[00:01:34] Here's how the next hour is going to look like. I'll
+[00:01:38] start with what makes shipping agents hard, especially
+[00:01:41] from an ISP lens, because problems ISPs face are
+[00:01:45] different from what a customer would face typically.
+[00:01:47] And I'll talk about what you no longer have to
+[00:01:50] build, thanks to AgentCore. and then I'll be joined by
+[00:01:54] my partners Peter and Andy who will talk about
+[00:01:57] their co-bill story with AgentCore their bill story,
+[00:02:01] how AgentCore has made their lives easy and their
+[00:02:04] customers lives easy and they'll talk about some
+[00:02:07] of the patterns you can draw a ton of inspiration
+[00:02:09] from what they're bringing today and then we'll close
+[00:02:11] out with some takeaways and call to actions as
+[00:02:14] much as I'd like there's no live Q&A as you can
+[00:02:17] imagine it's a silent session but we'll hang out here
+[00:02:21] at least I will so if you have any questions
+[00:02:23] feel free to walk up and we can have a chat
+[00:02:27] all right before we move forward a quick show of
+[00:02:30] hands raise your hands if you have an agent in
+[00:02:33] pilot today all right and keep that hand up if it
+[00:02:38] is in production serving all of your customers
+[00:02:41] whether it be tens or thousands that's great so if
+[00:02:46] you have been keeping your hands up you're in the 21%
+[00:02:49] of AI use cases that make it past pilot because 79%
+[00:02:54] do not. I saw some hand drops as well. That explains
+[00:02:57] it. And for ISVs, this is how it's going to look like,
+[00:03:01] right? So from pilot to production, you're hitting
+[00:03:03] into some challenges that customers aren't typically
+[00:03:05] hitting because you are producing software, not just
+[00:03:09] for one person or one company. You're serving multiple
+[00:03:12] tenants, multiple customers underneath each tenant.
+[00:03:14] So your challenges are going to look different and
+[00:03:17] I'm going to talk about that in the subsequent slides
+[00:03:20] before we move on to the technical details I want to
+[00:03:24] emphasize why now time is of the essence it's really
+[00:03:28] important that you capture this wave my team the
+[00:03:31] partner go to market team commissions yearly bcg surveys
+[00:03:35] and this survey gives a lot of you know metrics and
+[00:03:38] a lot of numbers that we can learn a lot from starting
+[00:03:43] with the money, right? 82% of organizations will
+[00:03:47] accelerate AI spend. This is a good indication of where
+[00:03:51] the market is heading. Customers are expecting agents
+[00:03:54] right now in everything they use. Lot of spend going
+[00:03:57] towards IT budgets, going towards agents as well.
+[00:04:00] And we already saw the gap. 21% do not reach production.
+[00:04:05] And what's more important is only 5% run any
+[00:04:09] any function that is agentic which means your customers
+[00:04:12] want agents but they do not want to build it
+[00:04:15] themselves or they cannot build it themselves they do
+[00:04:17] not probably have the expertise or don't want to do
+[00:04:19] all this work but they would gladly buy agents from
+[00:04:22] you our ISV partners and they would run with it but
+[00:04:27] I do want to startle you a little bit with the threat
+[00:04:30] right because I want you to understand what is
+[00:04:32] at stake 42 percent of AI purchases are going directly
+[00:04:36] to the model vendors and we're seeing this number
+[00:04:39] go up and up what does this mean for you as an ISV
+[00:04:42] ship your agents into the products you're selling today
+[00:04:46] right it says this year I know this year is almost
+[00:04:49] coming to an end but we are moving in dog ears right
+[00:04:52] now so let's think of Q1 2027 if you're not shipping
+[00:04:56] agents ASAP then your customers are going to go around
+[00:04:59] you to model vendors or maybe they are going to build it
+[00:05:02] themselves so capture this wave is the takeaway way.
+[00:05:06] Now, I want to talk about challenges
+[00:05:08] that are unique to ISVs, right?
+[00:05:11] And starting with an uncomfortable truth. Your customers
+[00:05:14] are paying for what they are seeing. What do they
+[00:05:18] see? They see your agent, your domain expertise,
+[00:05:21] your differentiation, your product that is so much
+[00:05:24] better than any other product in the market. And that's
+[00:05:27] what they are paying for, your differentiation. But
+[00:05:29] they're not paying for what's below the waterline.
+[00:05:32] It still has to exist. All the plumbing to host that
+[00:05:36] agent to host your tool right all of this has to exist
+[00:05:40] even before you serve a single customer in production
+[00:05:42] starting with isolation for instance if I'm just building
+[00:05:46] an agent for my team I can just have one environment
+[00:05:49] which is and also give a shared process for all my
+[00:05:52] teammates that makes the process so much easier right
+[00:05:54] but if I'm an isp serving thousands of tenants then I
+[00:05:58] need to care about certain things right I cannot just
+[00:06:00] give one shared process, I need to give one sealed
+[00:06:03] sandbox environment for every single tenant I'm serving.
+[00:06:07] Same with identity. If I'm a customer building
+[00:06:10] for my little team, I can just integrate
+[00:06:13] with one SSO provider and I'm good to go.
+[00:06:16] But when I'm an ISV serving thousands of tenants,
+[00:06:18] then I have to think about a whole lot.
+[00:06:21] Authentication, authorization.
+[00:06:23] How do I get my agents to act on behalf of the user?
+[00:06:26] So there's so many things that go into identity.
+[00:06:29] And maybe I need to also integrate with multiple
+[00:06:31] identity providers because I'm serving multiple
+[00:06:33] tenants lots of challenges that customers don't typically
+[00:06:37] see same with tools as well every single tool
+[00:06:40] call has to be checked for user privileges right and
+[00:06:44] cost is also a huge ticket item for isvs you want
+[00:06:48] to be able to attribute costs accurately to customers
+[00:06:51] and tenants who are using your products that's
+[00:06:54] also very important because that sets your margin.
+[00:06:58] Now how does it all look like on a systems level right?
+[00:07:02] In the middle you have the agent logic which is
+[00:07:05] your differentiator which is what your customers are
+[00:07:08] paying for right? And around this there are 12 systems
+[00:07:11] that your customers are not paying for but it's all
+[00:07:13] yours to build and run and host otherwise you cannot
+[00:07:17] serve your customers. Starting with the inner loop here
+[00:07:20] is how you all about how you are hosting and running
+[00:07:24] your agent let's say maybe you're creating an agent
+[00:07:28] loop or a harness or maybe you want to host your agent
+[00:07:31] once you've even created your agent you still need
+[00:07:34] to deploy that agent somewhere and typically it's in a
+[00:07:37] sealed sandbox environment at least per tenant you
+[00:07:40] want to isolate your agent or your tool right and the
+[00:07:44] isolated sandbox environment is where your customers
+[00:07:47] would log in and run their code or maybe a browser or
+[00:07:50] there is some agentic process they want to run everything
+[00:07:52] runs inside their own sealed sandbox and around
+[00:07:56] this layer is all about how you can enrich your agents
+[00:07:59] right how about some apis some context memory that
+[00:08:04] your agents can use all of us know by by now agents
+[00:08:08] that do not take actions with apis and memory and context
+[00:08:12] they are just chatbots they're not really powerful
+[00:08:15] what makes agent what it is is the tools and the
+[00:08:19] context. So think about APIs as MCP tools. Maybe you want
+[00:08:23] to expose your APIs as MCP tools for your customers.
+[00:08:26] Maybe you want to give them tenant isolated memory.
+[00:08:30] And the last portion is, last but not
+[00:08:34] the least at all, is how you do all
+[00:08:36] of this securely and at scale, right?
+[00:08:38] If you are exposing your tools, then you need to think
+[00:08:42] about tool permissions. Every single tool call must
+[00:08:44] be verified for the appropriate user permissions.
+[00:08:46] Same with guardrails. Maybe you want to stop any prompt
+[00:08:50] attacks, any memory poisoning, tool poisoning. And
+[00:08:54] also you need to trace all the agent interactions
+[00:08:57] per tenant. You need to exactly know who did what
+[00:09:01] action at what time, which agents are doing what work.
+[00:09:04] And also quality gates are really, really important,
+[00:09:07] right? It's often overlooked, but you want to
+[00:09:10] consistently evaluate your agent's performance
+[00:09:12] and make sure that it is staying up to mark.
+[00:09:15] You do not want to ship agents in production
+[00:09:17] that are not drifting or degrading, right? You
+[00:09:20] need to catch it before something bad happens.
+[00:09:23] And that is 12 systems for you to build and run.
+[00:09:26] Exhausting, right?
+[00:09:28] But a good news is you have agent code that covers
+[00:09:31] all these capabilities, right? So that way you are
+[00:09:36] not building any of this yourself. You're focusing
+[00:09:39] only on the agent logic. one that one thing that your
+[00:09:43] customers are paying you for now I will not cover
+[00:09:46] all of this exhaustively but for every single feature
+[00:09:51] that you may want that you may need to build or host
+[00:09:54] or maintain or manage your agent there is an agent
+[00:09:56] co-service that already exists for instance tenant
+[00:09:59] isolated sandbox is exactly what runtime provides so
+[00:10:03] you don't have to worry about your infrastructure
+[00:10:05] or hosting on kubernetes or or ec2 or somewhere else
+[00:10:08] that you may be familiar with for exposing your APIs
+[00:10:13] as MCP tools. Gateway provides an easy way for you
+[00:10:16] to do that in just a matter of two to three steps.
+[00:10:19] And then for tenant isolated memory, you have
+[00:10:23] that, you have observability where you can
+[00:10:25] trace every single agent action. There is
+[00:10:27] policy where you can define tool permissions.
+[00:10:30] Guardrails allows you to take customers to take
+[00:10:33] actions in a more responsible manner. And you have
+[00:10:36] quality gates, constant evaluation and optimization
+[00:10:39] cycles that your agent can improve based on
+[00:10:42] learn and improve based on the production traffic.
+[00:10:46] For those of you who are getting introduced to Agent
+[00:10:50] Core, this may be a lot, right? There are so many
+[00:10:53] services here. I cannot possibly cover all of them. Every
+[00:10:57] single Agent Core service deserves a 90-minute session
+[00:11:00] of its own. That's just how much there is but I want
+[00:11:03] to cover the top buckets that you may want to hit
+[00:11:06] right so for instance if you were to go today and start
+[00:11:10] building on top of agent core the place you would start
+[00:11:13] is agent harness agent harness is all about harness
+[00:11:17] engineering you just give very little inputs you just
+[00:11:20] define what your agent has to do and very little
+[00:11:23] inputs and you have an agent up and running in just a
+[00:11:27] matter of minutes right it's the easiest way for you to
+[00:11:30] get started and it hosts your agent in the same runtime
+[00:11:33] environment, the micro VM serverless environment
+[00:11:35] that I spoke about and you have context tools, whole
+[00:11:39] suite of services there, you have memory that can be
+[00:11:41] tenant isolated, you have some native tools like web search
+[00:11:44] tool browser tools and what not. On the optimization
+[00:11:47] piece, as I mentioned for evaluations you have a
+[00:11:50] whole suite of services that takes care of it and security
+[00:11:53] and governance is also really important, you have
+[00:11:57] services that take care of, authentication
+[00:11:59] authorization, guardrails, and being able to trace
+[00:12:02] every single agent action with observability.
+[00:12:05] Now these are so many services, a key takeaway
+[00:12:09] here is you do not have to implement all of them,
+[00:12:11] right? You can take that one thing that burns
+[00:12:15] you the most, take that, implement that and then
+[00:12:17] go from there. You don't have to exhaustively
+[00:12:19] implement every single thing you're seeing here.
+[00:12:21] One of the places where we see ISV start typically
+[00:12:25] is runtime because giving your customers the tenant
+[00:12:29] isolated sandbox is often the first requirement.
+[00:12:32] And runtime allows you to do that rather
+[00:12:34] easily. So typically, ISV starting point is
+[00:12:37] runtime and maybe gateway where you can expose
+[00:12:40] your tools as MCP servers. So take runtime and
+[00:12:42] gateway and then you can scale from there.
+[00:12:46] Now, I want to talk about two patterns
+[00:12:49] that we see our ISVs use a lot, right?
+[00:12:53] Pattern one is maybe you're a SaaS provider.
+[00:12:56] How many of you have SaaS products
+[00:12:58] that you're selling? Great.
+[00:13:00] A lot of you. So what customers are expecting is
+[00:13:04] for your SaaS products to be agentified, right?
+[00:13:06] Either your SaaS is agentified or your product
+[00:13:10] itself is an agent, one of these two. That is your
+[00:13:12] first pattern. And the second pattern is maybe
+[00:13:15] you're a tool provider. How many of you are
+[00:13:16] providing tools or services that agents can consume?
+[00:13:20] So we have.
+[00:13:22] So ISVs fall under one of
+[00:13:24] these two patterns typically.
+[00:13:25] So I'll talk about the two patterns and our
+[00:13:28] partner presenters are here to share their stories
+[00:13:31] which falls under these two patterns as well.
+[00:13:34] Pattern one, Andy will talk about his multi-agent
+[00:13:38] system built on agent core. But this is one example
+[00:13:41] architecture of how we see ISVs leveraging just
+[00:13:44] for one agent, right? Obviously, it can be a multi
+[00:13:46] -agent, but for one agent, for one, right? So here
+[00:13:49] you have a SaaS application, right? And you are
+[00:13:52] serving the SaaS application to thousands of tenants.
+[00:13:55] For example, there is Tenant A and Tenant B. They
+[00:13:57] are different companies, different customers.
+[00:13:59] And let's say Jane from Tenant A is trying to log
+[00:14:02] into your SaaS application and she gets her token.
+[00:14:05] And her token is tagged with Tenant A.
+[00:14:08] This is really important because without a
+[00:14:11] valid token and without a valid tenant ID tag,
+[00:14:14] her request will not even get through the door.
+[00:14:17] This is something that agent code checks. before anything
+[00:14:22] gets through now assuming she has a valid token
+[00:14:25] with tenant id mapping and then the next stage comes
+[00:14:28] into picture where she gets her own micro vm sealed
+[00:14:32] sandbox environment I was talking about now let's say her
+[00:14:36] colleague john wants wants to log in he logs in and
+[00:14:40] he also gets his own micro vm and sam who is from a
+[00:14:43] different company altogether he's from a different tenant.
+[00:14:46] He also gets his own micro VM. Why do I say it's
+[00:14:48] isolated? It's because Jane, John and Sam, they are doing
+[00:14:52] their work in their own micro VMs, their files, their
+[00:14:55] context, their tools, their memories. All of this is
+[00:14:58] isolated, right? Jane cannot see what John and Sam
+[00:15:02] is doing and vice versa. It's all completely isolated.
+[00:15:06] Memory is also isolated per tenant.
+[00:15:08] One person cannot access another person's memory now
+[00:15:12] let's take one scenario for example let's say Jane using
+[00:15:16] your SaaS application wants to update a Salesforce
+[00:15:19] record right now this gateway knows that this is Jane
+[00:15:24] making this request obviously the token is validated
+[00:15:26] or checked for and once the token is once the gateway
+[00:15:30] understands is Jane calling the tool it checks whether
+[00:15:34] Jane has the permissions to actually call the Salesforce
+[00:15:37] tool, right? So you can define CEDA policies with
+[00:15:41] AgentCore and provide which user has access to which
+[00:15:44] tools in simple natural language, right? And you can
+[00:15:47] also rate limit Jane to make sure she doesn't starve
+[00:15:51] John and Sam from calling the same APIs. You want to
+[00:15:54] rate limit them as well as ISPs. It's really important
+[00:15:57] so they get a fast share. Now, once all that is done,
+[00:16:00] Jane is good to go. She can update the Salesforce
+[00:16:02] record. But remember, it's not Jane who's updating
+[00:16:05] the record. It's the agent that is acting on
+[00:16:07] behalf of Jane that is updating the Salesforce record.
+[00:16:09] So how does this happen? It's what we call as a
+[00:16:12] token exchange. As ISVs, you know this day in and
+[00:16:15] day out. But for those of you who are not aware,
+[00:16:18] Jane's token that you see mapped to tenant
+[00:16:20] gets exchanged for agent token for Salesforce,
+[00:16:25] right? So the Salesforce token, this is
+[00:16:27] what you call as on behalf of token exchange.
+[00:16:30] So agent now has its own token on behalf of Jane.
+[00:16:34] the agent is able to update the salesforce record
+[00:16:36] right so now what why do I even mention this is because
+[00:16:40] as you can imagine here agent does not hold the
+[00:16:44] password of jane right agent gets its own token so
+[00:16:49] it cannot do anything malicious it gets token on the
+[00:16:52] behalf of jane and then it performs the action
+[00:16:54] without actually holding her keys now andy will talk
+[00:16:58] about this pattern and And lastly, there's also
+[00:17:01] observability. Every single step I walked you through,
+[00:17:04] it needs to be, you should be able to govern what's
+[00:17:07] going on. And that's exactly what observability
+[00:17:09] provides you. It's CloudWatch dashboard essentially,
+[00:17:13] but every step can be tagged by the tenant and by the
+[00:17:16] user and you can sort of look at what's going on.
+[00:17:20] And the next pattern is for tool chain providers or
+[00:17:24] if you are making customers agents better by
+[00:17:27] offering something for them, right? and let's say your
+[00:17:30] customer agents some of them may be running on agent
+[00:17:32] core some of them may be running elsewhere on the
+[00:17:35] left hand side you may be providing a product that
+[00:17:38] is calling customers agents that's exactly what
+[00:17:41] peter is going to talk about for twilio maybe you're
+[00:17:44] a channel provider that does voice channels or
+[00:17:48] video channels this is important because agent who
+[00:17:51] supports bi-directional streaming for voice as well
+[00:17:55] as video in addition to text obviously so if you
+[00:17:58] have multimodal use cases, it's very well supported.
+[00:18:01] On the other hand, let's say you're a tool provider.
+[00:18:04] Customers, agents are calling your tools, right?
+[00:18:07] And they are going to call your tool through gateway.
+[00:18:10] Again, gateway is a unified endpoint through which
+[00:18:12] customers can access APIs, tools, MCP servers, and
+[00:18:16] whatnot, right? So gateway, same thing. It knows
+[00:18:19] who is calling, and it's going to check for permissions,
+[00:18:22] and it's going to also check for rate limits,
+[00:18:25] And after all of that, it's going to let the user,
+[00:18:29] Jane, access your tool, right? Now, one thing you want
+[00:18:32] to note here is the runtime, your MCP server, right?
+[00:18:36] You can not just host agent on runtime, you can
+[00:18:40] also host your MCP servers. This is really important
+[00:18:42] for tool chain providers. If you have an API,
+[00:18:46] within a few steps, you can scaffold your API into an
+[00:18:49] MCP server and you can host it on runtime that other
+[00:18:52] customers can access as well, whether or not they run
+[00:18:55] on agent core so that's the pattern too and lastly
+[00:18:59] if you have this pattern highly recommend you to look
+[00:19:02] into marketplace integration with agent core so you
+[00:19:05] can vend your tools as mcp servers or apis or tools on
+[00:19:11] marketplace what this enables the customers to do is
+[00:19:15] they can log into marketplace they can subscribe to
+[00:19:17] the product and now this tool from you is available
+[00:19:20] for them to add to their own gateway right so it's all
+[00:19:24] like the simple two step process there's ton of
+[00:19:27] documentation around this it's all well established and
+[00:19:30] you will see them in the resources now moving on to
+[00:19:34] cost right so and the cost is really an important
+[00:19:39] conversation for ISVs you want to not just be able to see
+[00:19:43] cost but also attribute them to the right tenet of the
+[00:19:45] right user right so let's imagine you have a 10 minute
+[00:19:49] session with your customer your customer is accessing
+[00:19:52] your SaaS application for 10 minutes and only one
+[00:19:55] minute of that 10 minutes is actually spent on the
+[00:19:58] agent doing the work 90 minute 90 percent is spent on
+[00:20:02] waiting then obviously with agent core you're only
+[00:20:06] paying for the time the agent is actually running right
+[00:20:09] whether it be memory or cpu you're only paying for
+[00:20:12] that one minute so you can roll it all up and in four
+[00:20:16] steps right you basically tag the tenant id in your
+[00:20:20] span in your observability span so it shows up on your
+[00:20:22] dashboard then you can roll up the usage you can
+[00:20:27] obviously set rate limits as I mentioned right and you
+[00:20:30] can build a dashboard in a matter of just a few clicks
+[00:20:33] where you see everything attributed to the customers
+[00:20:36] to the tenant that who's actually using your product
+[00:20:41] now I want to talk about what we have shipped this
+[00:20:45] year for ISV specifically right this is by no means
+[00:20:49] an exhaustive list of whatever we have shipped
+[00:20:51] this year I think we shipped close to 50 40 50
+[00:20:55] things just this year but these are what's most relevant
+[00:20:59] I felt to the ISVs right I talked about rate
+[00:21:02] limits already which we shipped in August we shipped
+[00:21:05] runtime v2 which is the next generation runtime.
+[00:21:08] Earlier, runtimes had cold start problem. Why this
+[00:21:12] means for ISVs is when thousands of customer
+[00:21:14] tenants are accessing your application at the same
+[00:21:16] time, you don't want them to feel the latency. You
+[00:21:19] don't want them to feel any first touch penalty,
+[00:21:21] right? You want that agent to be up and running.
+[00:21:24] So, that's why Runtime V2 offers fast starts for this
+[00:21:27] reason. You have session context keys as well, right?
+[00:21:30] So, all these features are relevant to ISVs. The
+[00:21:33] reason I mention this is because we listen to isvs it's
+[00:21:37] not just the customers we're talking to we are
+[00:21:39] heavily talking to partners we have dedicated isv teams
+[00:21:42] so if you want a feature that you're not seeing on
+[00:21:46] agent core that impedes you from adopting agent core
+[00:21:48] we'd love to hear about it you will see my contact in
+[00:21:51] the end but feel free to walk up to me if you if you
+[00:21:53] find me somewhere or just reach out to me and we highly
+[00:21:57] welcome your feedback we make sure that it reaches
+[00:22:00] the right stakeholders on the service side, and we'll
+[00:22:03] make sure that your feature request is amplified.
+[00:22:08] All right, so with that, I'll hand over to
+[00:22:12] Peter from Twilio to talk about his amazing
+[00:22:15] co-bill story on AgentCore for Patent2.
+[00:22:20] Thanks, Veena.
+[00:22:21] Today, I'm going to talk to you about what we
+[00:22:23] built, why we built it, what challenges it
+[00:22:26] posed, and what decisions we made along the way.
+[00:22:29] First, a little bit about Twilio. We are a
+[00:22:31] communications provider with a focus on
+[00:22:34] conversational AI. On our platform, customers
+[00:22:36] build, innovate, and grow their businesses.
+[00:22:40] That build is very important to us. It's something
+[00:22:42] that we continue to refine year after year.
+[00:22:44] You'll see that throughout the course of this talk.
+[00:22:47] So let's get into it. About two years ago, Twilio
+[00:22:52] built a platform on which customers could build
+[00:22:54] and deploy agents. That was called AI Assistants.
+[00:22:58] We allow customers to define tools for those
+[00:23:02] agents, give them knowledge, give them memory,
+[00:23:05] also provide guardrails for them. We
+[00:23:08] connected those agents into their channels,
+[00:23:11] such as voice messaging and email.
+[00:23:13] And on channels like voice that are latency intolerant,
+[00:23:16] we provided such things as interstitials. Those were
+[00:23:19] the ums and ahs and conversations so that it provided
+[00:23:22] time for the agent to think and while the agent was
+[00:23:25] thinking you still maintain that conversational cadence.
+[00:23:28] Additionally what we provided as well is a mapping
+[00:23:32] of a conversation to an agent session so we
+[00:23:34] managed all of the infra surrounding that too.
+[00:23:38] Then last year AWS released agent core especially
+[00:23:42] in GA and much of what we had built now had
+[00:23:45] a managed home that resided within AgentCore.
+[00:23:49] So that left us with a decision to make. Should
+[00:23:51] we continue hosting agents on our platform?
+[00:23:55] And so we decided to actually stop hosting agents
+[00:23:58] on our platform and lean into things that we're
+[00:24:00] really good at. So creating one seamless conversation
+[00:24:03] across channels for our customers, curating
+[00:24:06] context from those conversations so that we can
+[00:24:09] start to build rich profiles for our customers,
+[00:24:13] providing warm handoffs between an AI and a human and
+[00:24:17] providing verifiable identities for those agents. That's
+[00:24:21] very important for consumers so that they understand
+[00:24:23] that they're speaking with a brand's official agent.
+[00:24:29] Okay, so now let's go on a little journey here. So
+[00:24:33] imagine that you get a request from one of your customers,
+[00:24:36] Sky Owl Airlines. The VP of engineering calls you
+[00:24:39] and they say we need an AI agent okay so you're the
+[00:24:42] developer naturally going to ask the what and why
+[00:24:45] surrounding this and speaking with that VP what we come
+[00:24:49] to understand is that they want to increase customer
+[00:24:52] satisfaction and the way that they want to do that is
+[00:24:55] they want the agents to handle those routine
+[00:24:57] conversations so that the high touch ones can be reserved
+[00:25:01] for their humans great so now comes the set of questions
+[00:25:05] that you as the developer or any developer is going
+[00:25:08] to ask yourself first of all like, what do I even
+[00:25:11] need to do to build this agent? Where do I even start?
+[00:25:14] How do I connect that agent into not only my
+[00:25:19] inbound support line, but how do I connect it to
+[00:25:21] email, to my messaging channels, and to chat
+[00:25:25] as well? And then most importantly, how do I even
+[00:25:28] know that that agent is working? We'll continue
+[00:25:31] touching on this throughout this talk too.
+[00:25:35] All right, so in terms a build and we'll go through
+[00:25:39] some of these not all of them there's a set of questions
+[00:25:42] that you're going to ask yourself as you start to
+[00:25:44] build your agent and we'll talk about what Twilio does
+[00:25:48] and what AWS provides for you as well. So when it
+[00:25:51] comes to isolating sessions over within AgentCore we have
+[00:25:56] the ability to isolate a session based upon a key.
+[00:25:59] That key could be the conversation itself,
+[00:26:02] or it could be the profile of which the
+[00:26:06] agent is speaking with. So a consumer like
+[00:26:08] Jordan that's calling into Sky Owl Airlines.
+[00:26:12] Again, providing verifiable identities is very
+[00:26:16] important so that consumer understands that
+[00:26:18] they're speaking with that brand's official agent.
+[00:26:20] So on the Twilio side, we're able to provide
+[00:26:22] branded calls, branded messaging, email as well.
+[00:26:26] and then memory is also something that both AWS and
+[00:26:30] Twilio hold a piece of on the Twilio side we build
+[00:26:34] conversation memory so we're enriching a profile Jordan
+[00:26:38] in this case over time learning about Jordan in terms
+[00:26:41] of the conversations that Jordan is having with an
+[00:26:44] agent and on the AWS side you're able to scope that
+[00:26:48] memory not only within a specific conversation a session
+[00:26:52] but also across those so that your agent can get
+[00:26:55] smarter over time as well okay so also guardrails guardrails
+[00:27:02] are extremely important there's the things that
+[00:27:04] your agent can do so the permissions that you give it
+[00:27:07] in this instance imagine that you like your agent can
+[00:27:11] refund up to $50 anything over $50 would be denied
+[00:27:16] so you can implement that through agent core gateway
+[00:27:18] implementing a CEDAR policy so that you can deny that
+[00:27:22] request even before it's made to that specific tool.
+[00:27:25] And then also guardrails in terms of what the
+[00:27:29] agent can see and what the agent can say. So
+[00:27:31] let's imagine that you don't want to give your
+[00:27:33] agent sensitive information so you can redact
+[00:27:36] all of that before it even touches the agent.
+[00:27:40] Okay, so now that we've talked a bit about
+[00:27:43] building, let's talk about connecting.
+[00:27:45] Twilio introduced Agent Connect as an SDK.
+[00:27:49] It's the middleware between your AWS
+[00:27:51] resources and your Twilio resources.
+[00:27:53] It's about 100 lines of integration code
+[00:27:55] across all channels and support for any
+[00:27:59] framework that is run on Agent Core Runtime.
+[00:28:02] Of that 100 lines of integration code,
+[00:28:05] there's only a handful that you're
+[00:28:06] really interested in as a customer.
+[00:28:09] so something that used to take hours provisioning
+[00:28:12] resources on both sides and connecting
+[00:28:14] those resources together now only takes minutes
+[00:28:21] okay so let's look at the architecture a little bit
+[00:28:24] here on the Twilio side we have conversation relay
+[00:28:29] for those low latency channels like voice where you
+[00:28:31] need to have bi-directional communication we establish
+[00:28:34] a web socket directly into agent core runtime
+[00:28:37] for customers we do that through a handler that is
+[00:28:40] provisioned within their account all of this comes
+[00:28:43] out of the package we have a reference architecture
+[00:28:46] that you can see at the end of this talk you can
+[00:28:48] scan a QR code and you can try it out for yourself that
+[00:28:51] handler is responsible for routing and it routes
+[00:28:54] on the session key that session key could be the
+[00:28:57] conversation or it could be a profile or you could
+[00:28:59] have a different key it depends on your use case and
+[00:29:02] the tendency boundaries that you want to implement.
+[00:29:05] Additionally,
+[00:29:07] Orchestrator captures all conversations, so not
+[00:29:09] only those being held on voice, but any channel that
+[00:29:13] Jordan is speaking to Sky Owl Airlines agent on.
+[00:29:17] We're able to build memory for Jordan, and also we're
+[00:29:21] able to analyze those conversations, produce summaries
+[00:29:25] of those on behalf of customers. On the agent core
+[00:29:29] side that agent is running with an agent core runtime
+[00:29:32] we're using again that session key that we provide
+[00:29:36] within the TAC handler so that we know that an incoming
+[00:29:38] call is routed to the correct instance of an agent
+[00:29:41] and then that provides you strong tendency boundaries.
+[00:29:46] Additionally
+[00:29:48] for your guardrails those are being implemented
+[00:29:51] through gateway and you're able to implement
+[00:29:53] CEDAR policies within gateway so that you
+[00:29:56] can ensure that your agent stays on the rails
+[00:29:58] and then again most importantly observability so you
+[00:30:02] want your agents to be emitting telemetry that telemetry
+[00:30:05] is going into evals and what you're doing is
+[00:30:08] you're creating a flywheel so that you're continually
+[00:30:11] improving your agent all right so we talked about the
+[00:30:16] integration code you know it's about 100 lines but
+[00:30:18] really the lines of code that we want our customers to
+[00:30:21] be interested in are these ones right here and this is
+[00:30:25] going to be run with an agent core runtime when we
+[00:30:27] instantiate an instance of that agent. It takes care
+[00:30:30] of not only setting up the web socket but also handling
+[00:30:33] any HTTP requests that are coming in from Twilio.
+[00:30:39] So let's look at the architecture a bit more and we'll
+[00:30:42] work through how Jordan is able to switch between
+[00:30:44] channels and how that creates one cohesive conversation
+[00:30:48] between Twilio and the agent running on agent core.
+[00:30:52] So Jordan starts on the SMS channel and on this channel
+[00:30:56] imagine they just text in they want to understand
+[00:30:59] about the status of their flight. That tack handler is
+[00:31:02] routing this over to an instance of an agent. If one
+[00:31:06] does not exist it will spin it up about time from
+[00:31:10] instantiation to actual response is less than one second.
+[00:31:14] We'll see that a bit later when we look at the demo.
+[00:31:18] So now if Jordan decides to
+[00:31:20] switch channels, sure, no problem.
+[00:31:23] Again, that tag handler is going to route
+[00:31:25] directly into that already warm instance of the
+[00:31:28] agent. Again, we're using Jordan's profile as
+[00:31:31] the session key here, and that allows us to
+[00:31:34] ensure complete isolation of this conversation.
+[00:31:39] So now when Jordan, when the agent answers Jordan,
+[00:31:43] the conversation starts warm so they already know
+[00:31:46] what was being said on the sms channel and they can
+[00:31:50] pick that conversation right back up where jordan left
+[00:31:52] off and then when it comes to refund checks again
+[00:31:59] this is going through agent core gateway and so we
+[00:32:02] can ensure that our agents stay operating within the
+[00:32:06] boundaries that we give it that is applicable for
+[00:32:09] our business so the conversation becomes data that
+[00:32:14] you can evaluate. Again, that's very important because
+[00:32:17] we want to create that flywheel for our agents.
+[00:32:20] We want them to get smarter from each conversation.
+[00:32:25] So let's look at a demo here real quick.
+[00:32:29] This works through a reference architecture that both
+[00:32:33] Twilio and AWS have released. In that architecture
+[00:32:36] it comes with a make file and we will provision resources
+[00:32:40] in both your Twilio account and aws account and
+[00:32:46] so again something that used to take hours now just
+[00:32:48] takes minutes to do so in less than seven minutes we
+[00:32:51] have deployed resources in both accounts including the
+[00:32:54] agent and have that agent up and running so that you
+[00:32:56] can then text into it you can call into it as a
+[00:32:59] customer so jordan again is going to be calling in here
+[00:33:05] uh the thing that is really interesting here is that
+[00:33:09] we are creating that isolated session for this call
+[00:33:12] so that Jordan's conversation does not leak across
+[00:33:17] those tenant boundaries so the agent understands Jordan
+[00:33:26] across every channel including the voice channels
+[00:33:30] the messaging messaging channels we are building sentiment
+[00:33:35] from those conversations on behalf of customers
+[00:33:37] things that they do not have to do themselves and all
+[00:33:41] of this gets fed back into that agent and so the time
+[00:33:45] to the first token from that call being made to the
+[00:33:49] agent responding is less than one second and that's
+[00:33:52] very important because you want no dead air within
+[00:33:55] that conversation you want it to maintain a conversational
+[00:33:58] cadence total cost for all the spans that we have
+[00:34:03] generated from this conversation is about 0.001
+[00:34:07] cent. And that is the thing that you actually go through
+[00:34:10] and you evaluate as a customer. And that's the thing
+[00:34:14] that you use to make your agent smarter over time.
+[00:34:19] Okay, so let's work through the four decisions that
+[00:34:23] we ended up making ourselves as an ISV and why
+[00:34:26] they're important to us. So we want to decide what
+[00:34:30] a session means and for our customers that session
+[00:34:33] is the conversation or is a conversation directly
+[00:34:36] with Jordan. So you could be a multi-participant
+[00:34:39] conversation or a single participant conversation
+[00:34:41] but we want to isolate those for our customers.
+[00:34:45] It's very important for us to be able to meet our
+[00:34:47] developers in the runtime and for them to just
+[00:34:50] be up and running immediately without having to
+[00:34:53] spend hours on any type of middleware provisioning
+[00:34:56] resources on either the AWS or the Twilio side.
+[00:35:01] We wanted to ensure that they understand how to use
+[00:35:04] memory, so conversational memory first memory
+[00:35:07] agent core memory, and we want to stream tokens not
+[00:35:13] responses. So again we want to ensure that we maintain
+[00:35:16] that conversational cadence instead of having
+[00:35:19] dead air on channels that are latency intolerant.
+[00:35:25] okay so now this kind of brings us to where we want
+[00:35:29] our customers to focus we want them to focus on
+[00:35:32] evaluating and optimizing their agents instead of any of
+[00:35:36] that middleware between them and so as a customer
+[00:35:41] that conversation is that entity that they feed into
+[00:35:45] these evals we do so through both Twilio and AWS we
+[00:35:51] do so through agent core runtime by emitting hotel
+[00:35:55] logs over into agent core evals and so that is the
+[00:36:01] way that we're able to determine that this agent
+[00:36:03] actually moves the number for Sky Owl Airlines next I'm
+[00:36:09] going to turn it over to Andy talk about some of the
+[00:36:12] cool things we're building at Typeform. Thank you.
+[00:36:16] Hi folks.
+[00:36:17] So my name is Andy. I'm a staff engineer at Typeform
+[00:36:20] and I'm going to tell you a little bit about
+[00:36:22] Typeform, who we are, what we do and what we've been
+[00:36:25] building on Agent Core the last couple of years.
+[00:36:28] So Typeform is an online forms builder. It's a
+[00:36:31] bit like Google Forms but sort of better, nicer.
+[00:36:34] You can create an account, you can make
+[00:36:36] a form, send it out to your customers,
+[00:36:38] collect feedback, analyze that feedback and that kind
+[00:36:41] of thing. We've got about 150,000 businesses using
+[00:36:45] us to send out forms to their customers that way, and
+[00:36:49] we collect about 50 million responses every month.
+[00:36:51] And although forms is sort of quite a traditional
+[00:36:55] product, over the last few years, AI has been bleeding
+[00:36:58] into that product a lot, most notably in Typeform AI,
+[00:37:02] which is an in-product AI assistant that customers
+[00:37:05] can use to navigate our platform and create content.
+[00:37:09] And that AI use case is very similar to the
+[00:37:12] first pattern that Veena mentioned earlier
+[00:37:13] where there's an agent embedded in our product.
+[00:37:16] As well as the AI assistant there's also various AI
+[00:37:20] features in the respondent experience to help collect
+[00:37:23] feedback from respondents and also to analyze free
+[00:37:27] text answers and that kind of thing. And we're also
+[00:37:30] really excited about a new product we're launching
+[00:37:32] at the moment which is an AI moderated research agent
+[00:37:35] which lets you send out what would be traditionally
+[00:37:38] human-led research studies where a human interviews
+[00:37:41] another human via voice and video except now those
+[00:37:45] research studies can be orchestrated by an agent which
+[00:37:48] lets you scale those research studies to a much
+[00:37:50] larger number of participants with a much lower cost.
+[00:37:55] And I've got a little video here of a type form in
+[00:37:58] action this is what you would see if you are a respondent
+[00:38:01] filling in a form. I created this form and you may
+[00:38:05] be able to tell my text editing preferences from the
+[00:38:07] form, but I just wanted to give you a little picture of
+[00:38:10] what Typeform looks like if you're filling in a form.
+[00:38:14] Anyway, this talk is not about
+[00:38:15] Emacs or Vim, so I'll move on.
+[00:38:18] Now I've got another video here of Typeform.
+[00:38:20] This is what you would see if you were creating
+[00:38:22] a form. So this is actually a recording of
+[00:38:25] me editing that form that I just showed you.
+[00:38:28] And I think forms are sort of deceptively
+[00:38:32] simple. You think forms would be quite simple
+[00:38:34] but actually there's lots of features
+[00:38:35] that you might want to include in your form.
+[00:38:38] One of the arts of good product design is finding a
+[00:38:42] way to hide that complexity from the user in a way
+[00:38:46] that makes it easy for them to navigate your product.
+[00:38:49] And you can see here I'm sort of clicking around a
+[00:38:51] bit trying to navigate the UI even though I work at
+[00:38:53] Typeform because some of that complexity is sometimes
+[00:38:56] hard to navigate and what we realized with the rise
+[00:38:59] of AI is that AI offers an alternative to this kind of
+[00:39:03] traditional point-and -click user experience and
+[00:39:07] that's what Typeform AI is. It's an in-product AI assistant
+[00:39:10] to help users navigate this kind of complexity.
+[00:39:13] Typeform AI has a much simpler user interface so it's
+[00:39:17] basically just a text box you type in what you want you
+[00:39:19] press enter and all of the complexity of the product
+[00:39:22] is hidden at the agent layer so the agent knows how to
+[00:39:25] navigate the platform create content in it and so on.
+[00:39:29] Now we first launched Typeform AI around the middle of
+[00:39:33] last year and the initial architecture for Typeform AI
+[00:39:37] was relatively straightforward it was very successful
+[00:39:40] and we wanted to extend it a lot and we actually ended
+[00:39:43] up rebuilding the whole product at the beginning of
+[00:39:45] this year and when we rebuilt it we rebuilt on agent
+[00:39:49] core I'm going to tell you a little bit about how the
+[00:39:51] first version of the product worked and then tell you how
+[00:39:54] it works on agent core so that you sort of understand
+[00:39:56] the decision-making process so the first version of
+[00:40:00] Typeform AI that we launched last year started off with
+[00:40:03] a user interface in typeform .com so you log in and you'd
+[00:40:08] see that text box you type in your message type in
+[00:40:12] your goal or your instructions press enter and your
+[00:40:14] message would be sent up to our back end and stored in a
+[00:40:17] conversations API. And that conversations API was just
+[00:40:20] a regular REST API. It was a Golang service running in
+[00:40:24] Kubernetes. And it would then forward your message
+[00:40:27] upstream to another API, which we called create copilot.
+[00:40:30] Now create copilot was also just a regular REST
+[00:40:33] API, but this time it was written in Python. And under
+[00:40:37] the hood, it had a langraph implementation, which
+[00:40:39] could reason about the user's message and what
+[00:40:44] they API specs. So it could understand what the user
+[00:40:48] wanted to do, discover from the open API specs
+[00:40:51] how to translate the user's intent into HTTP requests.
+[00:40:56] It didn't send those HTTP requests directly,
+[00:40:59] it returned them to the front end. The front end
+[00:41:01] would render those HTTP requests as a plan and then
+[00:41:05] if the user approved that plan, the front end would
+[00:41:08] execute those HTTP requests against our backend.
+[00:41:12] Now despite that relatively straightforward
+[00:41:15] architecture this system was tremendously capable and
+[00:41:18] when we launched it it rapidly became our most
+[00:41:21] popular method of creating forms but the trouble
+[00:41:24] with a successful product launch like that is that
+[00:41:27] with great success comes even greater roadmaps.
+[00:41:30] Now you have to bear with me here there was
+[00:41:31] supposed to be a meme on this slide but we had to
+[00:41:34] remove it for copyright reasons so I want you to
+[00:41:36] imagine Uncle Ben from Spider-Man saying with
+[00:41:41] great success comes even greater roadmaps and
+[00:41:44] hopefully that captures the humor of the moment.
+[00:41:47] Okay so this time last year we'd launched
+[00:41:50] Typeform AI we're thinking okay great it's we're
+[00:41:53] onto something here it's been a success where
+[00:41:55] are we where are we going to take this next?
+[00:41:57] Now at its first launch Typeform AI could do most
+[00:42:02] forms things not all forms things but most of the common
+[00:42:06] things you need to do in forms but it only covered
+[00:42:09] forms it didn't cover any of our other product
+[00:42:11] areas and despite what you might think there's more to
+[00:42:14] type form than forms we have other other product
+[00:42:17] areas as well we have these two other big product areas
+[00:42:20] contacts which is like a lightweight CRM that lets
+[00:42:23] you aggregate form responses deduplicate them enrich
+[00:42:28] them that kind of thing and automations which is a
+[00:42:31] trigger-based workflow engine that lets you say things
+[00:42:33] like, when I receive a form submission, send out
+[00:42:36] an email or a Slack message or something like that.
+[00:42:39] And Typeform AI couldn't handle
+[00:42:40] anything in contacts and automations.
+[00:42:43] What we wanted to do, what our ambition was, was to
+[00:42:46] scale Typeform AI vertically so that it covered all the
+[00:42:50] features in forms, but also horizontally so it covered
+[00:42:53] contacts and automations as well. And we wanted
+[00:42:56] to do that in a way that was scalable in the future for
+[00:42:59] more product areas so we wanted to be able to sort
+[00:43:02] of horizontally scale the capabilities of Typeform AI
+[00:43:06] across more and more product areas as we launched them
+[00:43:09] so we're thinking okay how are we going to do this
+[00:43:11] well we're probably going to need a specialized agent
+[00:43:14] for each of those domains a forms agent that understands
+[00:43:17] forms a contacts agent that understands contacts
+[00:43:20] and so on and if we design the system that way that
+[00:43:24] would let us scale Typeform AI by adding more specialized
+[00:43:27] agents in the future for each of those domains.
+[00:43:32] So we thought, okay, that's a good idea. How
+[00:43:34] are we going to go about building that?
+[00:43:35] Well, we thought we've already got teams for
+[00:43:37] each of these domains. So it makes sense for
+[00:43:40] each team to build their specialized agents.
+[00:43:43] And we also knew we wanted those agents to interact
+[00:43:45] directly with our platform rather than via the
+[00:43:48] front end like the first version. So we thought, okay,
+[00:43:51] it makes sense for those teams to build their
+[00:43:53] agent, but also the underlying MCP servers. And that
+[00:43:56] means each team can own their vertical in the AI
+[00:43:59] stack and they can independently own and operate and
+[00:44:03] ship their part of the system, the agent that
+[00:44:06] understands the domain and the underlying MCP servers.
+[00:44:09] And our AI engineering team suggested, well,
+[00:44:12] we could build a central supervisor agent which
+[00:44:15] could understand, orchestrate and delegate
+[00:44:17] to those specialized agents via the A2A protocol
+[00:44:19] and mediate conversations with the user.
+[00:44:23] So we thought, okay, we've got a pretty
+[00:44:24] good technical architecture here. It's
+[00:44:26] scalable from a product domain point of view.
+[00:44:29] It fits our organizational structure
+[00:44:31] well so teams can deliver it.
+[00:44:35] But we also identified a new problem that
+[00:44:38] we would have with this architecture.
+[00:44:40] It was a multi-agent system
+[00:44:43] distributed over a network.
+[00:44:45] And it was clear to us that we would encounter
+[00:44:47] the problem of durable execution of user messages
+[00:44:51] with all of these agents running over a network.
+[00:44:53] let me explain what I mean by that durable execution
+[00:44:56] problem so if you think about all the work that these
+[00:44:59] agents would need to do to process a user message
+[00:45:02] user types a message they press enter maybe it goes
+[00:45:05] into that conversations API and gets stored and then
+[00:45:08] it gets sent to the supervisor agent well the supervisor
+[00:45:11] agent needs to reason about like user message
+[00:45:13] make some LLM calls then it might need to make some
+[00:45:16] tool calls maybe a web search tool or something like
+[00:45:18] this do a bit more reasoning and then decide to delegate
+[00:45:21] to a specialized agent. That's another network
+[00:45:24] request over the network to another agent, the specialized
+[00:45:27] agent, which also needs to reason about that
+[00:45:29] message, make some more LLM calls, and then get busy with
+[00:45:32] the MCP server. So now it's making MCP tool calls
+[00:45:35] over the network to the MCP server before finally
+[00:45:38] formulating a response and returning that to the user.
+[00:45:41] Now it's easy to imagine how this whole chain of
+[00:45:44] processing might take tens of seconds, maybe even minutes
+[00:45:47] to complete and if we ran these agents in kubernetes
+[00:45:50] in the same way that we'd run that create a copilot
+[00:45:54] agent it'd be very easy for this system to be interrupted
+[00:45:57] by everyday system level events like a deployment
+[00:46:01] coming along and rolling out all the pods or a node
+[00:46:04] rollout interrupting all of those workloads so the question
+[00:46:07] is how would we make this multi-agent system durable
+[00:46:11] in the face of these commonplace termination events
+[00:46:15] well there's various ways we could have addressed
+[00:46:17] that problem for example we could have done something
+[00:46:20] like this where when a user message comes in we first
+[00:46:22] of all persist it in a message bus and then we have an
+[00:46:25] orchestrator which pulls the user messages off that
+[00:46:27] message bus and orchestrates all of the agents in the
+[00:46:31] system so maybe it would send the user's message to
+[00:46:33] the supervisor wait for the response then send it to a
+[00:46:36] specialized agent and so on and if any of those agents
+[00:46:39] or the orchestrator was interrupted by one of these
+[00:46:42] termination events the orchestrator could just replay
+[00:46:44] the message from the message bus but the problem is
+[00:46:47] that is that could be quite slow in the event of the
+[00:46:51] one of these termination scenarios and it might also be
+[00:46:55] quite expensive from the point of view of idempotency
+[00:46:58] if if the agents are interrupted and we have to replay
+[00:47:02] the user's message we need to rerun all of the LLM
+[00:47:05] inferences to rebuild the sort of chain of reasoning
+[00:47:09] and so in order to avoid that we'd probably need to
+[00:47:12] build some kind of memory layer for the agents as well
+[00:47:14] so they could remember where they got up to in their
+[00:47:16] reasoning and then carry on from where they left off.
+[00:47:20] Now there's no problem with that. We could have
+[00:47:22] built all of that sort of surrounding infrastructure
+[00:47:24] but it would have been a lot of effort and it
+[00:47:26] made us think about what the alternatives could be.
+[00:47:29] So this time last year we were researching those
+[00:47:32] alternatives and that's when we came across
+[00:47:34] AgentCore and it turns out if you run this system
+[00:47:37] on AgentCore the picture is much more simple.
+[00:47:41] When you invoke an agent for a user message on agent
+[00:47:46] core, that agent gets its own dedicated micro
+[00:47:49] VM and that micro VM is available for the agent to
+[00:47:53] run in for as long as it needs, up to eight hours.
+[00:47:56] So you don't need to worry about the agent's pod being
+[00:47:59] interrupted by deployment or a node rollout. The
+[00:48:01] agent has a nice, safe, reliable runtime environment
+[00:48:05] that's not going to be interrupted for as long as it
+[00:48:07] needs and this essentially solves the entire durable
+[00:48:11] execution problem it takes it out of the picture so you
+[00:48:14] only need to worry about the operation of your agent
+[00:48:17] and so by adopting agent core that meant that rather
+[00:48:21] than having to build this sort of complex web of
+[00:48:23] infrastructure components that would provide a stable
+[00:48:26] platform for the agents to run in we could just concentrate
+[00:48:30] on building the parts of the system that brought
+[00:48:32] value to our customers. So that was an engaging user
+[00:48:35] interface, a reliable back -end, smart agents that
+[00:48:38] understand our product, and feature-rich MCP servers that
+[00:48:42] could expose our platform to those agents without
+[00:48:45] worrying about all of this supporting infrastructure.
+[00:48:49] And that's what we did at the beginning of this year.
+[00:48:51] We had a small team building this, rebuilding this
+[00:48:53] system on AgentCore. We didn't need to worry about
+[00:48:56] any of those supporting pieces of infrastructure
+[00:48:59] we delegated all of that to the agent core platform
+[00:49:02] and the agent core platform gave us this reliable
+[00:49:05] compute environment where agents could run without us
+[00:49:08] worrying about them being interrupted and this allowed
+[00:49:11] us to focus on building value for our customers
+[00:49:13] rather than the underlying platform infrastructure.
+[00:49:18] Now I'm going to show you a demo of this system in
+[00:49:21] action now I'm going to send in a user message
+[00:49:24] where I'm going to ask Typeform AI to create a form
+[00:49:26] create contacts set up automations that kind of
+[00:49:29] thing and we're going to see in real time how that
+[00:49:32] request flows into agent core through that multi-agent
+[00:49:35] system okay so let's roll the tape here we go so
+[00:49:39] this is me typing in my my user message in typeform
+[00:49:42] .ai press enter and my user message goes up to
+[00:49:45] that conversations API which is still a Golang service
+[00:49:48] running in Kubernetes and it sends my user
+[00:49:52] message to the supervisor agent running in agent core
+[00:49:55] The supervisor agent gets spawned, reasons about
+[00:49:57] my message, and then delegates to the forms agent.
+[00:50:00] The forms agent spins up and then reaches
+[00:50:02] out to the forms MCP server. The forms MCP
+[00:50:06] server is running back in Kubernetes, so
+[00:50:07] that's just a regular Kubernetes workload.
+[00:50:10] When the forms agent is finished, it returns
+[00:50:13] control to the supervisor, which then
+[00:50:15] decides to delegate to the contacts agent.
+[00:50:18] Again, the contacts agent is spun up in agent core,
+[00:50:21] and then it reaches out over the network to the
+[00:50:23] contacts MCP server, running back in Kubernetes.
+[00:50:27] And all the while, these agents are sort
+[00:50:28] of starting and stopping in agent core. It's
+[00:50:30] a serverless runtime environment there.
+[00:50:33] When the contacts agent is finished, it returns
+[00:50:35] control to the supervisor, which then delegates to the
+[00:50:38] automations agent. And that again, contacts the
+[00:50:41] MCP server running back in the Kubernetes cluster.
+[00:50:44] So we've got network communication going back and
+[00:50:46] forth between the Kubernetes cluster and agent core.
+[00:50:49] When the automations agent finishes, it returns
+[00:50:52] control to the supervisor. the supervisor agent
+[00:50:57] formulates a response and sends it back to the
+[00:51:00] front end to be rendered for the user now that was
+[00:51:04] a real-time recording of that process I didn't
+[00:51:07] speed it up or slow it down and it took time for
+[00:51:10] my eye one minute and 20 seconds to handle that
+[00:51:13] user message so it's really easy to imagine how if
+[00:51:16] all of those agents were running in kubernetes
+[00:51:19] they could very easily have been interrupted by
+[00:51:22] something as mundane as a developer merging a pull request,
+[00:51:24] triggering a deployment, which would roll out
+[00:51:27] all of those pods and interrupt the processing of that
+[00:51:30] user message. We could have solved that problem by
+[00:51:32] building all of that surrounding infrastructure, but
+[00:51:35] the fact that these agents run in agent core means
+[00:51:37] that whilst they're processing the user's message,
+[00:51:40] we don't need to worry about them being interrupted.
+[00:51:44] So I'm just going to leave you now with a few stats
+[00:51:47] about the impact of Typeform AI and a few closing
+[00:51:50] thoughts about building this kind of multi-agent system.
+[00:51:54] The first stat is that we still see Typeform
+[00:51:57] AI being tremendously popular with our users.
+[00:52:00] When our users sign up, about half of
+[00:52:02] them start using Typeform AI immediately.
+[00:52:05] And those users convert to a paid plan twice
+[00:52:09] as well as users that don't use Typeform AI.
+[00:52:12] And not only do they convert to paid plans
+[00:52:15] more often, but they also retain on paid plans
+[00:52:18] for longer. So we see a five percentage point
+[00:52:20] increase in retention after three months.
+[00:52:23] And these stats really tell me two stories.
+[00:52:26] The first is that if a user starts using Timeform AI
+[00:52:31] at the beginning of their journey, they're much more
+[00:52:33] likely to find value in our product. They're much
+[00:52:36] more likely to find programmatic use cases to meet
+[00:52:39] their needs, achieve their goals, get their jobs done,
+[00:52:42] than if they weren't using AI in the first place.
+[00:52:45] And it also tells me that those users bring much
+[00:52:49] more value back to Typeform because they're signing
+[00:52:51] up for paid plans and they're retaining for longer.
+[00:52:54] So it's really a win-win situation having this
+[00:52:56] AI agent embedded in the product for both our users
+[00:52:59] who find value quicker, but also for Typeform.
+[00:53:03] So I'll just leave you with a few closing thoughts
+[00:53:06] now about building this kind of system. The
+[00:53:08] first is that I think it's important to take
+[00:53:11] your organizational structure into account when
+[00:53:14] you're designing the technical architecture.
+[00:53:17] It wasn't an accident that there was an agent per
+[00:53:20] team in that architecture because we wanted to
+[00:53:24] federate the delivery of this system across our
+[00:53:26] multiple teams that already owned their own domains.
+[00:53:31] and an important aspect of that implementation was
+[00:53:35] that the teams owned their vertical AI stack so
+[00:53:38] they weren't just building the AI agents in
+[00:53:40] isolation but they were also building the MCP tools
+[00:53:43] that those agents needed but when you build a
+[00:53:47] distributed multi-agent system like this you need to
+[00:53:50] face up to this problem of durable execution but my
+[00:53:54] advice is to not solve that problem yourselves.
+[00:53:57] Either defer to a managed service like Agent
+[00:53:59] Core or adopt one of the many open source
+[00:54:03] tools out there that would help you with this.
+[00:54:06] But don't build to solve that problem yourselves.
+[00:54:08] Instead, invest your time in building for customer
+[00:54:12] value. That's what we did at the beginning of
+[00:54:14] this year. We just spent our time building the
+[00:54:17] things that would differentiate our product from
+[00:54:19] our competitors, bring value to our customers,
+[00:54:22] and we basically left the hard work of solving this
+[00:54:25] durable execution problem to AWS on AgentCore.
+[00:54:30] Well, thanks for listening, folks. I'm going
+[00:54:32] to pass back to Veena to close us out now.
+[00:54:38] Big thank you to Andy and Peter here for sharing
+[00:54:43] their Coble story with AgentCore. I hope it was
+[00:54:46] really helpful for you and it offered you some
+[00:54:51] perspective of how our ISVs are leveraging AgentCore.
+[00:54:54] and a lot of inspiration to draw from,
+[00:54:57] right? So how do you take this back? What
+[00:55:00] are some of your call to actions here?
+[00:55:02] First is you decide what to
+[00:55:04] build and what not to build.
+[00:55:06] We walked you through a ton of patterns,
+[00:55:09] ton of services, a lot of offerings
+[00:55:11] that Agent Core gives you today.
+[00:55:14] But again, take that one fundamental
+[00:55:16] unit and scale from that would always
+[00:55:18] be my advice rather than, you know,
+[00:55:21] using or trying to leverage everything at once.
+[00:55:23] Typically, we have seen our customers start from
+[00:55:26] run time. That's exactly what Andy spoke about.
+[00:55:29] He was able to leverage the micro VMs for his
+[00:55:32] multi-agent use case, as you would have seen.
+[00:55:35] And a ton of great results came from this, right?
+[00:55:38] So start with run time, maybe gateway if you're
+[00:55:40] a tool chain provider, and then go from there.
+[00:55:44] This is, again, something we
+[00:55:46] ask our ISVs to do specifically.
+[00:55:48] Tag your tenant from day one. You want to be able
+[00:55:51] to attribute your cause, your agent behavior,
+[00:55:55] everything back to the tenant, back to the
+[00:55:58] user. This is often overlooked, so highly
+[00:56:01] recommend, so we see the attribution, right?
+[00:56:04] And lastly, this is again something that is overlooked,
+[00:56:08] agent behavior. We heard this from Peter Loud and
+[00:56:11] Clear about how you can save a ton of time by just
+[00:56:15] nurturing your agent, getting your agent to learn from its
+[00:56:19] past behaviors and especially how your agents can learn
+[00:56:24] from what's happening in the wild in production right
+[00:56:26] so that's exactly going to feed your agent and make
+[00:56:30] it better and better and better and make it more act
+[00:56:33] in a way that is more reflective of how things are
+[00:56:36] happening in production for you so this is also really
+[00:56:38] important as I mentioned we have a whole suite of evaluation
+[00:56:41] services that where you can implement quality gates.
+[00:56:45] So let's say if you see an agent that is drifting,
+[00:56:48] it's degrading in performance or behavior,
+[00:56:51] you stop that agent. You can quarantine it so
+[00:56:54] it doesn't reach your production, right?
+[00:56:56] So A-B testing, insights, recommendations, ton
+[00:56:59] of features within the evaluation center.
+[00:57:04] And the bottom line here is with all of this, your
+[00:57:08] agent logic is your differentiator. So spend time
+[00:57:10] on it let agent core take care of what's running
+[00:57:14] underneath all of this right and another important
+[00:57:17] thing is agent core it the runtime is very
+[00:57:21] compliant with any 3p services right so a lot of partners
+[00:57:25] are building for agent core let's say if you
+[00:57:27] are already using any of our 3p providers you can
+[00:57:31] continue to use them alongside runtime right so it's
+[00:57:35] never one or the other you can And AgentCore is
+[00:57:38] very much compatible with our partner offerings.
+[00:57:41] So lastly, here are some resources.
+[00:57:44] This has some resources that can
+[00:57:46] help you get started with AgentCore.
+[00:57:48] Our docs and our GitHub samples, our workshops
+[00:57:52] and whatnot. But more importantly, it also has the
+[00:57:55] resources presented by Peter and Andy as well.
+[00:57:59] So you can take Peter's example, for
+[00:58:01] instance, or Andy's example, and you can have
+[00:58:04] something deployed and ready to go in just
+[00:58:06] a matter of minutes as they showed you.
+[00:58:08] So that's pretty much it. Thank you so much for taking
+[00:58:11] the time. Do not forget to complete the survey and
+[00:58:14] here are our contacts in case you want to reach out
+[00:58:16] to us with any questions or any concerns or thoughts,
+[00:58:20] allow to chat up on anything that you think we should
+[00:58:24] think about while talking agents or agent core. As
+[00:58:27] I mentioned, I lead the worldwide team on Agent TKI
+[00:58:30] with a specialized focus on agent core. So if you
+[00:58:32] have anything that you'd like me to forward to service
+[00:58:35] team, feel free to let me know. And I'd be more
+[00:58:37] than happy to bring your voice to our product teams.
+[00:58:40] Alright, thank you so much and hope you have a
+[00:58:42] great week ahead at the reInvent and have fun.

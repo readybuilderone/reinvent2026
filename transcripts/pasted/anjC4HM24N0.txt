@@ -1,0 +1,902 @@
+# Accelerate intelligent document processing with Amazon Textract
+# URL: https://www.youtube.com/watch?v=anjC4HM24N0
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:05] good afternoon everyone
+[00:00:08] doing a quick audio check to see if all of
+[00:00:11] y'all can hear me if you can hear me put
+[00:00:12] your hands up and thumbs up all right all
+[00:00:15] right perfect so with that we can get started
+[00:00:18] welcome to AIM 216 and thank you for joining us this
+[00:00:23] session is about the step after your proof of concept.
+[00:00:29] It's about putting document processing into
+[00:00:31] production, whether it's powered by generative
+[00:00:34] AI, agentic AI, or purposeful models.
+[00:00:37] What's important about production
+[00:00:39] is every value has to be right.
+[00:00:43] All values have to be traceable to
+[00:00:46] a page within a document packet,
+[00:00:49] and it has to be safe and trustworthy for
+[00:00:53] both your agentic processes to process it,
+[00:00:55] as well as your workflows to process it.
+[00:00:59] And the three of our speakers today are
+[00:01:01] going to cover that from different angles.
+[00:01:03] So, hi, I'm Keith Mascrenis, and I'm a
+[00:01:06] worldwide go-to-market specialist at Amazon.
+[00:01:09] And I focus on go-to -market for our vision
+[00:01:11] -based capabilities, such as Amazon Textract,
+[00:01:14] Recognition, and Bedrock.
+[00:01:17] I'm joined by Sneha Chaudhary, who is a product
+[00:01:21] leader, and she works on our vision capabilities
+[00:01:24] as well, such as Textract and Rec. and she's
+[00:01:26] had extensive experience building AGI models.
+[00:01:30] We're also joined by Rick, who is a worldwide
+[00:01:33] tech leader that focuses on document processing,
+[00:01:36] agentic AI, as well as trust-based agentic AI.
+[00:01:43] By the end of today's session, you're going
+[00:01:46] to leave with answers to three questions.
+[00:01:49] Question one, what does
+[00:01:52] production ask from document AI?
+[00:01:55] Number two, how does Textract help you and
+[00:02:00] what are the Textract capabilities that
+[00:02:02] you need to use based on your use cases?
+[00:02:06] And number three,
+[00:02:08] why does an agent need verified information before
+[00:02:12] it begins performing decisions or making any actions?
+[00:02:16] So I'll set up the problem.
+[00:02:18] We'll have Sneha that will join to walk you through
+[00:02:20] what's new at Amazon Textract. And then Rick will
+[00:02:23] come back at the end to talk about a very exciting
+[00:02:27] demo that takes a 26 -page mortgage bracket all
+[00:02:31] the way from a document all the way to a decision.
+[00:02:35] So first, let's start with where
+[00:02:38] AI value actually shows up.
+[00:02:47] So let's start with AI value.
+[00:02:50] 13% of CIOs report that their enterprise has
+[00:02:55] realized significant value out of their AI use cases.
+[00:02:59] Now, what this means is adoption is actually moving
+[00:03:02] very fast, but finding business value is the hard part.
+[00:03:08] And now,
+[00:03:09] amongst all the AI use cases,
+[00:03:12] around 10 AI use cases,
+[00:03:15] data extraction and accounts payable automation
+[00:03:18] or accounts receivable automation were among
+[00:03:21] the top 10 use cases to drive the fastest value.
+[00:03:25] And that value was achieved in 9 to 10 months.
+[00:03:30] Now, this is, again, work that's done on documents.
+[00:03:34] So what's your takeaway from this slide is that
+[00:03:37] documents are actually a good place to look for AI value.
+[00:03:40] The next question is, how are people
+[00:03:43] that are actually achieving this value?
+[00:03:45] What are the key things that they look
+[00:03:47] at when it comes to document operations?
+[00:03:52] So people who run document operations, which is
+[00:03:55] your business and your operations team, they
+[00:03:58] don't measure what AI technology you're using or
+[00:04:02] what new agentic AI technology that you're using.
+[00:04:05] What they look at are key sets of outcomes
+[00:04:08] and the pressure on these outcomes or KPIs
+[00:04:13] it's constantly increasing in today's market.
+[00:04:17] The first outcome is speed and this is
+[00:04:20] twofold which is one is every business has
+[00:04:24] a service level agreement that it needs to
+[00:04:26] conform to that is contractually bound.
+[00:04:29] Meeting that service level agreement
+[00:04:31] in terms of a turnaround time for the
+[00:04:33] business process is extremely critical.
+[00:04:35] And to stay competitive today,
+[00:04:37] enterprises have to constantly
+[00:04:39] reduce their SLA times.
+[00:04:43] On the flip side, as businesses are evolving,
+[00:04:47] getting new document types into a
+[00:04:49] production system is equally important.
+[00:04:53] The second is cost, which is again twofold. One
+[00:04:57] is the cost for processing a document either
+[00:05:00] using AI or using a human and in addition to that
+[00:05:06] it's the cost of reviewing what the first step
+[00:05:10] has done which is a human touch rate that is equally
+[00:05:13] important and that drives further costs up
+[00:05:17] which you need to minimize and want to minimize.
+[00:05:20] And lastly quality and risk.
+[00:05:25] For regulated industries accuracy
+[00:05:27] is tremendously important.
+[00:05:29] If you don't get a key important field
+[00:05:32] right it's far more critical than getting a
+[00:05:35] thousand not so important fields correct.
+[00:05:39] In addition to that you need to be able to
+[00:05:42] have repeatability so that when you go through
+[00:05:45] an audit or you need to report compliance
+[00:05:48] findings, you need to have a high level of
+[00:05:50] repeatability across your entire pipeline.
+[00:05:55] So the cost of standing still is huge.
+[00:06:00] It could mean that you miss your SLAs, it could
+[00:06:03] mean tremendous amount of rework, as well as impact
+[00:06:06] to customer sentiment or contractual challenges.
+[00:06:11] So now that we've covered what the outcomes are,
+[00:06:15] How do technology folks like us meet those outcomes?
+[00:06:20] And there are three ways customers
+[00:06:22] today put document processing to work.
+[00:06:26] Find, extract, and act.
+[00:06:29] We'll start with find, which is search and retrieval.
+[00:06:32] With AI-powered search and retrieval, you can
+[00:06:36] now search across vast repositories of data.
+[00:06:39] This could be in the form of physical copies
+[00:06:42] that are within warehouses that you can scan,
+[00:06:45] It could be in the form of document
+[00:06:47] repositories where you have millions of
+[00:06:49] documents, millions of pages that are stored.
+[00:06:53] The goal here is to process these documents and be
+[00:06:56] able to provide users the ability to search across it
+[00:07:00] and provide references to all the
+[00:07:02] searches powered by Generative AI.
+[00:07:06] The key KPI here is the time it takes
+[00:07:08] for a user to find answers and
+[00:07:10] Generative AI has helped us tremendously.
+[00:07:14] The second is Core Intelligent Document Processing.
+[00:07:18] This focuses on turning a set of documents
+[00:07:21] that are associated with a workflow into
+[00:07:24] verifiable, validated data that's extracted.
+[00:07:29] The typical data processes that you see automated
+[00:07:32] could be claims processing, it could be mortgage
+[00:07:34] packet processing as well, and invoice processing.
+[00:07:39] These first two use cases are a really good place
+[00:07:43] to start at. because they drive key KPIs around
+[00:07:47] straight-through processing for your businesses,
+[00:07:49] as well as the cost of processing
+[00:07:52] this is measurable and definable.
+[00:07:55] And the third one is agentic document
+[00:07:58] processing, which is acting upon the output of
+[00:08:02] what you've processed in the previous step
+[00:08:05] and being able to provide recommendations
+[00:08:08] on what the next best action should be.
+[00:08:11] now this could be everything from basic exception
+[00:08:14] handling to underwriting pre-checks to even
+[00:08:18] portions of the claims adjudications process
+[00:08:21] the role of document processing teams is slowly
+[00:08:24] shifting left where they're taking up more of
+[00:08:27] the upward value chain that businesses require
+[00:08:30] and the time to decision here is extremely important
+[00:08:35] so let's break this down a bit further to understand
+[00:08:39] where do we where do we see automation driving
+[00:08:41] and where do we see the human or the user paying
+[00:08:44] playing a role so first up you see seven steps that
+[00:08:48] are listed which start from capture and go all
+[00:08:51] the way to decision and acting on data that's in the
+[00:08:54] in your documents these are these are steps that
+[00:08:57] typically all documents document processing typically
+[00:09:00] goes across and the right hand column will talk
+[00:09:03] about what the human's role is in that process.
+[00:09:08] For AI search and retrieval, you typically start with
+[00:09:11] automating everything from capture, extracting data
+[00:09:15] from the document, that is the actual structural
+[00:09:18] information, being able to handle multimodal documents
+[00:09:21] that contain images, charts, etc., and being able to
+[00:09:24] index this data into a vector store of your choice.
+[00:09:28] The user then has ability to be able to ask questions
+[00:09:31] and get answers back with sources and the person
+[00:09:35] can then ask on the answer act on the answer the
+[00:09:39] goal here is obviously you want the user to be able
+[00:09:41] to verify where exactly the information has come
+[00:09:43] from in terms of workflow automation when it comes
+[00:09:48] to documents you could be at varying levels of
+[00:09:52] automation across this for a particular workflow and
+[00:09:55] wherever it's manual obviously your users are manually
+[00:09:58] keying in those fields which is a very costly task and
+[00:10:03] that's where core idp comes in which is it automates
+[00:10:05] everything from capture classification splitting extraction
+[00:10:11] and it then provides you with a confidence score
+[00:10:14] that you can then drive human in the loop reviews
+[00:10:17] so that humans then intervene whenever
+[00:10:20] they're needed to and otherwise the process goes
+[00:10:22] through and helps you drive high straight through
+[00:10:24] processing and obviously then back office can
+[00:10:27] come in and review the rest of the documents
+[00:10:31] And the last one is agentic, which is it takes the
+[00:10:34] output of core, like I talked about, but the difference
+[00:10:37] is instead of the human reviewing it, you now have an
+[00:10:40] agent that can verify low confidence fields. It can
+[00:10:43] do cross-verification across documents, which is, is
+[00:10:47] the person that's mentioned on the form the same as the
+[00:10:49] W-2, that's same as the pay slip and bank statement?
+[00:10:53] And then it can also invoke or call internal and
+[00:10:56] external systems to gather additional data
+[00:10:58] that's relevant to the workflow and apply business
+[00:11:02] policies that are relevant in order to then
+[00:11:04] arrive at a recommendation for next best action.
+[00:11:08] And then the user can go in and basically review
+[00:11:11] all the data that went into that recommendation
+[00:11:14] and approve or disagree with the decision
+[00:11:17] or ask more questions on it. And we'll see
+[00:11:20] this in a demo that Rick will cover later on.
+[00:11:25] so we talked about three different processes we talked
+[00:11:30] about varying levels of automation but the main
+[00:11:32] question is what is it what does it take to be able to
+[00:11:35] deploy those solutions to production and it all it all
+[00:11:40] boils down to trusting the system that you've built
+[00:11:42] and how do you trust that system the first is
+[00:11:46] you need to be able to business needs to be able
+[00:11:49] to trust the answer that you're getting out of
+[00:11:50] it and the key focus areas here are consistency
+[00:11:55] you need to be able to get the same response back
+[00:11:57] across multiple document invocations or processes
+[00:12:01] and this is super critical for your auditors audit
+[00:12:05] team it's also critical so that you know that
+[00:12:09] when you're making a claim a claim decision it's
+[00:12:12] a consistent decision for the same set of inputs.
+[00:12:15] The next is calibrated confidence scores which
+[00:12:18] is a hard problem to solve because this will
+[00:12:20] decide whether or not a human is intervening
+[00:12:22] or not into your business process automation.
+[00:12:26] So use in this case you can set a threshold
+[00:12:28] and then you can automatically trust that
+[00:12:30] everything that's above the threshold is accurate.
+[00:12:34] And the last is traceability which is you want every
+[00:12:38] value you want to be able to trace every value to
+[00:12:40] a page or an exact location on the page because that
+[00:12:43] will help you review and audit this a lot better.
+[00:12:46] The second broad theme is scaling. So as
+[00:12:51] you're getting new document types, it's critical
+[00:12:53] for you to be able to add those new document
+[00:12:55] types to production for time to market.
+[00:12:58] And the ability to be able to add these
+[00:13:00] documents without tremendous amount of
+[00:13:02] custom training or retraining is key.
+[00:13:06] And lastly, it's about sensitive data treatment,
+[00:13:10] which is being able to identify sensitive information
+[00:13:14] in the documents for example PII, PHI then
+[00:13:19] going ahead and deciding what to do with that data
+[00:13:23] which is I want to redact some information and
+[00:13:25] store it in location A and unredacted data can stay
+[00:13:28] in location B and different user groups can
+[00:13:30] access both and lastly you need security, you need
+[00:13:34] encryption you need data residency, data handling
+[00:13:38] and Textracts task-specific models have delivered
+[00:13:42] on these promises till date. They provide high
+[00:13:46] level of determinism, confidence coding for years and
+[00:13:51] the next question that we need to ask ourselves
+[00:13:54] is how do we maintain these constructs that we know
+[00:13:58] are true to what workloads need? How do we do
+[00:14:01] that in a generative AI era and an agentic AI era.
+[00:14:06] And with that, I'll hand it over
+[00:14:09] to Sneha to talk about Textract.
+[00:14:15] Thank you, Keith.
+[00:14:17] So I'm Sneha, and for the next 15 minutes,
+[00:14:20] we are going to talk about Amazon Textract.
+[00:14:23] You all heard from Keith that the IDP workflow needs
+[00:14:28] consistency, calibration, and traceability, and Amazon
+[00:14:33] Textract has provided that for years in production.
+[00:14:36] For the next 15 minutes we will talk about
+[00:14:39] what Amazon Textract does today which you have
+[00:14:42] trusted and what are the new and exciting
+[00:14:45] features which have been launched recently.
+[00:14:49] Now if you look at the basic level let's focus
+[00:14:55] on what it does today for a second because
+[00:14:57] everything new has been built on top of it.
+[00:15:00] At the most basic level, it reads. It reads
+[00:15:04] every word, every line, and exactly where
+[00:15:06] it is. That is your detect document text.
+[00:15:11] The second, it gets to the structure. What I mean
+[00:15:15] by it gets to the structure is, if you look at this
+[00:15:20] example of a W2 on the left here, you see in the
+[00:15:24] middle box, wages, tips, and compensation is the label.
+[00:15:27] It knows that it is the label. It knows $125,000
+[00:15:31] is the value. It knows the orange thing here is a
+[00:15:34] table in box 12, and the retirement plan is checked.
+[00:15:39] That, we do it by analyze document. And
+[00:15:42] finally, for common documents, you have purpose
+[00:15:46] -built APIs, which you can use seamlessly.
+[00:15:50] Now, this works great, and customers
+[00:15:52] have trusted it for years. It works
+[00:15:54] great for a clean set of documents.
+[00:15:58] However, most business documents
+[00:16:00] are not a clean set of documents.
+[00:16:03] What you see is a mixed document set that comes in
+[00:16:09] the form of one PDF, which has multiple W-2s,
+[00:16:14] which has closing disclosure in case of mortgage, it
+[00:16:18] has a payslip, it has a bank statement, and so on,
+[00:16:21] with nothing separating them. So before somebody
+[00:16:25] can get to the useful part, somebody has to figure
+[00:16:28] out how to split it, what is in those documents,
+[00:16:33] read it, and decide if it's correct. And with that
+[00:16:37] is what we were thinking about how we can make
+[00:16:41] it simpler for customers. And we enter Amazon
+[00:16:44] Textract Insights, which is what I have been exciting
+[00:16:49] waiting and offer to offer to you all in terms
+[00:16:52] of what has been available over the last 12 days.
+[00:16:56] This is the Amazon text track you
+[00:16:58] trust now with a generative AI layer.
+[00:17:01] And for the next 10 minutes, we are actually going
+[00:17:04] to focus on what it actually gives gives you.
+[00:17:09] So let's dive deeper into that.
+[00:17:13] This is the set of documents
+[00:17:15] you saw from a minute ago.
+[00:17:17] With one API call, you kick
+[00:17:19] off Start Document Insights.
+[00:17:23] And under the hood,
+[00:17:25] as an Amazon Textract will use models
+[00:17:29] designed specifically for document processing
+[00:17:31] with responsible AI controls built in.
+[00:17:34] But what does it actually give
+[00:17:36] you? And what does it actually do?
+[00:17:38] So the first thing it does is it splits.
+[00:17:41] One file becomes multiple documents.
+[00:17:45] It goes from pages 1 to 5, pages 6 to 9, pages
+[00:17:50] 10, 11, 12, 13. And this is just an example.
+[00:17:56] Second, it matches.
+[00:17:58] Or some of you think of it as classification.
+[00:18:01] It knows on its own that there is a closing disclosure,
+[00:18:04] there is a bank statement, there is a pay
+[00:18:07] stub, there is a W-2, and a loan officer note there.
+[00:18:10] Third, it reads every value, which is
+[00:18:13] how you have seen TechStrike do it today.
+[00:18:15] So it reads the loan amount, it reads the ending balance,
+[00:18:18] it reads the net pay, wages, and application ID.
+[00:18:22] And finally, here is my favorite part. It gives you
+[00:18:25] back a confidence score and a location for every value
+[00:18:31] on the page. That is the verification it provides you.
+[00:18:34] So if you see here in this example, the first
+[00:18:38] four came back as a very high score of 0.98, 0.99.
+[00:18:43] That is the system saying, I'm very confident
+[00:18:45] that this is right. So, yes, let's process it.
+[00:18:49] And finally, if you look at
+[00:18:51] the last one, that is the 0.42.
+[00:18:53] In the application ID, that is the system
+[00:18:57] raising its hand and saying, I'm not super
+[00:18:59] confident about this, it should be reviewed,
+[00:19:02] right?
+[00:19:03] And hold on to that thought, because setting confident
+[00:19:06] thresholds, I'm going to come back to it about
+[00:19:09] how you can do it for every field in a few slides.
+[00:19:13] The alternative would be a bad day in
+[00:19:16] any business where if something gets
+[00:19:18] processed in a wrong application ID,
+[00:19:21] it could have a bad impact on the
+[00:19:25] business. Hence, hold on to that thought.
+[00:19:29] So, again, this is a very simple setup. There is no
+[00:19:33] model to train. There is no pipeline to build. And
+[00:19:37] every output can be audited at any time in the future.
+[00:19:42] So, let's go on to the next slide.
+[00:19:45] What output comes back from
+[00:19:47] Textract inside one API call?
+[00:19:51] you get three kinds of output.
+[00:19:53] The first is the extraction output.
+[00:19:56] That is the document's text
+[00:19:58] with the structure in place.
+[00:20:01] Layouts remain layouts.
+[00:20:02] Tables remain tables.
+[00:20:05] And you get the signatures and
+[00:20:08] bounding boxes like we talked about.
+[00:20:10] Now, if you're using a search or a rag app
+[00:20:13] and feeding it there, this is your friend.
+[00:20:16] Because you don't want a system to read a bunch of
+[00:20:19] words. What you want from it is you want the tables
+[00:20:25] to remain tables and the layouts to remain layouts.
+[00:20:28] The second is the generative output.
+[00:20:31] This is where every page gets
+[00:20:34] a little bit of a summary.
+[00:20:36] So in the case of the mortgage
+[00:20:38] example we have been following,
+[00:20:41] an underwriter who is looking at a closing disclosure
+[00:20:44] of 10 pages does not need to go through the
+[00:20:47] 10 pages of closing disclosure. They can actually
+[00:20:49] read a few sentences and decide what they need.
+[00:20:54] And finally, that's the custom output.
+[00:20:57] This is essentially the structured output,
+[00:21:01] which is the fields you define as a business.
+[00:21:03] And it gets matched with the
+[00:21:06] confidence score and grounding.
+[00:21:07] Now, those are the three sets of
+[00:21:11] output you get from the one API call.
+[00:21:15] There could be three consumers
+[00:21:17] for the same set of call.
+[00:21:19] The extraction output could
+[00:21:20] go into your search index,
+[00:21:22] the generative output, like I said, the underwriter
+[00:21:24] might want to read it, and the custom
+[00:21:26] output can go to the loan origination system so
+[00:21:29] that anybody in the future can go and audit it.
+[00:21:33] Now finally in the bottom,
+[00:21:36] it's like always with AWS,
+[00:21:39] it's your data with your controls, goes into your
+[00:21:42] S3 buckets and comes back. the, you can use the
+[00:21:46] AWS KMS keys, it gets logged into CloudTrail,
+[00:21:50] and if you need, you can always switch on it as an
+[00:21:54] option PII detection or redaction per project.
+[00:21:59] Now let's go a little bit on the custom output.
+[00:22:03] So if we just talked about custom output,
+[00:22:05] and I'm going to focus on, and I talked a
+[00:22:09] little bit about you need to define your field.
+[00:22:12] What does it mean to define your field here?
+[00:22:16] In the previous slide, we
+[00:22:18] basically talked about that.
+[00:22:20] But in Textract Insights, we are calling the template
+[00:22:25] you define it in Blueprint. That's nothing but
+[00:22:28] a JSON schema which you define in natural language.
+[00:22:32] Think about a new hire or an intern you have hired
+[00:22:36] and you want to give them instructions on what to do
+[00:22:41] and that is essentially all the work you need to do.
+[00:22:45] Now in this output here in those fields here you
+[00:22:49] see you see that greenish turquoise sorry the
+[00:22:52] colors here but yes you see the loan amount now we
+[00:22:58] are calling that loan amount because it's in
+[00:23:01] the blueprint as loan amount Textract Insights
+[00:23:06] reads it off as loan amount because it's in the
+[00:23:10] page. That is explicit because it reads it off.
+[00:23:13] Now the purple one is where I would
+[00:23:15] like you to focus on a little bit.
+[00:23:18] The blueprint was defined as a hint
+[00:23:21] was loan amount divided by the sale
+[00:23:24] price. That did not exist in any page.
+[00:23:27] Textract Insights figured it out, did the
+[00:23:30] math, and gave loan to value as output.
+[00:23:34] That is what takes it from reading to reasoning in a
+[00:23:38] little JSON schema defined by you in natural language.
+[00:23:42] And again, you don't have to start
+[00:23:45] from a blank set of template.
+[00:23:47] There is an AWS library of blueprints for
+[00:23:50] common documents like W2s, passports,
+[00:23:53] and birth certificates, which you can use
+[00:23:56] to kick off something and edit if needed.
+[00:24:01] Rick will walk you through the demo and the architecture
+[00:24:05] after this, so I'm going to skip through the
+[00:24:06] bottom because the architecture will be gone in detail.
+[00:24:11] All right.
+[00:24:12] So now, this is one of my
+[00:24:15] favorite parts to talk about.
+[00:24:17] This is the slide where...
+[00:24:20] So let's go back. Earlier, we have been
+[00:24:23] saying that an IDP workflow needs
+[00:24:25] consistency, calibration, and traceability.
+[00:24:28] This slide is where Textract Insights will show
+[00:24:32] its homework and tell you why you can trust it.
+[00:24:36] So the first one is the loan
+[00:24:39] amount, which is the value.
+[00:24:41] It reads it off 340,000. It gives
+[00:24:44] you the confidence score of 0.99.
+[00:24:46] And then it actually, when we say the
+[00:24:49] bounding box, or it is the exact same geometry
+[00:24:55] which Textract has used for years and customers have
+[00:24:58] relied on it, it essentially tells you the exact coordinates
+[00:25:01] on a page so that anybody can check the answer,
+[00:25:07] whether it's a reviewer, an auditor, or your own code.
+[00:25:11] They go straight to the spot where
+[00:25:13] this was identified in the document.
+[00:25:16] Now, any auditor six months down the line can say,
+[00:25:19] why was this loan approved? How was this loan
+[00:25:21] approved? So you can easily go back to the coordinates,
+[00:25:25] and your code can now go back to the coordinates.
+[00:25:29] Now, if you remember, we talked about the
+[00:25:31] confidence score earlier, and I want to focus on
+[00:25:35] this box which says same score, different call.
+[00:25:38] If you see there are three fields here,
+[00:25:40] SSN, monthly payment, and the employer name.
+[00:25:46] The output was, all of them were scored 0.96.
+[00:25:50] However, a business has different
+[00:25:53] thresholds of risk for every field.
+[00:25:56] And as a consumer, as a customer, you can actually
+[00:26:00] set your own threshold for each of those fields.
+[00:26:04] If you see as an example here, the SSN,
+[00:26:08] which is obviously super important to be
+[00:26:10] very accurate, is set at a bar of 0.99.
+[00:26:15] The monthly payment, again, super important.
+[00:26:17] The business has set it at a bar of 0.98.
+[00:26:20] And employer name, maybe we're not losing sleep
+[00:26:23] over it being super accurate. So it's set over 0.85.
+[00:26:29] And again,
+[00:26:30] Textract Insights does not set up those thresholds.
+[00:26:33] It's the business who can decide what their risk
+[00:26:37] level is and set those thresholds. Above the bar
+[00:26:40] goes and gets automated. Below, it goes into a human
+[00:26:46] review workflow, which you set up as a business.
+[00:26:49] And if you want to go further, you can use AWS
+[00:26:53] agent core agents to cross -check fields. And actually,
+[00:26:58] it will be a super exciting demo when Rick, my
+[00:27:02] colleague and friend, shows you how that works.
+[00:27:05] So with Textract Insights, we had one thing in
+[00:27:08] mind to support the business, to combat hallucinations,
+[00:27:13] to make document processing super accurate.
+[00:27:16] So with that, everyone's
+[00:27:19] favorite page. What is the price?
+[00:27:22] So I'm going to keep this short. It is
+[00:27:25] a paper page for the output you choose.
+[00:27:28] There is no minimum fees or upfront commitments.
+[00:27:32] You pay at the minimum for the extraction
+[00:27:35] and then you can add summaries,
+[00:27:40] figure captions, and custom on top of it if you need.
+[00:27:45] Now we talked a lot about Amazon
+[00:27:47] Textract Insights, but the Textract APIs
+[00:27:51] you also use have had a few upgrades.
+[00:27:54] We now serve 40 languages and are available
+[00:27:58] in two more regions with Tokyo and
+[00:28:01] Zurich, and nothing you have built changes.
+[00:28:04] So with that, I'm super excited to
+[00:28:07] pass on and have you guys see the demo,
+[00:28:09] which Rick will walk you through.
+[00:28:14] Thank you, Snail.
+[00:28:17] For the next 10 minutes, we're going to
+[00:28:20] watch agents running on Amazon Bedrock
+[00:28:24] Agent Core debate on a mortgage package.
+[00:28:27] One of them will change its decision live, based on
+[00:28:33] the data points extracted by Amazon Textract Insights.
+[00:28:37] But let us hold on to that. In the interim, can
+[00:28:41] I get a raise of hands for people who have watched
+[00:28:44] demo where a perfect clear document gets in
+[00:28:48] and a clear JSON comes out and everybody claps?
+[00:28:55] But that's not practical.
+[00:28:57] This is exactly what we see in a production workload.
+[00:29:03] Documents are skewed.
+[00:29:06] It comes in low resolution.
+[00:29:09] It may have structural ambiguities.
+[00:29:13] It's difficult to find through
+[00:29:15] checkboxes. There could be diagrams.
+[00:29:18] There could be multiple columns.
+[00:29:21] But the question that we fundamentally
+[00:29:23] ask is how do we actually tame this?
+[00:29:27] If you have walked in the intelligent
+[00:29:30] document processing space,
+[00:29:31] you would know that this is not one problem.
+[00:29:35] This is multitude of problems clubbed together.
+[00:29:40] What we think are three key table stakes.
+[00:29:46] This actually helps you to have
+[00:29:50] a highly accurate pipeline.
+[00:29:53] Number one is the splitter.
+[00:29:57] The splitter is which splits the document
+[00:30:01] packages based on logical boundaries.
+[00:30:04] It's not dependent on the page numbers. so if your
+[00:30:08] w2 is sitting next to each other it should exactly
+[00:30:12] be able to find that this is w2 for 2021 this
+[00:30:17] is for 2022 the second one is the bounding boxes
+[00:30:22] this is exactly where you should be able to point to
+[00:30:27] and say my key value pair is located within this
+[00:30:31] particular page and finally the confidence score
+[00:30:37] This is the mechanism that we use
+[00:30:39] to actually raise our hands and say,
+[00:30:42] hey, I am not confident.
+[00:30:44] Please have a human look at it.
+[00:30:49] These three makes the foundation
+[00:30:52] for a successful document pipeline.
+[00:30:58] Now, what we are observing across the board when
+[00:31:02] our customers are implementing intelligent document
+[00:31:04] processing is where Amazon Textract Insights is
+[00:31:09] providing the perception and the reasoning layer.
+[00:31:14] It can split document based on document types.
+[00:31:19] It can extract exactly what is required
+[00:31:22] and then further normalize or enrich
+[00:31:26] based on your business requirements.
+[00:31:30] But now that you have the data with the grounded
+[00:31:34] facts, The next step is where customers can either
+[00:31:40] feed it to a foundation or a large language
+[00:31:43] model to summarize, to search, to ask questions and
+[00:31:48] drill down, or they can even take the data to
+[00:31:53] integrate that into their line of business systems.
+[00:31:57] The other part that we are observing with
+[00:32:00] customers is where this data is feeded into agents
+[00:32:05] to further reason and the goal of the
+[00:32:09] reasoning process is to help out and get recommendation
+[00:32:13] based on what the agents are thinking.
+[00:32:21] With that before I begin the demo let me
+[00:32:24] introduce you to the characters today.
+[00:32:27] On the left you have the origination advocate think
+[00:32:32] of this as a person who is working for the applicant
+[00:32:38] it the goal of this is to maximize approval
+[00:32:44] probability so it takes the data extracted by Amazon
+[00:32:49] Textract insights and try to build a strong case
+[00:32:54] On the right, you see the
+[00:32:56] risk and compliance auditor.
+[00:32:58] The risk and compliance auditor's
+[00:33:02] job is to protect the bank.
+[00:33:05] It will try to find every gap, every possible
+[00:33:12] compliance gap within the same extracted data points.
+[00:33:18] On the top, you have the cross-validation agent. the
+[00:33:22] validation agent looks at knowledge base find out rules
+[00:33:27] and regulations and uses the same data point to verify
+[00:33:31] if there is anything missing and finally is the
+[00:33:36] chief underwriter I am going to play the role to I'm going
+[00:33:39] to make the final decision based on the recommendation
+[00:33:43] I receive from each of these agents so without
+[00:33:46] further delay let me turn on the demo bear with me for a
+[00:33:53] minute I'm just going to shift it to my laptop there
+[00:34:02] we go see if you see this is a mortgage package
+[00:34:07] this package consists of the mortgage application
+[00:34:10] Martinez is the applicant it has several financial
+[00:34:16] information W2s mortgage appraisal bank statements
+[00:34:23] and so on and so forth if I click on begin
+[00:34:26] analysis this whole package is getting into Amazon
+[00:34:31] S3 it's encrypted with the customer key with that
+[00:34:38] we move to the next phase now Amazon Textract
+[00:34:41] insights sites is going to look at the package and
+[00:34:46] start splitting and classifying the documents.
+[00:34:51] If you watch closely, you will see each
+[00:34:54] document is classified by the document type.
+[00:34:57] You get a confidence score of how much
+[00:35:00] confident Amazon Textract Insight is.
+[00:35:03] But let us zoom into some critical points here.
+[00:35:07] If you see, within the package, it had
+[00:35:11] two W-2s sitting next to each other.
+[00:35:14] It has successfully splitted
+[00:35:16] those two as separate incomes.
+[00:35:19] There's a handwritten note. It has
+[00:35:22] pointed out it's a handwritten document.
+[00:35:24] And then finally,
+[00:35:26] the bank statement, which can run over multiple
+[00:35:29] pages. It has accurately found out the bank
+[00:35:32] statement and splitted it based on the requirement.
+[00:35:36] Now when Sneha was presenting she highlighted that
+[00:35:41] there is a concept of blueprint within Amazon Textract
+[00:35:45] Insights. It's a natural way of telling which
+[00:35:49] document type it is and what to extract within the
+[00:35:52] document. So blueprint is being used here to do the
+[00:35:56] classification and then we proceed to the extraction.
+[00:36:00] Now the extraction is again based on the blueprint
+[00:36:04] where Amazon Textract Insight is now trying
+[00:36:07] to look at the type of document what exactly I
+[00:36:10] want to extract from it if there are any PII
+[00:36:13] information that I need to abstract and based on
+[00:36:17] that it will provide you with extracted data
+[00:36:20] points let us give it few seconds to complete let
+[00:36:30] us zoom in some of the key takeaways here if you see
+[00:36:33] it has exactly find the loan amount from the loan
+[00:36:38] application package it is found out the monthly income on
+[00:36:43] the application it is found out the w-2 boxes on the page
+[00:36:49] and it is also found out that there is an expense
+[00:36:53] reimbursement deposit that happened as well a handwritten
+[00:36:59] note which was difficult to interpret quickly if you
+[00:37:05] point out if I go to w-2 you will be able to find the
+[00:37:10] extracted key values along with the confidence score.
+[00:37:14] You will also be able to find exactly
+[00:37:16] where it resides within the document tab.
+[00:37:19] As an example if I pick up a bank statement it will
+[00:37:23] actually tell you the values with the confidence
+[00:37:28] score and if I go to a tabular view you will see the
+[00:37:33] extracted fields from the statements as a table.
+[00:37:38] So far, what you have seen is Amazon Textract
+[00:37:42] Insights using a single API call. Now, let me trigger
+[00:37:46] the validation agent. The job of the validation
+[00:37:49] agent, as I discussed earlier, is to find out
+[00:37:53] any data that has low confidence. It will rerun
+[00:37:57] using Amazon on Textract Insights, and see if it
+[00:38:01] gets a better confidence score in the next run.
+[00:38:03] In this case, a human, me, is engaged, and
+[00:38:08] it asks me to confirm if this looks good.
+[00:38:11] Once I confirm, I move to the next stage. The next
+[00:38:16] stage is a cross-validation agent. If you remember, I
+[00:38:20] mentioned when I introduced the character, it looks at a
+[00:38:22] knowledge base, it finds out all rules and regulations,
+[00:38:26] and tries to find the gap Using the extracted data,
+[00:38:30] if you see, there is a deposit that it
+[00:38:34] has found, and it's pointing to that.
+[00:38:39] It has also found the income.
+[00:38:42] It has also found the deposits have run
+[00:38:46] ahead of the salary. and a critical point
+[00:38:50] that it has found is a Fannie Mae rule where
+[00:38:55] there's a missing tax return statement.
+[00:38:59] With that, let me launch the debate.
+[00:39:03] If you see on the left, there is
+[00:39:06] the origination advocate agent.
+[00:39:09] It's again going through the same data points
+[00:39:12] extracted by Amazon Trextract Insights and
+[00:39:15] trying to build the case for the applicant.
+[00:39:18] On the right is the risk and the compliance auditor.
+[00:39:22] It's trying to poke hole within those
+[00:39:25] critical data points and see what is missing.
+[00:39:28] Not only that, once they find out individually,
+[00:39:33] they debate with each other
+[00:39:37] and find out justification if there is anything
+[00:39:40] that can be updated or if there is any
+[00:39:43] information that got incorrectly extracted.
+[00:39:50] Let us give a few seconds for it to run.
+[00:39:58] Let us observe what it actually has found out.
+[00:40:03] So, if you see, there was a critical finding.
+[00:40:10] That critical finding was something that was
+[00:40:13] missing. but the advocate could actually go hunt down
+[00:40:17] through the package and provide an evidence
+[00:40:20] that hey what you said is not missing this is
+[00:40:24] something that's already present within the package
+[00:40:27] based on that the agent change its decision live.
+[00:40:38] With that, I, as an underwriter, get the
+[00:40:43] recommendation from each of these agents.
+[00:40:46] I go through the dashboard. I
+[00:40:50] try and understand the risk.
+[00:40:51] I understand the risk profile, the composite score,
+[00:40:56] and the dimensions that were used to measure the risk.
+[00:41:00] I can further go and ask the question to both
+[00:41:03] of them that hey if there is something
+[00:41:06] that I need to know before I make a decision.
+[00:41:09] As you see the compliance auditor still feels
+[00:41:13] there is a risk here whereas the origination
+[00:41:17] advocate thinks it's okay to give an approval.
+[00:41:23] Ultimately being the underwriter I have the
+[00:41:27] authority to make the final call but But before I
+[00:41:30] do that, I go over the mortgage approval letter.
+[00:41:34] In this case, if you see the agent has
+[00:41:37] consumed the data that was extracted by Amazon
+[00:41:40] Textract Insights and it has already built
+[00:41:43] a pre-approval letter for me to go over.
+[00:41:46] Not only it has done that, it has actually pointed
+[00:41:49] out from where it has found all this data from. As
+[00:41:55] an example, the loan amount, the loan-to-value ratio
+[00:41:58] calculation, the appraised value, the deposits
+[00:42:02] that happened which is above and beyond the salary,
+[00:42:05] the handwritten proof, and then the
+[00:42:12] percentage line for the handwritten approval.
+[00:42:16] With that, I'm in a position
+[00:42:18] confident enough to make a decision.
+[00:42:23] so let me go ahead and seal the decision I will approve
+[00:42:30] it with condition and once it's approved I can engage
+[00:42:35] the agent to notify the user but then again the
+[00:42:40] bigger question here is there were agentic loops there
+[00:42:43] were humans engaged so how do you track and trace all
+[00:42:47] of this maybe down the land five years audit team gets
+[00:42:50] back to you and ask the question like who made this
+[00:42:53] decision so all of this is grounded and audited auditable
+[00:42:58] see if you go back this is stored in s3 I can go
+[00:43:06] back and find out who made the decision what were the
+[00:43:10] data points that were used and finally who sealed the
+[00:43:15] deal all of this grounded by Textract Insights data,
+[00:43:21] documents that were referred to, and
+[00:43:25] based on that, what decision was made.
+[00:43:30] So with that, let me go to the deck.
+[00:43:37] This is exactly the architecture
+[00:43:40] that was used to build this.
+[00:43:44] If you see at the very left, there's the
+[00:43:46] injection pipeline. This is where the packet lands.
+[00:43:50] A even bridge routes the request and then the
+[00:43:54] step function drives the complete pipeline.
+[00:43:57] The next step is the understanding,
+[00:44:00] perception, and reasoning,
+[00:44:02] where Textract Insights split,
+[00:44:06] classify, and extract data.
+[00:44:10] Textract Insights also provides PII
+[00:44:13] protection, and a human was triggered here for
+[00:44:20] a human in the review piece to confirm on
+[00:44:24] a low-accurate confidence core data point.
+[00:44:29] Then, finally, the debate.
+[00:44:32] Two agents,
+[00:44:34] Amazon Bedrock's trans agents
+[00:44:36] running on Bedrock Agent Core.
+[00:44:38] debated among each other.
+[00:44:40] Everything was cross-validated.
+[00:44:43] Everything was stored using the observability.
+[00:44:48] And then the notification agent
+[00:44:50] was used to notify the customer.
+[00:44:53] All of this was based on the ground truth, which was
+[00:44:57] extracted from Amazon Textract Insights and stored in
+[00:45:01] Knowledge Base and OpenSearch serverlesses of Ectistos.
+[00:45:04] And finally, on the right, is the decision and
+[00:45:07] seal where I as a human made the final decision to
+[00:45:11] approve it. And all this decision is now stored on
+[00:45:15] S3 in a warm storage. Write once, read many. So
+[00:45:21] that in the next seven years, if there are regulatory
+[00:45:23] clauses, you will be able to find out where
+[00:45:26] exactly the decision was made and how it was made.
+[00:45:31] With that, I think it's a lot of information,
+[00:45:35] but if you want to take three key takeaways from
+[00:45:40] this session, the splitter, the bounding boxes,
+[00:45:45] and the scoring are not features on a checklist
+[00:45:49] in your IDP pipeline. These are things that
+[00:45:53] stands between whether it worked in a demo versus
+[00:45:57] whether it will scale in a production workload.
+[00:46:00] The splitter finds the documents,
+[00:46:04] the bounding boxes,
+[00:46:06] finds the meaning within the documents and the
+[00:46:09] confidence core knows when to raise the hand and
+[00:46:13] escalate it to a human to double check and confirm.
+[00:46:18] These are practical ways to leverage
+[00:46:22] Amazon Textract Insights as a service.
+[00:46:27] With that, let me actually
+[00:46:30] introduce you to a latest launch.
+[00:46:33] This is Amazon Textract Core.
+[00:46:37] Now, whatever you have seen, we have put together
+[00:46:42] using Amazon Agent Core platform. But what we have
+[00:46:47] launched for Amazon Textract Core is a Textract skill.
+[00:46:52] So if you're using Amazon Bedrock Agent
+[00:46:55] Core or any other agent tech platforms,
+[00:46:59] you will be able to call the skill.
+[00:47:01] You will be able to ask questions in plain language.
+[00:47:05] And it will go and find out documents,
+[00:47:09] extract key details from it, and share
+[00:47:12] it with you in a natural language.
+[00:47:16] This is available today.
+[00:47:19] using Amazon agent toolkit with that let
+[00:47:26] me hand it over to Keith to talk through
+[00:47:29] how our customers are using it today
+[00:47:34] Keith thank you Rick so I hope you guys all
+[00:47:39] of you folks enjoyed the exciting demo that
+[00:47:41] Rick had next we'll walk you through what
+[00:47:44] customers have been achieving using Textract.
+[00:47:48] We'll start off with a couple of two
+[00:47:51] customers actually. We'll start with Corvell.
+[00:47:56] Symbio Corvell. Symbio is part of Corvell and Symbio
+[00:48:00] focuses on true accounts payable automation and
+[00:48:03] they use a combination of generative AI technologies
+[00:48:06] today, AI ML technologies and their goal is to reduce
+[00:48:10] manual invoice processing as part of the accounts
+[00:48:13] payable process and their challenge was they evaluated
+[00:48:17] Textract to solve for medical bills processing.
+[00:48:21] The medical bills today that they receive can be of
+[00:48:24] from wide variety of sources and they could have
+[00:48:28] varying formats and layouts and so typically extraction
+[00:48:32] rules that are written for one format or office does
+[00:48:36] not transfer well over to another format or office.
+[00:48:39] With Textract Insights, they were
+[00:48:42] able to describe the fields that they
+[00:48:44] require for these forms very easily.
+[00:48:47] Textract Insights managed the rest, which
+[00:48:49] is selecting the right model and extracting
+[00:48:52] information with a confidence score.
+[00:48:56] The focus that they had was then to just review
+[00:48:59] the low confidence fields and then process the
+[00:49:03] documents to the back office teams after that.
+[00:49:06] The next capability that they're actually looking
+[00:49:08] at is document splitting as part of their workflow.
+[00:49:13] The next customer is Coher Health.
+[00:49:17] Coher Health provides AI-powered clinical
+[00:49:20] intelligence. They focus on automating prior
+[00:49:23] authorization and utilization management
+[00:49:26] between health plans and healthcare providers.
+[00:49:30] Coher Health's platform reviews tens of millions of
+[00:49:33] records every year and the hard part for them is extracting
+[00:49:37] the right facts from patient histories that could
+[00:49:41] be a hundreds of thousands of pages long with Amazon
+[00:49:46] Textract what they were able to do was they were able
+[00:49:49] to drive greater clinical data extraction and precision
+[00:49:54] and the results actually saved their skilled
+[00:49:58] clinicians which are again a costly resource it was able
+[00:50:02] to save their clinicians a tremendous amount of time.
+[00:50:07] And these are just some examples of customers
+[00:50:09] that have evaluated Textract insights early on.
+[00:50:15] So the next question for you to leave today
+[00:50:18] is what do you use for what? So let's go
+[00:50:22] back to the the initial three ways that we
+[00:50:25] said customers put documents to work today.
+[00:50:28] So for AI search and retrieval, you have plenty of
+[00:50:34] choice now for each of these areas, but for AI search and
+[00:50:36] retrieval, you can decide between using Textract's
+[00:50:38] existing APIs like Analyze Document or Detect Document
+[00:50:41] Text that have had a great number of language expansion
+[00:50:46] and accuracy improvements recently that Sneha talked
+[00:50:48] about, or you can use Textract insights for multimodal
+[00:50:53] document processing that is if you have a lot of images
+[00:50:56] and charts in it Textract Insights is great for that.
+[00:51:00] For core document processing which is
+[00:51:02] the middle one you can you you have two
+[00:51:05] options again it's all about choice.
+[00:51:08] Your first option is if you're looking for a fully
+[00:51:10] managed capability that handles the heavy lifting of
+[00:51:13] end-to-end IDP that we talked about then you can pick
+[00:51:18] Textract Insights and the custom output within it
+[00:51:22] because it provides you with it's fully managed it provides
+[00:51:25] you with confidence calibrated confidence scoring
+[00:51:27] grounding and if you're someone that actually builds
+[00:51:32] today with foundation models directly you can actually
+[00:51:35] use Textract Insights as a pre-processor and use
+[00:51:40] extraction or generative AI output along with the
+[00:51:43] foundation model where you know you've described your
+[00:51:46] nuance rules and in the prompt to the foundation model.
+[00:51:50] And lastly, with agentic document processing,
+[00:51:54] you can use Textract Insights custom output,
+[00:51:57] along with any harness of your choice,
+[00:52:00] whether it's Bedrock agent code or otherwise.
+[00:52:04] So today, we've come to you with choice, right?
+[00:52:08] So you can pick and choose the Textract feature
+[00:52:11] that's most relevant to your use case and to
+[00:52:14] your needs, and that maps to a budget that you
+[00:52:17] have and run your workloads with consistency
+[00:52:21] and with high accuracy.
+[00:52:26] So how do you start?
+[00:52:28] Textract Insights is available
+[00:52:29] today as part of the CLI and SDK.
+[00:52:33] We are going to be coming out with console support
+[00:52:36] very shortly and it'll include an interactive
+[00:52:38] blueprint playground where you can not only just create
+[00:52:42] your blueprints interactively, we also have a
+[00:52:45] recommendation experience as built into the console.
+[00:52:49] It is now available in US regions with
+[00:52:52] additional regions coming soon and with currently
+[00:52:56] starting with EU plus five languages.
+[00:52:59] We'll also come we'll have we have a robust
+[00:53:02] set of public blueprints that you can also
+[00:53:03] take and we have QR codes that you can scan.
+[00:53:06] Please do take a picture if you'd like to.
+[00:53:11] And with that, that's our session today.
+[00:53:15] Thank you so much.

@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// Turns a transcript copied from YouTube's "Show transcript" panel ("[m:ss] text" lines) into
+// Turns a transcript copied from YouTube's "Show transcript" panel ("[m:ss] text" or "[hh:mm:ss] text" lines) into
 // transcripts/raw/<video>.json, the same shape scripts/fetch_transcripts.mjs writes, and registers
 // the video in transcripts/videos.json. Video id, title and length come from docs/data/recordings.json.
-// The panel does not say whether captions are human-made, so the kind is 'pasted' and talks.mjs segments it with the model.
-// Usage: node scripts/import_transcript.mjs <session> <pasted.txt>
+// The panel does not say whether captions are human-made, so the kind defaults to 'pasted' and talks.mjs
+// segments it with the model. Pass --kind manual only when the source says the captions are human-made.
+// Usage: node scripts/import_transcript.mjs <session> <pasted.txt> [--kind pasted|manual]
 import { readFile, writeFile } from 'node:fs/promises';
+import { parseArgs } from 'node:util';
 
-const [session, file] = process.argv.slice(2);
-if (!session || !file) {
-  console.error('usage: node scripts/import_transcript.mjs <session> <pasted.txt>');
+const { values: opts, positionals: [session, file] } = parseArgs({ allowPositionals: true, options: { kind: { type: 'string', default: 'pasted' } } });
+if (!session || !file || !['pasted', 'manual'].includes(opts.kind)) {
+  console.error('usage: node scripts/import_transcript.mjs <session> <pasted.txt> [--kind pasted|manual]');
   process.exit(2);
 }
 
@@ -34,7 +36,7 @@ const events = lines.map((l, i) => {
   return { tStartMs: l.ms, dDurationMs: end - l.ms, segs: words.map((w, k) => ({ utf8: k ? ` ${w}` : w, tOffsetMs: Math.round(k * step) })) };
 });
 
-const raw = { video: rec.video, title: rec.title, channel: 'AWS Events', duration: rec.duration, uploadDate: null, captionKind: 'pasted', captionLang: 'en', source: 'pasted', events };
+const raw = { video: rec.video, title: rec.title, channel: 'AWS Events', duration: rec.duration, uploadDate: null, captionKind: opts.kind, captionLang: 'en', source: 'pasted', events };
 await writeFile(`transcripts/raw/${rec.video}.json`, `${JSON.stringify(raw)}\n`);
 
 const registry = JSON.parse(await readFile('transcripts/videos.json', 'utf8'));

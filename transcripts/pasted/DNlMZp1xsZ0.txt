@@ -1,0 +1,830 @@
+# Open for Business: OpenAI on AWS
+# URL: https://www.youtube.com/watch?v=DNlMZp1xsZ0
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Good morning and welcome to Las Vegas.
+[00:00:02] Thank you all very much for coming out at,
+[00:00:05] well, it's not that early, but one of the first
+[00:00:07] and earliest sessions of this Monday morning.
+[00:00:10] Manish and I are extremely excited to talk to
+[00:00:12] you today. It's been a very busy year working
+[00:00:15] with OpenAI and bringing these models to market.
+[00:00:18] My name is Nick McCarthy. I'm a senior
+[00:00:20] specialist SA on the go -to-market bedrock team.
+[00:00:23] And joining me today is the man himself, Manish,
+[00:00:26] pretty infamous internally at Amazon, who is the product
+[00:00:30] manager for the OpenAI models on Amazon Bedrock.
+[00:00:33] And over the next 45 minutes to an hour, we're
+[00:00:36] going to talk you through three of our core
+[00:00:40] and key offerings that we've launched this
+[00:00:42] year. So we'll give you a bit of an idea of the
+[00:00:45] landscape of these different three offerings.
+[00:00:47] Focus firstly on the models, the frontier models
+[00:00:51] that we've launched and are continuing to launch.
+[00:00:53] We'll then talk about Codex and ChatGPT work, which
+[00:00:57] you can get through Amazon Bedrock, as well as
+[00:01:03] Bedrock Managed Agents, which is currently in preview
+[00:01:05] and looking to go GA in the next quarter or two,
+[00:01:09] where Manish will go into a lot more detail on. And
+[00:01:12] then towards the end, we'll sort of talk about what
+[00:01:15] the next steps might look like for you guys and
+[00:01:17] conversations you might have with your customers around what
+[00:01:20] service or feature is best for your customer and how
+[00:01:24] to go about provisioning it through Amazon Bedrock.
+[00:01:28] So just starting off with a bird's eye
+[00:01:30] view of what we currently offer today,
+[00:01:32] there's the model APIs, all the frontier models we spoke
+[00:01:35] about. And this is also, we also include and are
+[00:01:38] still serving a lot of the older models. I say older, 5
+[00:01:42] .6 came out in the middle of this year, but very quickly
+[00:01:46] as the Gen AI landscape is moving extremely quickly,
+[00:01:49] a lot of these frontier models become outdated and almost
+[00:01:53] amusingly not very good versus some of the latest.
+[00:01:57] Of course, we've got ChatGPT Codex and
+[00:02:01] Work. Codex is more for your developers.
+[00:02:04] It's a agentic coding tool really that not only is
+[00:02:08] just for helping your engineers and developers push to
+[00:02:11] production and ship code a lot quicker, but there's
+[00:02:14] also the work element, the ChatGPT work which is more
+[00:02:18] for knowledge workers which is now very easily toggleable
+[00:02:21] within the uh the application itself and then of
+[00:02:24] course we've got managed agents and really this is a
+[00:02:27] managed open ai harness the codex harness running within
+[00:02:30] amazon bedrock and all you need to bring is some
+[00:02:34] instructions choose your tools that you might work with
+[00:02:37] of course the model you want to run with and an
+[00:02:39] execution environment and very quickly you've got spun up
+[00:02:42] a multi-agent system that can achieve work for you.
+[00:02:47] But let's maybe dive in first to what I find
+[00:02:50] to be one of the most exciting launches this
+[00:02:52] year, and these are the OpenAI Frontier Models.
+[00:02:56] Many of them generally available, and OpenAI and AWS
+[00:03:01] have very much agreed that as new models are launched,
+[00:03:06] or OpenAI launches models first party, they'll work
+[00:03:09] very efficiently and as quickly as possible to bring
+[00:03:12] them to bedrock as well so just talking through some
+[00:03:15] of the key capabilities that you get through amazon
+[00:03:17] bedrock so frontier model access with native capabilities
+[00:03:21] so all of them are accessible through bedrock with
+[00:03:24] the openai sdk our reliable infrastructure that's
+[00:03:28] used by thousands of customers worldwide and the high
+[00:03:31] performance of our inferencing engine that offers the
+[00:03:34] models through both bedrock runtime endpoints and
+[00:03:37] bedrock mantle though importantly we're advising a lot
+[00:03:40] of customers use the Bedrock runtime environment,
+[00:03:42] which has stateful routing and durable request storage.
+[00:03:46] We also have the agentic capabilities
+[00:03:49] at scale through Bedrock. We,
+[00:03:51] through both Bedrock managed agents and our agent
+[00:03:54] core offering, offer production ready agents.
+[00:03:57] And the Bedrock inferencing engine is zero operator
+[00:04:01] access by design, which means security is built
+[00:04:04] in from day zero neither open ai or aws can access
+[00:04:08] the data that's running through bedrock we'll come
+[00:04:11] on to a further point on that later whereby for
+[00:04:14] certain models specifically the cyber models as
+[00:04:17] cyber six the data that's flowing through it is
+[00:04:22] automatically classified by abuse detectors and for 30
+[00:04:27] days at least held we're not able to access it
+[00:04:31] but it is held in an s3 account that you own such
+[00:04:34] that if we need to act on it in the future, we can.
+[00:04:44] Just quickly looking at three things that a lot
+[00:04:47] of our customers are extremely focused on and
+[00:04:51] sort of always ask us questions on whenever we're
+[00:04:54] talking about the models. One is the quality,
+[00:04:57] you know, does the titles complete correctly? How long
+[00:05:00] does it take? And what is the total cost? And there's
+[00:05:05] no one size fits all model you know you really need
+[00:05:08] to look at if it's an agentic an agentic application
+[00:05:13] using the best frontier model isn't necessarily the
+[00:05:16] most cost effective way of moving forward there might
+[00:05:19] be a lot of turns that take place and you can probably
+[00:05:23] find a slightly smaller model two important feeders
+[00:05:28] I want to talk or talk through one is 6.1 terra which
+[00:05:31] is probably one of the most balanced and cost-effective
+[00:05:34] models, which is 50% lower token prices versus sole.
+[00:05:38] And a very nice feature that we've seen a lot of
+[00:05:41] customers with a lot of interest in is ultra-fast, which
+[00:05:44] is a premium speed for all of our supported models.
+[00:05:50] So what does a typical application or a GenAI
+[00:05:54] application look like when running the OpenAI models
+[00:05:56] through Bedrock Runtime? You've got your application,
+[00:05:59] which has got the OpenAI SDK, you're then routing
+[00:06:02] through Bedrock Runtime, which supports these OpenAI
+[00:06:06] models. We support a number of different APIs,
+[00:06:09] the responses, chat completions, and Converse, as
+[00:06:13] well as a number of important features that really
+[00:06:15] now are just sort of mandatory or are so essential to
+[00:06:20] modern-day GenAI applications, such as structured
+[00:06:22] outputs. If you want JSON outputted, for example,
+[00:06:25] prompt caching to get a discount on your input to
+[00:06:28] tokens and reasoning summaries as well. All of these depend
+[00:06:32] a little bit on the model and the API, but there's
+[00:06:35] good coverage across all models with these features.
+[00:06:41] And just looking at some of the enterprise data
+[00:06:44] controls that we have, across all of our AWS
+[00:06:49] services, we have access. AWS identity is baked
+[00:06:53] in across all of them your connectivity if
+[00:06:56] you're already running aws workloads is the same
+[00:06:59] and as I've spoken about we have zero attention
+[00:07:02] zero data retention eligibility whereby if
+[00:07:05] you would like none of your data to be retained
+[00:07:08] you can request this through your account team
+[00:07:11] you have logging and auditing through cloud trail
+[00:07:17] we won't be able to talk through this slide in detail
+[00:07:20] um as it's an upcoming launch but let's quickly
+[00:07:25] dive into some defensive cyber on amazon bedrock
+[00:07:27] we spoke about the frontier models such as six the
+[00:07:30] six models but let's go through defensive cyber so
+[00:07:37] both the US and to some extent Chinese frontier labs
+[00:07:43] have increasingly strong cyber capabilities that
+[00:07:47] they're releasing. There's trusted access programs
+[00:07:50] such as the trusted access program for OpenAI that's
+[00:07:54] OpenAI working with a number of large institutions to
+[00:07:58] sort of lock down critical infrastructure open source
+[00:08:01] infrastructure and there are other third model
+[00:08:04] providers doing the same thing and that's really because
+[00:08:07] open weight defensive cyber capabilities or even
+[00:08:10] offensive cyber capabilities are also steadily
+[00:08:13] increasing there is still a delta important importantly
+[00:08:18] and it's crucial that we throughout try and continue
+[00:08:22] or implement a continuous defense against this.
+[00:08:25] But the defender's capabilities must match the
+[00:08:30] frontier to ensure that the sort of bad actors
+[00:08:33] out there in the world are not able to keep
+[00:08:36] up and that we're able to lock down not just
+[00:08:38] public and open source infrastructure, but your
+[00:08:41] own customers' data and infrastructure too.
+[00:08:45] Which brings us to talking about two of the
+[00:08:49] sort of model families, if you like, or the
+[00:08:52] two different programs that we have for cyber.
+[00:08:56] The first is Daybreak Blue and this is both GPT
+[00:09:00] 5.6 Sol and Astra which is defensive AI for
+[00:09:04] security operations. So really this is for identifying
+[00:09:09] in your code base where there might be some
+[00:09:12] patches that are required, triage detection and
+[00:09:15] you can run deep scans across your repos using
+[00:09:19] these models under the Daybreak Blue program.
+[00:09:22] What is the difference between Daybreak Blue and
+[00:09:24] Red? They both require different levels of access
+[00:09:27] permissions, if you like, which I'll come on to in the
+[00:09:29] next slide, which you will have to speak to both
+[00:09:34] your AWS account manager that will then get approved
+[00:09:36] by OpenAI before being accepted or deployed into
+[00:09:41] your account. And then we also have Daybreak Red,
+[00:09:43] which is the more offensive cyber models such as 5.6
+[00:09:47] cyber and soon to be very released and manish can
+[00:09:50] talk about this gbt6 cyber and the access requirements
+[00:09:53] for them both differ blue is more defensive and
+[00:09:58] previously this isn't so much the case with the latest
+[00:10:00] models but previously there were just fewer
+[00:10:03] refusals on the model for 5.6 soul uh in that if you
+[00:10:08] asked it to run a scan or for um you to be basically
+[00:10:13] leveraging or using its defensive capabilities
+[00:10:15] in previous instances it would have
+[00:10:17] denied it but with 5.6 salt it didn't.
+[00:10:20] And then we have Daybreak Red which as I said
+[00:10:23] is the more offensive and enrollment in this
+[00:10:25] program is a little bit more challenging.
+[00:10:28] Approval for Blue does not mean approval for Red.
+[00:10:39] Just taking a pause here for you to look at these
+[00:10:43] slides but again we have the Daybreak Blue and Red they
+[00:10:46] almost are interchangeable with the models but
+[00:10:48] they are I think most importantly, just the access
+[00:10:50] tiers. And the model slugs that are hosted on AWS will
+[00:10:55] differ and constantly update. But this
+[00:10:57] slide really separates the three different
+[00:10:58] tiers. We've got the tiers at the top,
+[00:11:01] where the models sit, the tools in which you can use
+[00:11:05] to access them. So the harness itself, the codex
+[00:11:08] harness, the codex security plugin, which like any codex
+[00:11:12] plugin is just something that you can install and
+[00:11:15] interact with by, let's say, invoking the at and codec
+[00:11:19] security command and run scans on all of your repos.
+[00:11:25] And really the way in which the codec plugin
+[00:11:27] works is just, it's something like, and
+[00:11:30] I'm sure it will continue to grow, 21
+[00:11:32] skills that codecs can leverage at runtime.
+[00:11:36] And depending on the request that you put in,
+[00:11:38] so you might say, hey, please create a fix
+[00:11:41] for this bit of code. And then there might be
+[00:11:43] a, you know, write the fix and verify the fix.
+[00:11:47] two different skills that are implemented.
+[00:11:50] We also have the Codex Security CLI and the SDK,
+[00:11:54] which as you can imagine, you can then start to
+[00:11:57] incorporate into your continuous integration pipelines.
+[00:12:00] It's sort of a headless offering that allows you
+[00:12:05] or your code pipelines to invoke it rather than
+[00:12:08] there being a human in a UI or an app that's directly
+[00:12:12] working with it. And that sort of And he brings
+[00:12:14] me on to the two interfaces, the Codex UI, which
+[00:12:16] I'm sure many of you are either now aware of or
+[00:12:19] using, hopefully using. I think it's brilliant. Or
+[00:12:22] the IDEs whereby you have a Codex on a side panel.
+[00:12:28] And just to drive home what these two offerings are
+[00:12:31] one more time, we've got 5.6 SOL and more recently
+[00:12:34] 5.6 Astra coming from your most defensive
+[00:12:38] cybersecurity work. A lot of the use cases listed there.
+[00:12:43] And then we've got Daybreak Red, as I said, which
+[00:12:45] is for more penetration testing, red teams, whereby
+[00:12:49] you're given access upon approval from OpenAI.
+[00:12:52] And indeed, I believe the U.S. government for
+[00:12:55] some of the most serious use cases where you are
+[00:12:58] allowed to, in very controlled environments,
+[00:13:01] recreate attacks on your systems. It's really
+[00:13:06] checking to see the exploit chain that
+[00:13:09] an attacker or a cyber attacker could go down
+[00:13:12] and validate that it's there, as it were.
+[00:13:17] We are advising most customers
+[00:13:20] just start off with Daybreak Blue.
+[00:13:22] It's far more suitable for a lot of day-to-day
+[00:13:25] cyber purposes and locking down your infrastructure.
+[00:13:30] and just looking at some of the more recent performances
+[00:13:33] of the cyber models we as I said are going to be
+[00:13:36] launching six cyber uh later this week and as we can see
+[00:13:42] at least on exploit gym we've got near parity and here
+[00:13:45] are some of the statistics for 5.6 on amazon bedrock
+[00:13:51] but how are customers currently using daybreak today
+[00:13:55] I wanted to talk through some of this because we're
+[00:13:57] running a lot of discovery workshops. This is at
+[00:14:00] a really crucial time whereby AI capabilities are,
+[00:14:05] well, I mean, not only, I believe, are we
+[00:14:08] nearing recursive self -improvement, but the
+[00:14:10] rate at which these models are being released
+[00:14:12] and to some extent distilled by bad actors,
+[00:14:16] the cyber capabilities are becoming astounding
+[00:14:20] to the point where it's becoming difficult to
+[00:14:22] keep up. But it's not too difficult to keep
+[00:14:25] up, I believe, if you and your customers work
+[00:14:27] with AWS and even other cloud providers to lock
+[00:14:32] down critical infrastructure and your code.
+[00:14:35] But sort of scaling it back as an initial
+[00:14:37] step, what do we sort of propose as a first
+[00:14:39] step is scan your critical repositories.
+[00:14:41] You can do this via the desktop app or the CLI,
+[00:14:44] and you can run a sort of surface-level scan.
+[00:14:48] You could ask Codex and the security plug
+[00:14:50] -in to run just an initial scan in your repository,
+[00:14:53] And it will take, depending on the size,
+[00:14:55] take a couple of hours. And I think some of the largest
+[00:14:59] open source repos have taken days and has been quite
+[00:15:03] expensive. Or you can run a deep scan, which in fact
+[00:15:06] is just multiple parallel scans taking place at the
+[00:15:10] same time and the results being merged back together.
+[00:15:15] But let's say you scan your critical repository
+[00:15:17] and you come across some vulnerabilities.
+[00:15:19] You come, not so much some bugs, but something
+[00:15:21] that a bad actor could exploit. You can then
+[00:15:24] go ahead and use codecs immediately within that
+[00:15:26] chat window to go ahead and patch that
+[00:15:28] vulnerability and then test for downstream changes.
+[00:15:32] Repos are never simple and there's lots of dependencies
+[00:15:35] and external packages that your repo might depend
+[00:15:38] on. And I think this is one of the ways in which
+[00:15:42] we're seeing cyber attacks be sort of the most
+[00:15:45] widespread, as it were, whereby an NPM package or a
+[00:15:49] certain external dependency has become exploited or
+[00:15:52] someone's found a vulnerability in there which therefore
+[00:15:56] makes your code vulnerable as well. So you can go
+[00:15:59] ahead and audit all of your dependencies and as I
+[00:16:02] mentioned earlier embed it into your software development
+[00:16:04] lifecycle whereby not only are you running a
+[00:16:07] scan on the code before you just release it so sorry
+[00:16:10] when you first generate it but then someone might go
+[00:16:13] ahead and review it in a pull request but even then
+[00:16:16] there can be a final gate that prevents your code
+[00:16:19] from going to production which is the codex plugin
+[00:16:22] or some codex security scan scanning over that code
+[00:16:28] now moving on to openai chat gpt work and codex on
+[00:16:33] amazon bedrock this has been a really exciting space to
+[00:16:37] work in this year I think towards the let's say this time
+[00:16:41] last year there was one or two maybe three games in
+[00:16:45] town when it came to agentic coding tools and it was
+[00:16:49] really exciting when open ai released codex and I've
+[00:16:52] been using this all year for all manner of work and I know
+[00:16:56] I've been working with a few open ai folks who have
+[00:16:59] of course you get dots on your personal chat gpt account
+[00:17:04] it's yet to come to bedrock but these open ai employees
+[00:17:07] using codex almost as a digital twin or an extension
+[00:17:11] of themselves where it knows them so well and all
+[00:17:14] the work that they do and all the meetings they have and
+[00:17:19] emails that they're sending to people that they're
+[00:17:22] able to just retrieve information so easily making day
+[00:17:26] -to-day life extremely easy but it's I think it's got an
+[00:17:31] unbelievably slick and nice UI and it's been a pleasure
+[00:17:33] to work with so I think if you haven't yet given it
+[00:17:36] a go, I'd highly advise. But the way in which we build
+[00:17:40] software and ship software has changed dramatically.
+[00:17:44] I mean, historically, what would take maybe two or
+[00:17:49] three or four weeks of work across a number of different
+[00:17:52] engineers where you're prioritizing the work you want
+[00:17:56] to do, you're defining the system design and the
+[00:17:59] architecture, go ahead and building it ensuring there's
+[00:18:02] test coverage getting different people to review and
+[00:18:05] then documenting it in a readme I mean gone are the days
+[00:18:09] where you would type out a readme from scratch right
+[00:18:13] which to some extent it's a shame because I think
+[00:18:16] it's it requires a lot of people to really understand
+[00:18:19] their code before they write their readme and then
+[00:18:21] deploy it all of this has been compressed massively
+[00:18:24] down through the likes of codex and other third-party
+[00:18:29] agentic coding tools which I think is for the
+[00:18:32] better it has removed the need for a lot of the grunt
+[00:18:36] work and freed up I think a lot of time for engineers
+[00:18:39] to do more of the strategic thinking uh that and
+[00:18:43] the higher level thinking that a lot of people enjoy
+[00:18:48] but we've got two broad workflows or two key ways
+[00:18:52] in which you can use codecs one is the chat gpt work
+[00:18:56] which as I think I said at the beginning is for
+[00:18:58] knowledge workers those who who don't code but they
+[00:19:02] want a powerpoint spun up or they want some meeting
+[00:19:06] notes summarized I mean you you I think we all
+[00:19:09] now know the the endless list of use cases that can
+[00:19:12] work or you can just briefly toggle and make use
+[00:19:15] of codecs in the ways that we've described and both
+[00:19:19] of these gpt code and work all benefit from all
+[00:19:24] the features of Amazon Bedrock and AWS I've been
+[00:19:27] speaking about. You've got unified billing across
+[00:19:30] all of your services. There's zero operator access.
+[00:19:34] All of the Bedrock IAM enterprise
+[00:19:36] controls with IAM encryption.
+[00:19:38] And you don't pay per seat in ChatGPT
+[00:19:42] codecs and work, but pay per token, as is
+[00:19:45] the case. So no per developer commitments.
+[00:19:50] just taking a brief look at again this sort of interaction
+[00:19:54] or the broad view of what the you know application
+[00:19:58] would look like with codex you've got the codex
+[00:20:00] harness where you'll be working in a given repository but
+[00:20:03] with work it could be a file system you can if you'd
+[00:20:06] like give it an access to entire into your entire laptop
+[00:20:08] we don't advise this and it's best to have in a given
+[00:20:12] repository a .agents .markdown file that has repo
+[00:20:17] conventions, the styling that you want, so that when you
+[00:20:23] launch a task or a session or even a multi-agent swarm,
+[00:20:26] it has all the context it needs to work, and it will
+[00:20:29] retrieve that file at runtime. Various different tools,
+[00:20:32] you can go ahead and create your own and even connect
+[00:20:35] to external or even locally run MCP tools as well.
+[00:20:40] But Codex has a number of read and write tools that
+[00:20:44] make it very easy and seamless for it to operate
+[00:20:46] on your local machine and within your code base.
+[00:20:49] And again, it's not just the desktop app. We have
+[00:20:53] IDE extensions in VS Code or any of JetBrains' products,
+[00:20:57] as well as the SDK itself. All of this running
+[00:21:02] through Amazon Bedrock Runtime Environment inference.
+[00:21:08] And I think I sort of spoke to this a little
+[00:21:11] bit in some of my previous slides, but
+[00:21:13] just what a current request looks like when
+[00:21:16] using Codex. What I want to stress is that
+[00:21:19] the useful output of Codex really is something that
+[00:21:23] the team can assess. It might be a diff, it might
+[00:21:25] even be a pull request. There's very nice integrations
+[00:21:28] with GitHub that allow Codex to go from hey codex
+[00:21:32] please go ahead and fix this bug or go ahead and check
+[00:21:36] the comments that someone has made on my pull
+[00:21:38] request and provide me a plan of how we're going to go
+[00:21:42] out and fix it you can converse with it or you can
+[00:21:44] just do it in a one-shot prompt on a one-shot attempt
+[00:21:47] and then it will submit or address that PR comment
+[00:21:54] and talking through some of the more important
+[00:21:56] features of at least the engineering side of things.
+[00:22:00] So we have our agents.md file. This, as I said, is
+[00:22:03] just a markdown file that really is to steer or
+[00:22:06] guide codecs upon landing in a particular repository.
+[00:22:11] You can go ahead in a new repository and run
+[00:22:14] sort of forward slash initialize or init, and it
+[00:22:17] will develop or create this agents.md file for you.
+[00:22:22] We've got skills, which really are just instructions
+[00:22:26] in markdown files for Codex. So if you are finding
+[00:22:30] that you've got a task that is quite repetitive or you
+[00:22:35] can tell that Codex is having to repeatedly do, you
+[00:22:38] can go ahead and just mark down almost programmatically
+[00:22:42] a set of instructions or advice or point it to other
+[00:22:47] files that it might need to use. You might say, hey,
+[00:22:50] when you produce images for me, please produce them
+[00:22:52] in .png. Make sure that you don't uh download this
+[00:22:56] dependency the list goes on it's really just these are
+[00:23:00] predominantly text native models they're large language
+[00:23:04] models and so any amount of information you want
+[00:23:07] to provide it in text is is totally fair game and of
+[00:23:11] course very helpful and then we've got our mcps or
+[00:23:14] even local plugins that you can go ahead and create
+[00:23:16] yourself and this is actually one of my favorite parts
+[00:23:19] of codex you can go ahead and create your own plugin
+[00:23:22] and publish it to the open AI marketplace for other
+[00:23:24] people to use and if you work closely with them you can
+[00:23:28] maybe get it published so that it's you know on the
+[00:23:31] landing page it's served up and shown to lots of
+[00:23:34] different users and I really like this for just combining
+[00:23:37] a number of different skills into a plugin to make
+[00:23:40] a workflow extremely easy and fast and you would go
+[00:23:44] ahead and invoke it by saying at and then for example
+[00:23:48] I created a plugin called Bedrock Bench which would
+[00:23:51] go ahead and for an external benchmark or an internal
+[00:23:56] benchmark with data I have run a number of different
+[00:23:59] tests or load testing across different models in the
+[00:24:03] codex harness to check for latency cost and really
+[00:24:07] just like the quality of all of them so that I could
+[00:24:10] then go to customers and say hey you're wondering about
+[00:24:12] what model to use for this particular task in Codex,
+[00:24:16] go ahead and use this plugin that I created. You can
+[00:24:19] bring your own data, you can create synthetic data,
+[00:24:22] and within 10 minutes, they've got visuals
+[00:24:25] that are being embedded or shown in
+[00:24:29] the Codex window, which I really like.
+[00:24:35] I won't spend too much longer on this before I
+[00:24:37] hand over to Manish to talk about Bedrock Managed
+[00:24:39] Agents, But again, just looking at four key
+[00:24:42] pillars of an enterprise rollout. One is the access,
+[00:24:45] having the correct identity and model permissions
+[00:24:47] in place. This isn't something that's offered
+[00:24:49] natively through the Codex console or the UI.
+[00:24:54] For all of the model logs,
+[00:24:58] OpenTelemetry is enabled and it runs
+[00:25:00] through CloudWatch for getting insights.
+[00:25:02] And I'd like to stress that with all of this,
+[00:25:06] they're fun tools to play around with. But
+[00:25:08] ultimately, all of our customers are
+[00:25:10] interested in either something of cutting costs,
+[00:25:14] improving the latency, but most importantly, getting
+[00:25:18] an outcome or piece of work that is of quality
+[00:25:20] that they can work with. They don't want to produce
+[00:25:23] AI slot. They want something that you can review and
+[00:25:25] not increase, let's say, developers' review time
+[00:25:29] such that they could have just developed it themselves
+[00:25:31] and that they're not getting sort of cognitive
+[00:25:34] or mental overload of having to review all the bits
+[00:25:37] of code. So it's a final key takeaway I wanted to
+[00:25:41] stress. But now I'll hand over to Manish to talk
+[00:25:43] through Bedrock Managed Agents. Thank you very much.
+[00:25:47] That to go forward.
+[00:25:55] Thanks, Nick.
+[00:25:57] Hope everybody is having a great
+[00:25:59] start to the reInvent. I'm Manish.
+[00:26:01] I'm a product manager in Amazon Bedrock on OpenAI
+[00:26:06] portfolio of products, including Bedrock Managed
+[00:26:09] Agents that I'm super excited to talk about today.
+[00:26:13] I would just go on a limb and say the product
+[00:26:16] is currently available in public preview.
+[00:26:19] You, as a customer, don't need to sign up, get access
+[00:26:22] or anything. So I would really, really appreciate
+[00:26:26] if Bedrock Managed Agents is something that
+[00:26:28] excites you to take it for a spin within your AWS
+[00:26:32] environment for the use case that you would want. And
+[00:26:35] we would really, really love to hear your feedback,
+[00:26:38] both us and OpenAI, because it's something
+[00:26:41] that we are developing jointly. And we
+[00:26:43] really want to make sure that the product we
+[00:26:45] are building here meets your requirements.
+[00:26:48] I'm here to tell you why.
+[00:26:51] So just going back into a bit of a history,
+[00:27:00] why we believe or why AWS and OpenAI both
+[00:27:04] jointly believe that cloud agents or managed agents
+[00:27:08] are going to be the future of frontier AI.
+[00:27:11] So two years ago or three years
+[00:27:13] ago, the LLM revolution started.
+[00:27:16] It caught the world by surprise. Like LLMs
+[00:27:20] were great for the chatbot use case. You
+[00:27:23] could ask it questions. It would respond in
+[00:27:25] natural language just like a human would do.
+[00:27:29] and it ended up unlocking a lot of use cases for the
+[00:27:33] enterprises that you couldn't think of otherwise.
+[00:27:36] But over a period of time, most LLM interactions were
+[00:27:41] basically like you're talking to an intelligence
+[00:27:44] kind of confined in a box, able to answer your questions,
+[00:27:48] but not able to take actions in the real world.
+[00:27:51] So as an example,
+[00:27:55] all large language models, like if you ask it to
+[00:27:59] generate the Fibonacci sequence as an example,
+[00:28:03] they are not great at generating the Fibonacci
+[00:28:07] sequence or doing the math themselves.
+[00:28:09] But they are great at generating code
+[00:28:12] that can very deterministically generate
+[00:28:14] the Fibonacci sequence on your behalf.
+[00:28:17] So the way we expanded the capabilities of
+[00:28:21] the LLMs is basically ended up creating this
+[00:28:27] environment or a compute environment which
+[00:28:31] had the right SDK or the plugins baked in so
+[00:28:35] that that code could actually get executed.
+[00:28:38] The Fibonacci sequence gets generated and it gets fed
+[00:28:41] into the model. The missing link in all of this was
+[00:28:46] essentially what the Frontier Labs called the harness.
+[00:28:50] The harness is kind of the translation layer
+[00:28:54] or the limbic system for the model, which
+[00:28:57] actually takes the intelligence and translates
+[00:29:00] it into real world actions or vice versa.
+[00:29:02] So at a very, very high level, if you were to
+[00:29:05] ask me what Bedrock Managed Agency powered by
+[00:29:09] OpenAI is, I would say it is the frontier models
+[00:29:13] from OpenAI and the managed and the OpenAI
+[00:29:17] harness or the codex harness, as they call it,
+[00:29:20] hosted in the cloud on behalf of you as a customer
+[00:29:24] so that you don't have to manage the installation,
+[00:29:29] the security, the guardrails, as
+[00:29:31] well as all the session activities.
+[00:29:33] So in this slide, you can actually see that
+[00:29:36] Amazon Bedrock is the underlying layer. You have
+[00:29:39] the latest OpenAI models that are providing
+[00:29:43] the intelligence to the Bedrock managed agents.
+[00:29:46] we have this concept of environment and you can think
+[00:29:49] of the environment as it's just compute memory and
+[00:29:53] storage that allows the agent to do productive work.
+[00:29:57] And because this is an AWS native offering we provide
+[00:30:02] agent core as a default compute environment if you
+[00:30:06] as a customer are not opinionated about it. But if you
+[00:30:11] look at the entirety of the compute portfolio of AWS
+[00:30:15] that we have built over the last 20 years or so, you
+[00:30:21] can also bring your own compute and integrate it with
+[00:30:23] the Bedrock Managed Agents. The idea there is that
+[00:30:27] most of our customers are already running large-scale
+[00:30:31] production stacks and applications, which touches upon
+[00:30:34] multiple compute options that we have today on AWS.
+[00:30:38] And if you want to take your AI journey to the
+[00:30:42] next level, you want it to be able to operate
+[00:30:46] or the agent platform or the agents that you deploy
+[00:30:51] to be able to act on your production environment,
+[00:30:54] you need to bring the agents to your production
+[00:30:57] environment and not the other way around.
+[00:30:59] So agent code runtime comes out of the box
+[00:31:02] default, but you can also bring an EC2 instance,
+[00:31:08] a Firecracker VM, a Fargate task, an EKS,
+[00:31:12] node, or any of the other compute
+[00:31:15] parameters on AWS that you are used to.
+[00:31:18] And at the end of the day, you actually install
+[00:31:22] what we like to call the Codex exec server
+[00:31:26] on that environment.
+[00:31:29] It talks back to the managed harness that is
+[00:31:33] hosted and it registers. and that allows your
+[00:31:37] managed agent to be able to take all the actions
+[00:31:42] that you want the agent to take within the
+[00:31:45] production environment that you already have with
+[00:31:47] the guardrail and the security that you as a
+[00:31:51] customer expect or really, really worry about and
+[00:31:55] are paranoid about for any agent that operates
+[00:31:59] in the cloud in your production environment.
+[00:32:04] So this is just a summary of
+[00:32:06] what we talked about earlier.
+[00:32:08] The model is the reasoning. The
+[00:32:10] harness is its limbic system.
+[00:32:12] And one of the reasons why we are super, super leaning
+[00:32:18] in on bedrock managed agents is unlike the traditional
+[00:32:22] harnesses that you see that are trained on models,
+[00:32:27] for the OpenAI harness and the OpenAI model, both of
+[00:32:32] them are trained on each other. so eventually the
+[00:32:35] output or like the quality of the agent actions tends
+[00:32:39] to be overall much better than if you were to take
+[00:32:43] a generic harness and couple it with the frontier
+[00:32:47] open ai models the analogy that I like to give to
+[00:32:51] everybody is like I have a two -year-old he's just learning
+[00:32:56] to write and scribble I think it's going to take
+[00:32:59] him a long time before he can create something
+[00:33:03] productive. But if any of you have seen a kid kind of grow
+[00:33:08] and kind of struggle with a bunch of activities,
+[00:33:11] you can see both the limbic system as well as the
+[00:33:14] brain are trying to figure out the coordination together.
+[00:33:17] And they're growing and evolving. And over a period
+[00:33:20] of time, you see them getting better and better.
+[00:33:23] The model and the harness deeply coupled and
+[00:33:26] each getting trained and learning about
+[00:33:31] the other over a period of time is just the
+[00:33:34] evolution works in very, very similar ways.
+[00:33:37] So, like right now, Bedrock Managed
+[00:33:43] Agents is currently in public preview.
+[00:33:46] You can, it is, from your
+[00:33:50] customer experience perspective,
+[00:33:52] all you need to do is basically,
+[00:33:54] you have an application, you define an
+[00:33:58] agent, you register that agent, You give that
+[00:34:01] agent a task, and at the end of the day,
+[00:34:05] the task, the hosted harness or bedrock managed agent
+[00:34:10] figures out how to use reasoning, how to use tool use,
+[00:34:14] how to orchestrate multi -turn sessions, including sub
+[00:34:18] -agents and so on if it needs to spawn them, and it will
+[00:34:22] get back to you with the results and the follow-ups.
+[00:34:24] And because it's a managed service, The managed
+[00:34:28] service takes care of the session orchestration
+[00:34:32] or sub-agent spawning or session history,
+[00:34:38] the retry mechanisms, the errors,
+[00:34:41] the observability, and so on.
+[00:34:43] Those are all the things that we take
+[00:34:46] the undifferentiated heavy lifting that we take,
+[00:34:49] assume, on our side so you as a customer can just focus
+[00:34:53] on just defining the building, your business logic,
+[00:34:58] testing things out, and then just going
+[00:35:01] ahead and deploying it in production in
+[00:35:03] a way that makes the most sense to you.
+[00:35:08] We talked about this.
+[00:35:12] Here's the contractor analogy
+[00:35:14] that can help you understand BMA.
+[00:35:19] BMA, at the end of the day, is providing
+[00:35:21] a set of primitives or the APIs.
+[00:35:23] It's built on OpenAI's agent's API.
+[00:35:30] And one of the ways we want
+[00:35:33] the customers to consume is
+[00:35:35] we expose the agent's API, which is
+[00:35:38] that parity with OpenAI first party.
+[00:35:42] or the OpenAI platform and you build
+[00:35:45] your application on top of BMA.
+[00:35:49] So a simple way for you to think about
+[00:35:52] this is say you have an application.
+[00:35:55] Let's say it's a customer support application.
+[00:35:57] And when you are defining the application,
+[00:36:01] you just need to be able to define
+[00:36:04] what is the job that you... Let's
+[00:36:07] just take the contractor analogy.
+[00:36:09] The contractor, in this case, your application
+[00:36:12] is the client, which is defining what
+[00:36:14] is the job and what are all the reviews
+[00:36:18] that the client actually needs to do to be
+[00:36:20] able to check off that the work is successful.
+[00:36:24] The harness is generally the contractor, the one
+[00:36:28] who liaisons with the client and figures out what
+[00:36:31] the requirements are and what it needs to do.
+[00:36:33] Then the execution environment is basically the
+[00:36:37] contractor actually either going and figuring
+[00:36:40] out the tools and the environment or the site to
+[00:36:44] do the job or in some cases it will hire
+[00:36:49] subcontractors or experts on their side to do the job.
+[00:36:53] Overall, not going too much into the analogy, but
+[00:36:56] the principle is that as long as it is clear for you
+[00:37:01] what you want the application to do, what the exit
+[00:37:05] criteria or what defines success is like, you can
+[00:37:08] use your application and integrate it very, very
+[00:37:11] easily with bedrock managed agents and define your
+[00:37:17] business logic in a way that makes more sense to you.
+[00:37:21] And bedrock managed agents can take care of the rest
+[00:37:25] of the plumbing or the whole coordination so that you
+[00:37:30] as a customer don't need to get into the nitty-gritties
+[00:37:33] of what an agent orchestration layer looks like.
+[00:37:39] It's currently in preview.
+[00:37:41] You have a client in an execution environment.
+[00:37:46] On our side, we manage the session
+[00:37:48] history and the session state.
+[00:37:50] And an important point about Bedrock Managed Agents
+[00:37:53] is that inference happens on Bedrock with OpenAI
+[00:37:58] models the same way if you were using responses
+[00:38:01] or chart completions API and calling the models
+[00:38:05] directly. And the reason it's important is if you
+[00:38:08] already have a bunch of governance and administrative
+[00:38:13] policies around or cost control measures around,
+[00:38:17] these models can only be invoked by these
+[00:38:20] IAM principles or you have SCPs that are denying
+[00:38:24] certain organizations or roles from
+[00:38:28] accessing the models, then BMA, because it's an
+[00:38:32] AWS service that is built on top of Bedrock,
+[00:38:35] honors all of those guardrails, honors all of those
+[00:38:38] governance controls that you have put in place.
+[00:38:40] So you don't need to go and have an extra parallel
+[00:38:45] layer for governance controls just for the
+[00:38:51] intelligence that is powering Bedrock Managed Agents.
+[00:38:56] at the end of the day
+[00:38:59] when we talk about the reasoning and the execution
+[00:39:02] we have the Bedrock the OpenAI harness kind of
+[00:39:08] hosted on AWS on the Bedrock side of things so this
+[00:39:12] is basically showing it's managed by AWS the agent
+[00:39:16] code runtime that Bedrock managed agent spawns
+[00:39:19] on its own is like it is actually a very real
+[00:39:23] compute primitive that you can spawn independently.
+[00:39:26] Again, all the governance controls,
+[00:39:29] all the configurations,
+[00:39:32] all the security that you have put in place
+[00:39:35] if you are already using agent code runtime
+[00:39:37] as a compute layer for your agent tech
+[00:39:40] workflows, that just applies out of the box.
+[00:39:45] We'll just skip this one.
+[00:39:48] So yeah, one of the big questions that we get for
+[00:39:51] a lot of managed agents or cloud agents adoption
+[00:39:57] is how does permission and how does identity and
+[00:40:03] access actually work. So in the case of Bedrock
+[00:40:06] Managed Agents, we have a three-tiered permission
+[00:40:10] system. First of them is basically like a caller.
+[00:40:15] The caller actually, the API caller has permissions
+[00:40:18] to create and access sessions. Think of
+[00:40:22] sessions as one of the instantiations of an agent
+[00:40:27] where you're talking to the agent and submitting
+[00:40:29] a task, telling it what you expect it to do.
+[00:40:32] Then the session role is some...
+[00:40:36] The simplest mental model is a session role
+[00:40:40] is the identity that the agent assumes to be
+[00:40:43] able to do the task that you want it to do.
+[00:40:46] So think of this as the simplest example might be if
+[00:40:52] your agent is running in an EC2 instance and it needs
+[00:40:57] to read or write to an S3 bucket it is the agent is living
+[00:41:02] or the agent's identity is technically within the
+[00:41:05] EC2 environment so it is going to be contacting the
+[00:41:10] instance metadata service getting the credentials that
+[00:41:16] confirm or it confirms that it has the right access
+[00:41:22] permissions to be able to read or write to that S3 bucket.
+[00:41:26] And execution identity at the end of the day
+[00:41:28] basically controls the access from commands and tools.
+[00:41:33] So think about like observability of whether
+[00:41:37] the agent has failed or not. All of
+[00:41:39] those are covered in the execution identity.
+[00:41:44] I get a lot of questions multiple times like is BMA
+[00:41:48] the same as agent core does it replace agent core and
+[00:41:53] so on the simplest answer there is BMA and agent core
+[00:41:59] work together with each other like think of agent core
+[00:42:02] as a set of really powerful primitives or the building
+[00:42:07] blocks that we have provided over a period of time
+[00:42:10] for our customers to be able to build together, build
+[00:42:15] and deploy and manage and scale agents in the cloud.
+[00:42:20] BMA is our close collaboration with OpenAI
+[00:42:24] to bring cloud agents to AWS customers.
+[00:42:28] And BMA, at the end of the day, integrates very,
+[00:42:32] very deeply with agent core so like I mentioned
+[00:42:35] agent core runtime is a default environment today on
+[00:42:40] bma and it integrates with agent core gateway it
+[00:42:45] integrates with agent core memory we do have a roadmap
+[00:42:48] of further integrations depending on what our
+[00:42:51] customers deeply care about and want us to deliver but
+[00:42:55] overall over a longer horizon you can totally expect
+[00:43:00] like similar to how we have EC2 which is a fundamental
+[00:43:05] compute primitive has all the knobs and dials in
+[00:43:08] the world but you also have things like Fargate and
+[00:43:11] Lambda that AWS offers where to a certain extent we
+[00:43:15] provide an ease we assume a lot of management on
+[00:43:18] behalf of the customers so that the customers can just
+[00:43:20] focus on the business logic our thinking with
+[00:43:24] managed agents as a product and agent core is similar
+[00:43:27] where we want to have a managed opinionated offering
+[00:43:30] that builds upon and integrates with the
+[00:43:33] really powerful primitives or the
+[00:43:35] building blocks that we have put together.
+[00:43:43] So just to, that was all we
+[00:43:47] wanted to cover today on BMA.
+[00:43:49] Again, would reiterate, it's in public preview.
+[00:43:52] Please take it for a spin. Let us know what
+[00:43:54] you like. More importantly, what you dislike
+[00:43:57] or what are the things we can make better.
+[00:43:59] But overall, it's been six months, or like around
+[00:44:07] eight months since we announced our partnership with
+[00:44:10] OpenAI and we started working together. And I'm super
+[00:44:14] proud of what the team has accomplished over the
+[00:44:15] last six to eight months to an extent where we now
+[00:44:19] have multiple options for AWS customers if they want
+[00:44:23] to consume the latest and the greatest from OpenAI.
+[00:44:25] So if it is a custom application or agent,
+[00:44:29] you start with the OpenAI models on Bedrock.
+[00:44:32] If you are in software development or you are a product
+[00:44:35] manager that is adjacent to software development,
+[00:44:39] then your day starts with codecs,
+[00:44:42] your night ends with codecs,
+[00:44:44] you just use codecs for
+[00:44:46] everything that you want to do.
+[00:44:48] For knowledge, tasks, and work products,
+[00:44:50] especially if you are an enterprise that
+[00:44:52] wants to roll out the OpenAI's intelligence
+[00:44:56] to all your users, technical or technical
+[00:45:01] adjacent or non -technical aside alike,
+[00:45:04] then chat GPT work is a great option.
+[00:45:07] We talked about bedrock managed agents. We believe
+[00:45:12] cloud agents are going to be the future and we
+[00:45:15] think that bedrock managed agents is a super
+[00:45:18] compelling start to make sure that we are partnering
+[00:45:21] with the customers in that journey. and if for
+[00:45:26] whatever reasons you have very, very sophisticated
+[00:45:29] agent deployment requirements, you need more
+[00:45:32] knobs and dials and you want to make sure that
+[00:45:35] your requirements are super tailor-made to what...
+[00:45:40] The platform you're building is tailor
+[00:45:43] -made to your very specific requirements.
+[00:45:46] BMA integrates with AgentCore to be able
+[00:45:48] to provide you those knobs and dials.
+[00:45:53] So just to summarize, we talked about the
+[00:45:55] OpenAI models, or Nick did a great job in talking
+[00:45:58] about the OpenAI models that we have today.
+[00:46:00] We talked about the codecs and work.
+[00:46:05] It basically just says, or like
+[00:46:08] what we would really recommend is,
+[00:46:10] if you're still on the fence on whether this is
+[00:46:13] the right product for you or not, we always, always
+[00:46:16] recommend just start with a small pilot, with a
+[00:46:19] small team, roll it out to them and get feedback.
+[00:46:23] And for Bedrock Managed
+[00:46:24] Agents, it's in public preview.
+[00:46:26] Again,
+[00:46:27] if you're in doubt about whether the product is the
+[00:46:32] right fit for your business needs or so on, talk to
+[00:46:36] your account manager. More than happy to jump on a
+[00:46:38] call and explore use cases for you. But we always,
+[00:46:41] we believe that at least with Managed Agents, it's
+[00:46:46] not going to be a big bang adoption, so to speak. It
+[00:46:49] is going to be an iterative cycle where the customers
+[00:46:52] are going to just pick a use case, pick a team,
+[00:46:58] deploy it in production or go to production,
+[00:47:02] have an iterative closed loop feedback cycle, see it's
+[00:47:06] working or what are the changes they need to make.
+[00:47:09] And then slowly and steadily and most
+[00:47:11] importantly, safely roll it out for
+[00:47:15] other use cases or for broad adoption.
+[00:47:18] and we are all in with our customers
+[00:47:21] to partner with them on this journey
+[00:47:24] to basically be able to help them all
+[00:47:28] the way through those different stages.
+[00:47:31] That is all. Thank you so much for your time today.
+[00:47:34] Really, really appreciate it.
+[00:47:37] We are going to be,
+[00:47:39] the session is going to end but me and Nick are
+[00:47:42] going to be here on the side if there are any follow
+[00:47:44] -up questions that you have from the talk. Thank
+[00:47:47] you so much. Thanks so much. Really appreciate it.

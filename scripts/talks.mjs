@@ -18,7 +18,7 @@ const MAX_CUE_WORDS = 40;
 const TRANSLATE_BATCH = 80;
 const TRANSLATE_CONTEXT = 4;
 const OVERVIEW_ITEMS = [5, 8];
-const MAX_OVERVIEW_CHARS = 90;
+const MAX_OVERVIEW_HAN = 70;
 const CONCURRENCY = 4;
 const MAX_LAUNCH_SESSIONS = 6;
 const ATTEMPTS = 3;
@@ -372,8 +372,10 @@ function checkOverview(cueCount) {
     if (overview.length < min || overview.length > max) return `${overview.length} takeaways, expected ${min} to ${max}`;
     const bad = overview.find((o) => !(Number.isInteger(o.cue) && o.cue >= 0 && o.cue < cueCount));
     if (bad) return `cue ${bad.cue} out of range`;
-    const long = overview.find((o) => !o.zh.trim() || o.zh.length > MAX_OVERVIEW_CHARS);
-    if (long) return `takeaway at cue ${long.cue} is empty or ${long.zh.length} characters`;
+    // English product names make a takeaway long without making it wordy, so only Chinese characters count.
+    const han = (t) => t.match(/\p{Script=Han}/gu)?.length ?? 0;
+    const long = overview.find((o) => !o.zh.trim() || han(o.zh) > MAX_OVERVIEW_HAN);
+    if (long) return `takeaway at cue ${long.cue} is empty or has ${han(long.zh)} Chinese characters`;
     return null;
   };
 }
@@ -459,7 +461,13 @@ async function buildTalk(raw, session, catalog) {
   console.log(`  corrected ${fixed.filter((x) => x !== undefined).length} cues, rejected ${corrections.filter((c) => c.video === raw.video && c.problem).length} fixes`);
 
   const chapters = normalizeChapters(analysis.chapters);
-  const { overview } = await ask(cacheDir, 'overview', overviewRequest(cues, chapters), checkOverview(cues.length));
+  const { overview } = await ask(cacheDir, 'overview', overviewRequest(cues, chapters), checkOverview(cues.length)).catch((err) => {
+    // Retries repeat the same request, so a talk the model keeps over-filling gets one stricter request instead.
+    console.warn(`  overview: ${err.message}; retrying with a strict count`);
+    const strict = overviewRequest(cues, chapters);
+    strict.system += `\nReturn exactly ${OVERVIEW_ITEMS[1]} takeaways. Count Chinese characters carefully and stay under 60.`;
+    return ask(cacheDir, 'overview', strict, checkOverview(cues.length));
+  });
 
   return {
     video: raw.video,

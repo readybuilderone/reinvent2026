@@ -1,0 +1,741 @@
+# Data Prep to Deployment: How Tencent Games Scaled to 1,000 GPUs on SageMaker HyperPod
+# URL: https://www.youtube.com/watch?v=6a4ZpKct6yA
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Today, we'll talk about how Tencent Games
+[00:00:02] has scaled their entire model development cycle
+[00:00:05] from data prep to training to inference across
+[00:00:08] thousands of GPUs with SageMaker HyperPod.
+[00:00:13] I'm Shreyas, and I'm a product manager in
+[00:00:15] the SageMaker HyperPod team, and I have
+[00:00:17] Haoming from Tencent, a senior AI researcher,
+[00:00:20] and Shu Long, who is the solutions architect
+[00:00:23] who was working with Tencent
+[00:00:25] to build this architecture.
+[00:00:28] so the talk is divided into three parts so we'll
+[00:00:31] discuss how tencent has built and deployed a real-time
+[00:00:35] speech ai with sage maker hyperpod and the
+[00:00:39] architecture behind it and finally the platform capabilities
+[00:00:43] that unlock this architecture before that I
+[00:00:47] want to give you some context on why scaling is
+[00:00:51] important. So this chart shows you that foundational model
+[00:00:56] compute demand has grown approximately four to
+[00:01:00] five times over the last few years, year over year.
+[00:01:03] And even with all the model development
+[00:01:06] efficiencies, the demand has kept growing.
+[00:01:09] So this gives you an idea that this is not just about
+[00:01:12] Frontier AI Labs. Anyone who's building a foundation
+[00:01:16] model will experience this curve and they'll realize
+[00:01:19] that they have to scale but once you realize that you'll
+[00:01:23] hit some roadblocks because scaling model development
+[00:01:26] in general is hard you'll hit these four high level
+[00:01:29] problems while you're scaling model development number
+[00:01:33] one is it can be slow and hard to set up the infrastructure
+[00:01:36] to begin with the compute networking and storage
+[00:01:41] you'll have you'll if you're doing all of it DIY, you
+[00:01:44] might have to be an expert at all these three layers as
+[00:01:48] you're building this infrastructure for your models.
+[00:01:51] And secondly,
+[00:01:53] as you're training these models,
+[00:01:55] failures are inevitable. And the challenge
+[00:01:58] with model training is even a single GPU failure
+[00:02:01] can stall the entire training run. So it
+[00:02:03] can get very expensive to experience these
+[00:02:05] failures and not have any recovery mechanisms.
+[00:02:09] Thirdly, as you're building these models
+[00:02:12] across the model development lifecycle,
+[00:02:14] from data prep to training to inference, if you
+[00:02:17] don't have a standard strategy, you can end up
+[00:02:20] with a fragmented tool chain across your teams.
+[00:02:23] And finally, you will experience slower development
+[00:02:28] and idle GPUs as you're scaling these GPU capacity
+[00:02:31] across your teams and across your workloads. So if you
+[00:02:36] go DIY completely, you might experience wasted GPU time
+[00:02:41] and slower overall model to production deployment.
+[00:02:46] So at a high level, we are going to discover these
+[00:02:49] four sections in the talk. The four main ingredients
+[00:02:52] to scale model development. So you require
+[00:02:55] a way to have a scalable cluster. So the idea is
+[00:02:58] you want to easily add compute, networking, and
+[00:03:01] storage without increasing your operational burden.
+[00:03:05] Secondly, you want a resilient infrastructure and
+[00:03:09] also workload so that you can quickly recover from
+[00:03:11] any failures you experience during model training.
+[00:03:15] And thirdly, you ideally want a versatile environment
+[00:03:18] where you can do the entire model cycle, model
+[00:03:22] development lifecycle in a single platform from data prep
+[00:03:25] to training to inference. And finally, you want to
+[00:03:28] unlock efficient operations so that you're effectively
+[00:03:31] sharing capacity across your teams and workloads.
+[00:03:34] With that, I'll hand over to Haoming, who will cover
+[00:03:39] how Tencent is scaling speech AI for their games.
+[00:03:44] Thank you.
+[00:03:49] So Tencent, among many other things, is one
+[00:03:53] of the world's leading video game publishers.
+[00:03:57] I am a part of a small team of about tens of
+[00:04:01] people across the globe working on language
+[00:04:04] and speech AI technologies to help our video
+[00:04:09] games development and better serve our players.
+[00:04:13] I'll give you one example.
+[00:04:15] In the middle of the entirety of HBSC, at the same time,
+[00:04:20] Musang King is free to do whatever he wants. That
+[00:04:22] tyrant was free for the take, no one there to bother him.
+[00:04:25] Yeah, see why when he goes biggie size mode with that
+[00:04:27] heaven and earth mode, I feel like he's just on like
+[00:04:29] a bigger target. We're like, okay, actually we just
+[00:04:30] back off from this giant monument, but now they find...
+[00:04:34] This is basically one of our, one of the three
+[00:04:39] main use case of our speech AI technologies,
+[00:04:42] which you saw is a simultaneous transcription
+[00:04:46] of a live eSports commentary for one of our
+[00:04:51] leading battle arena game. that was, I believe,
+[00:04:56] English commentary being
+[00:04:59] showcased to Japanese audience.
+[00:05:02] There are other speech applications
+[00:05:05] as well, like the one that you saw. A
+[00:05:09] lot of our games are collaborative,
+[00:05:11] competitive,
+[00:05:13] and with that comes with coordination,
+[00:05:16] not only for the esports player, but for each
+[00:05:19] individual player as well. So we enabled the
+[00:05:25] voice-to-text team communication so players can
+[00:05:28] coordinate and attack to help them win games.
+[00:05:33] We are also behind one of the world's
+[00:05:36] first mobile game AI characters.
+[00:05:37] That's in one of our leading battle royale
+[00:05:43] titles where we had this AI teammate through a
+[00:05:47] series of quests that you can acquire to your
+[00:05:49] team and they can help you attack enemies
+[00:05:51] and pick up cars and pick up MMOs and stuff.
+[00:05:56] We enable the voice command feature of
+[00:05:59] those and consider our global player base.
+[00:06:03] All of those applications are multilingual.
+[00:06:06] I'm talking about simultaneous
+[00:06:08] interpretation in many language directions.
+[00:06:11] Team communications with voice-to-text
+[00:06:15] delivered to the player's game language
+[00:06:18] and the AI teammate being able to understand
+[00:06:22] you in a language across the globe.
+[00:06:29] With those great, to achieve those
+[00:06:34] great features and experience,
+[00:06:37] we are really limited by four hard constraints.
+[00:06:40] First of which is obvious, is that all of those has
+[00:06:43] a latency budget and we often aim for milliseconds or,
+[00:06:48] at the worst case, under second latency end-to-end.
+[00:06:54] It's important to us because all those collaborations,
+[00:06:58] they wouldn't make sense if they aren't instant.
+[00:07:01] If a player feels like the voice feature is lagging,
+[00:07:05] it's what causes them to lose a game, they might
+[00:07:07] never turn that feature back on again. And so it's
+[00:07:09] important for us to always deliver the experience.
+[00:07:14] Second of which is the harsh
+[00:07:16] audio environment that we face.
+[00:07:20] What we found from our players is that most players
+[00:07:25] who uses the voice features don't wear a headset.
+[00:07:30] It makes a lot of sense because if they're speaking
+[00:07:34] to their mobile phone, they're probably not in
+[00:07:37] an environment where they worry about disturbing
+[00:07:39] others so but these games requires audio you need to
+[00:07:44] hear where the gunshot is coming from etc so a lot
+[00:07:47] of those feedback gets picked up by the phone
+[00:07:50] microphones and they could be of all kinds of qualities
+[00:07:54] the fourth the third constraint is that we've
+[00:07:59] often faces a drifting vocabulary with every new
+[00:08:02] patch every updates, there are new maps, new items,
+[00:08:06] and players from the communities would develop slangs
+[00:08:12] for new things, new trends. We need to keep up with
+[00:08:16] the latest language of these games of our players.
+[00:08:19] And last of which is that we have a global player base.
+[00:08:24] We have pretty much these games being played in
+[00:08:27] every continent you can imagine and we want the players
+[00:08:32] to be able to communicate to able to coordinate
+[00:08:35] collaborate in these competitive games all of those requires
+[00:08:44] impressive AI models that we need to devote devote
+[00:08:47] a lot of manpower and research into but we find
+[00:08:52] ourselves run into challenges even before that in building
+[00:08:56] the platform. We found our focus lost to infrastructure.
+[00:09:02] We could spend a lot of time tuning networks,
+[00:09:04] storage, and pipelines while the update kept shipping.
+[00:09:07] Sometimes an update,
+[00:09:10] you know, video games, they come in patches.
+[00:09:13] With patches, introduces new thing that makes the
+[00:09:18] player excited. And our feature usually shipped
+[00:09:21] with those patches. But if we miss a patch, we
+[00:09:24] have to go for the next, maybe even the next one.
+[00:09:28] We don't want that.
+[00:09:32] Second challenge we ran into is that,
+[00:09:35] like we mentioned, we are a small team.
+[00:09:37] At the level of model training and deployment, we only
+[00:09:41] have about tens of people. We have other jobs to do.
+[00:09:45] We can't really afford routine failures.
+[00:09:48] We don't have people monitoring the
+[00:09:51] lower level stuff all the time. so we
+[00:09:53] don't want things to break every day.
+[00:09:56] And last but not least is we will prefer,
+[00:10:00] again, since we have limited bandwidth,
+[00:10:03] we will prefer the model we train on can be
+[00:10:06] deployed in the same platform right away.
+[00:10:10] We also have challenges when serving the players.
+[00:10:14] Like we mentioned, we have an end-to-end budget
+[00:10:16] of sub-second, but that budget gets break down
+[00:10:19] into five ways. player's request has to reach
+[00:10:23] the access point. The access point has to reach,
+[00:10:26] the request then goes to the model endpoint.
+[00:10:29] The requests get queued at the model
+[00:10:32] endpoint, hopefully not for too long.
+[00:10:34] And the model usually has to, the model
+[00:10:37] will process those audio requests,
+[00:10:39] sometimes multiple models, because
+[00:10:42] we have to identify the language,
+[00:10:44] detect voice activity, and then
+[00:10:46] whatever the actual task is.
+[00:10:48] And then we will deliver the
+[00:10:49] result back to the players.
+[00:10:51] there's a lot of networking going on and we don't want
+[00:10:55] public internet to eat most of our latency budget.
+[00:11:00] We also don't want to spend a lot
+[00:11:03] of time balancing peak versus quad.
+[00:11:06] If we size for the peak, we could size for the
+[00:11:11] peak and find GPU sits idling. We could size for
+[00:11:14] the off-peak and find a spike drops. We would
+[00:11:16] prefer a way where things can scale on its own.
+[00:11:23] This is how AWS meets our need.
+[00:11:28] This is a rough timeline of how we went from
+[00:11:33] the first HyperBot cluster to production.
+[00:11:35] We could spend the first week planning once with AWS,
+[00:11:40] addressing space, quotas, reserve capacity,
+[00:11:43] storage tiers, and network connectivity.
+[00:11:45] We could spend the next week setting up HyperPod and
+[00:11:49] Benchmark to ensure that intra -GPU networking is working,
+[00:11:53] that GPU is not being bottlenecked by the storage.
+[00:11:57] And then comes our actual, kicking off our
+[00:12:01] actual research and development with our data
+[00:12:03] curation, model training, inference optimization.
+[00:12:07] And then we will scale the models to production,
+[00:12:10] test with real requests, and then ship the
+[00:12:14] update with the next patch. We will monitor
+[00:12:18] the requests and iterate on fault tolerance.
+[00:12:21] We rely on the HyperPOD platform for health checks,
+[00:12:25] no replacement, training recovery,
+[00:12:28] training inference and inference
+[00:12:30] pulled per region by priority,
+[00:12:32] the same HyperPODs API in every region.
+[00:12:35] What we keep for ourselves are the data pipeline
+[00:12:38] and data loaders, the application-level failure
+[00:12:42] routing, and the streaming inference and compilation.
+[00:12:47] What's important was that our operational
+[00:12:49] effort did not grow with the GPU count.
+[00:12:53] Like I mentioned, we're only a small team.
+[00:12:56] Tencent is bigger, so is Tencent Games.
+[00:12:59] There are many more teams across Tencent Games
+[00:13:02] using AIs for game development. We have
+[00:13:08] colleagues working on game-ready 3D models that
+[00:13:13] could create meshes and levels of detail for
+[00:13:16] PC mobile games from simple concept parts.
+[00:13:19] We have colleagues working on character rigging,
+[00:13:23] skinning, and motion, all from the same foundation model.
+[00:13:26] And also, like I mentioned, the AI teammates.
+[00:13:30] We talked about the voice command feature,
+[00:13:32] but you can imagine the behavior of that
+[00:13:34] NPC is trained with reinforcement learning.
+[00:13:38] Together, across Tencent games, we have
+[00:13:41] hundreds of teams, thousands of GPUs,
+[00:13:43] and millions of players worldwide.
+[00:13:45] And we're really talking about the top two, top one
+[00:13:50] games in each of these genres here, with vibrant
+[00:13:54] communities and lots of requests from large volumes of
+[00:14:02] requests and lots of active players. And at this scale,
+[00:14:06] the operational burden is determined mainly by
+[00:14:10] the architecture. And we would love for that
+[00:14:13] burden to go away so we can focus on the R&D.
+[00:14:16] And then I'll pass it on to Xu Long to talk about
+[00:14:18] the architecture that makes all of these possible.
+[00:14:30] Hi, everyone. I'm Xu Long Gao.
+[00:14:32] I'm Solutions Architect at AWS.
+[00:14:35] No, I'm not. I've been supporting
+[00:14:37] Tencent Games for five years now.
+[00:14:40] And when Tencent Games built their very
+[00:14:43] first SageMaker HyperPort cluster, I
+[00:14:46] was with them through the whole process.
+[00:14:50] As you just heard, Tencent Games SageMaker
+[00:14:54] HyperPort and their operational didn't get more
+[00:14:58] and more complex during the GPU Cloud Group.
+[00:15:03] So So, what in the architecture makes that possible?
+[00:15:07] From that overview, you may have already
+[00:15:10] sensed that it was a challenging project.
+[00:15:13] And I want to thank Tanks and
+[00:15:15] Games for letting us be part of it.
+[00:15:19] And together, we worked through many challenges.
+[00:15:23] As we always do, we hear closely to what
+[00:15:27] customers need and keep improving our services.
+[00:15:31] improving and then we walk through many
+[00:15:35] challenges and get many valuable experience.
+[00:15:42] So as the five rows on the
+[00:15:44] right show, I will walk you
+[00:15:47] through the overall architecture
+[00:15:50] made up of data processing,
+[00:15:53] high performance storage, training, and inference.
+[00:15:57] And for each layer, I will show you which
+[00:16:01] problem it solves.
+[00:16:04] So here's the overall architecture,
+[00:16:07] five modules behind one global entry.
+[00:16:11] Inside the AWS region,
+[00:16:13] the box at the top is a SageMaker hyperport
+[00:16:16] cluster orchestrated by Amazon EKS.
+[00:16:20] Data processing writes the version data into
+[00:16:24] the storage and then training piece it up and
+[00:16:28] inference rolls the way that training produced.
+[00:16:32] Then the box at the very bottom,
+[00:16:36] Homing said that the real fix for the player's
+[00:16:40] network latency is to run the inference in more regions
+[00:16:47] so this reason we are closer more closer to
+[00:16:51] the players so influence also runs in more regions
+[00:16:55] so that came close to the players and then on the
+[00:17:03] this regions they will use the same SageMaker
+[00:17:08] hyperport and same organization or the region.
+[00:17:13] So finally the global entry on the right
+[00:17:17] that means that wherever your players
+[00:17:22] are they can come into the AWS network by
+[00:17:27] their nearest AWS edge location and then from
+[00:17:33] there the players traffic can rise the AWS global
+[00:17:36] network to the nearest healthy AWS region so
+[00:17:41] that's we can hold the latency budget for the
+[00:17:47] players everywhere and give the players over the
+[00:17:52] world a consistent experience so why does it
+[00:17:58] look like this because three design principles.
+[00:18:01] First, one platform for three compute profiles.
+[00:18:07] Data processing,
+[00:18:08] training, and inference.
+[00:18:11] If you build separate platforms,
+[00:18:14] every new model needs to move to the
+[00:18:18] other system before it can go live.
+[00:18:22] And second,
+[00:18:23] grow by adding nodes, no by redesigning.
+[00:18:26] So going from the first cluster to thousands
+[00:18:29] of GPUs just change the number, no redesigning.
+[00:18:34] And third,
+[00:18:35] use each layer where it works back.
+[00:18:39] GPU heavy audio works goes to Amazon Graviton
+[00:18:45] and the GPU only do the training and inference.
+[00:18:49] The light at the bottom is
+[00:18:52] what you heard from Hao Ming.
+[00:18:55] At this scale, the architecture decides most of
+[00:18:59] the operational burden and these three principles
+[00:19:02] keep the burden flat as the GPU can't grow.
+[00:19:07] Now let's zoom into the modules. We will
+[00:19:10] start where the training start with the data.
+[00:19:14] As you heard Tencent games needs a pipeline that
+[00:19:18] can catch up with the massive volumes of audios.
+[00:19:22] The small text in the middle is
+[00:19:25] there are the steps in the pipeline.
+[00:19:29] Almost every one of these tags is
+[00:19:33] based on CPU performance, not on GPUs.
+[00:19:37] So the data processing gets
+[00:19:39] its own hyper port node group.
+[00:19:43] And which CPU then?
+[00:19:45] Look at the design lesson at the button.
+[00:19:48] Before Before you pick up an instance
+[00:19:50] type, you can run a benchmark,
+[00:19:54] several candidates on one number.
+[00:19:58] What it cost is to process one hour of audio.
+[00:20:07] Now we run the benchmark and then AWS Graviton comes
+[00:20:15] out ahead. and now let's back up to the node group we
+[00:20:20] can see the red data orchestrate the work and carpenter
+[00:20:25] scales the nodes yeah which the days volume grow
+[00:20:32] so once the data is clean storage come down to one
+[00:20:38] question are the GPU is training or is waiting for data.
+[00:20:44] The track on the left is one
+[00:20:47] training step on four nodes.
+[00:20:50] Every GPU sync at each step,
+[00:20:54] so each step will wait for the slowest nodes.
+[00:21:01] Here the node C is waiting for data
+[00:21:05] and the other GPUs wait with it.
+[00:21:08] So So storage speed will never just be a storage
+[00:21:14] matrix, it will determine how fast the GPU is training.
+[00:21:23] So let's see how can you keep the GPU from reading.
+[00:21:30] So the answer is in the re -pass on the right. First,
+[00:21:37] we can make the re-speak and then make them local,
+[00:21:42] then prove it work.
+[00:21:46] Let's start with making the re-speak.
+[00:21:49] Speech data comes with a
+[00:21:51] huge number of small samples,
+[00:21:55] and then the training reads them all again in every
+[00:22:01] epoch and with many small samples the file systems
+[00:22:07] spend his time on metadata they will keep opening
+[00:22:11] files instead of moving the data right so we
+[00:22:17] pack the samples into large shad now and we keep the
+[00:22:24] reads local keep each node a fixed set of shards,
+[00:22:30] and shuffle the samples only inside each shard.
+[00:22:34] So in the e-box one, each node
+[00:22:39] catches its shard on his local NVMe.
+[00:22:44] After that, almost every read hits the catch.
+[00:22:50] So how do you know it works?
+[00:22:54] As the line at the bottom says, we can
+[00:22:56] run a short training job on the
+[00:23:00] synthetic data with the same base shapes.
+[00:23:04] And then the story isn't involved in this scenario.
+[00:23:09] And then you can rerun it with your real data loader
+[00:23:15] and to compare them. If the step time goes up,
+[00:23:20] that means the real path is
+[00:23:23] still holding your GPU back.
+[00:23:26] Now, training. As you heard,
+[00:23:30] one training line has to fit inside a
+[00:23:33] release cycle, and the cluster keeps going.
+[00:23:38] So,
+[00:23:39] what keeps the design the same as you
+[00:23:42] add more and more GPUs? In the middle,
+[00:23:46] the training nodes are setting one
+[00:23:49] availability zone, because EFA traffic
+[00:23:53] don't run across the availability zones, and the
+[00:23:59] network is non-blocking with no over-subscription.
+[00:24:04] So that means, as you add nodes,
+[00:24:07] each node keeps its bandwidth,
+[00:24:10] then the software on the left.
+[00:24:15] The training platform will include an
+[00:24:20] image that already carries the EFA and
+[00:24:23] NICO layer with the recommended setting.
+[00:24:27] And then the checkpoints on the right.
+[00:24:30] Rides are asynchronous,
+[00:24:33] so training doesn't waste from
+[00:24:36] them, but the is different.
+[00:24:38] They sit on the recover path,
+[00:24:42] so that will be every GPU to wait for them.
+[00:24:47] So when you size the bandwidth and the
+[00:24:51] cache, you can size them for the reads.
+[00:24:55] That's what stays the same, but what keeps going
+[00:24:59] without rebuilding? The answer is two habits.
+[00:25:03] And each one prevents a pattern we
+[00:25:06] keep seeing across large GPU clusters.
+[00:25:10] First pattern, on the left, we
+[00:25:14] try to scale out and install.
+[00:25:17] Why? Because GPU and the file system uses more
+[00:25:23] IP address than we expect and the Quotas, yeah,
+[00:25:28] and the quota is made up of many dimensions,
+[00:25:32] every region, every service,
+[00:25:35] to put different instance family, right?
+[00:25:42] So both are slow to fix because one subnet cannot
+[00:25:49] be resized after it creates. and the quota requires
+[00:25:55] a need time to submit, so the heavy one is to
+[00:26:02] size for the target, not for the first cluster.
+[00:26:08] That's what Tencent Games did. They settled both
+[00:26:11] on week one before their first cluster went up.
+[00:26:17] Now, the second pattern, also on the left,
+[00:26:21] your cluster passes tests on day one, but over time,
+[00:26:26] the software stack drips away from what you test.
+[00:26:31] So what drips?
+[00:26:33] On the node, like the version
+[00:26:36] of the GPU and EFAR drivers,
+[00:26:39] and the device plug-in, inside your image like LiFebruary
+[00:26:44] and AWS O5NICLE plunking and NICLE and the version
+[00:26:49] of CUDA. Different teams upgrade them and different
+[00:26:53] times so sooner or later they will stop matching.
+[00:26:58] So when they do the NICLE usually fail
+[00:27:01] back to TCP network instead of ETH
+[00:27:04] or you skip some of the network cards.
+[00:27:12] So you can just see the training drop is run slower,
+[00:27:18] nothing error out, so you cannot
+[00:27:21] count on an error to warn you.
+[00:27:23] So that's why the habit tool
+[00:27:26] is to keep a fixed benchmark,
+[00:27:29] a multi-node test in your own training, your
+[00:27:32] own training image with two checks. First,
+[00:27:37] is it really on EFA?
+[00:27:39] Second,
+[00:27:42] the bandwidth where it should be.
+[00:27:44] And running on day one, the cluster isn't
+[00:27:48] ready for the training until both tracks pass.
+[00:27:52] And then, we run the same test after every
+[00:27:57] software change, like a new image or driver. In this
+[00:28:02] chart the new drivers miss the baseline and
+[00:28:07] the tasks catch it before the training suffers.
+[00:28:11] So our last module is inference.
+[00:28:14] Global entry already cuts the network latency for
+[00:28:17] the players everywhere and the AWS AG location and the
+[00:28:23] AWS global network. So this module will keep the
+[00:28:28] queuing and the model compute time within the budget.
+[00:28:32] So even in the event peaks,
+[00:28:35] it does that for four levels,
+[00:28:39] one of each card.
+[00:28:42] First,
+[00:28:43] the node group lists several candidates and
+[00:28:48] instance types in the priority order. So at
+[00:28:52] the peak, you never depend on just one. Second,
+[00:28:57] multi-instance GPU or MiG slice one
+[00:29:02] GPU so that it can host many replicas.
+[00:29:06] Third,
+[00:29:08] fail fast. Each replica catch
+[00:29:10] its own concurrency and queue.
+[00:29:15] And so the extract request fails right
+[00:29:19] away and retry on another replica. First,
+[00:29:23] Kubernetes event-driven, or scaling, or KEDA, scale
+[00:29:28] the pods on the Q, the Q-dips and the latency,
+[00:29:33] then the nodes follow up and down.
+[00:29:37] So the peaks on the rise are the tournaments
+[00:29:43] and the version launch, and they are already
+[00:29:46] on the calendar. So for the predictable peaks,
+[00:29:50] you pre-provision a baseline
+[00:29:52] and auto-scaling catch the rest.
+[00:29:56] And the whole module is based on end-to
+[00:30:00] -end P99 and the Jetta, not the average.
+[00:30:05] So what should you take away?
+[00:30:08] Four things.
+[00:30:09] First, we can Build a reusable architecture with
+[00:30:16] the same hyperport API in every region. Second,
+[00:30:22] line from the target scale. Settle these
+[00:30:25] four items before you launch the cluster,
+[00:30:29] because they are hard to change after launch.
+[00:30:32] So, third, keep one fixed EFA benchmark, run it on
+[00:30:37] day one, and rerun it after every software change.
+[00:30:41] And the fourth,
+[00:30:44] hold the latest budget in
+[00:30:45] P99, and on the network side,
+[00:30:49] make full use of the AWS global network
+[00:30:52] backbone, and the AWS infrastructure
+[00:30:55] overroute the world. On the inference side,
+[00:31:00] each replica cap is on queue and you can
+[00:31:04] pre-provision a baseline for the no-picks.
+[00:31:08] So that's how the architecture comes together and
+[00:31:12] you can support an AI platform to deploy globally.
+[00:31:17] So why this architecture runs reliably and
+[00:31:21] thousands of GPUs? and what the platforms do
+[00:31:25] for the training and the inference underneath
+[00:31:28] the cluster. I will hand it over to Shreyas.
+[00:31:39] Thank you, Zhou Long.
+[00:31:40] So now we'll cover the individual capabilities
+[00:31:43] that were empowering the architecture we just saw.
+[00:31:47] So we started the talk about the four ingredients
+[00:31:50] you needed to scale model development. So
+[00:31:53] HyperPod offers all these four capabilities at a high
+[00:31:57] level that allows you to scale your generative
+[00:32:00] AI model development across thousands of GPUs.
+[00:32:03] We'll dive deeper into each
+[00:32:05] of these capabilities now.
+[00:32:08] So in general, HyperPod offers an AI ML,
+[00:32:12] managed AI ML cluster that makes it easy for your
+[00:32:17] infrastructure admin to configure, compute,
+[00:32:20] networking, and storage. and at the same time, even
+[00:32:23] for your research scientist, it allows you to have
+[00:32:26] out-of-the-box observability and developer tooling.
+[00:32:29] So you're just mainly focused on building and
+[00:32:32] deploying these models rather than taking the burden
+[00:32:34] of managing the AML cluster in the first place.
+[00:32:39] So let's see how HyperPod allows you
+[00:32:42] to scale the infrastructure itself.
+[00:32:44] So these four high -level capabilities
+[00:32:48] are essential that unlocks this.
+[00:32:50] Number one, by default, these AIML nodes are
+[00:32:55] part of the same spine in the data center. So AIML
+[00:32:59] development in general needs high networking
+[00:33:01] performance. So by default, any nodes you provision
+[00:33:04] will be co-located in the same data center.
+[00:33:07] Secondly, it pre-configures EFA networking for you.
+[00:33:11] So you don't have to be a networking expert to get
+[00:33:14] started. All of that is abstracted away from you.
+[00:33:17] So you have a fine -tuned inter-node
+[00:33:20] networking for training and inference.
+[00:33:23] Then third, the critical idea of instance groups.
+[00:33:26] So you can create a shared
+[00:33:28] configuration for these nodes
+[00:33:31] that allows you to scale by just changing
+[00:33:34] the count itself rather than re-architecting.
+[00:33:37] And finally, you can flexibly purchase capacity
+[00:33:40] with short-term training plans or spot instances
+[00:33:44] or even Carpenter node auto-scaling on demand.
+[00:33:46] So for Tencent, this translated into setting up
+[00:33:51] the architecture and scaling out easily once
+[00:33:54] they planned out their architecture initially.
+[00:34:00] And for resiliency, HyperPod offers a two-layer stack.
+[00:34:05] So we have infrastructure resiliency and also at
+[00:34:08] the same time workload resiliency. So you are able to
+[00:34:11] recover from any failures during your training runs.
+[00:34:14] So how is infrastructure resiliency unlocked?
+[00:34:18] At a high level, these two capabilities matter.
+[00:34:21] So number one is it prevents from bad nodes to even
+[00:34:24] from entering your cluster in the first place. So you
+[00:34:28] can enable these deep health checks that can do level
+[00:34:31] four. For example, like for the folks who are more
+[00:34:34] technically deeper into this, it performs a level four
+[00:34:37] DCGM check and stress test these nodes before they
+[00:34:40] join the cluster itself. So you don't experience
+[00:34:43] failures in your multi-day training runs down the line.
+[00:34:47] Secondly, it continuously monitors this GPU with the
+[00:34:51] GPUs and accelerators with passive monitoring. So
+[00:34:54] it constantly checks your node health. And if there
+[00:34:58] are any failures, it immediately recovers from those
+[00:35:00] failures. So for Tencent, this meant the infrastructure
+[00:35:04] management was completely handled by HyperPod as
+[00:35:08] they were developing the models and training them.
+[00:35:12] Now, the second layer, which is also critical related
+[00:35:16] to workload recovery. So, at a high level, you can
+[00:35:19] employ these three strategies to recover quickly.
+[00:35:21] Number one, you need a mechanism, which
+[00:35:24] HyperPort provides, to recover from
+[00:35:26] process hangs during your training.
+[00:35:28] And another critical idea is, hey, you want to just
+[00:35:31] restart your training process in general, not
+[00:35:35] the entire job. For example, you don't want to wait
+[00:35:37] for the pods to get recreated or the image to re
+[00:35:42] -download. You want just to selectively restart the
+[00:35:46] process, which is much more effective and faster.
+[00:35:49] Secondly, this idea, the critical
+[00:35:51] idea of tiered checkpointing.
+[00:35:53] So HyperPod allows you to have a two-tier strategy
+[00:35:56] with checkpointing. So number one, you can use
+[00:35:59] your cluster memory and storage itself to
+[00:36:02] checkpoint much more frequently during your model
+[00:36:07] training runs. and it can asynchronously offload to
+[00:36:11] a colder storage like S3 for more persistence.
+[00:36:15] And another third idea, which is also a new capability
+[00:36:19] in HyperPod we introduced last year, which is
+[00:36:22] the idea of checkpointless training. So here you are
+[00:36:25] not even relying on a remote storage for recovery.
+[00:36:28] You're relying on a peer -to-peer state recovery. So
+[00:36:32] the idea is you can download the model state from an
+[00:36:35] adjacent healthy replica and recover much faster.
+[00:36:39] So some of the training runs we did, we were
+[00:36:43] able to recover the workload within 90 seconds
+[00:36:46] itself for a large training run across
+[00:36:49] thousands of GPUs with checkpointless training.
+[00:36:54] Now, as we covered with Tencent's architecture,
+[00:36:57] they were able to consolidate in a single platform
+[00:37:01] from data prep training to inference. So
+[00:37:03] HyperPOD unlocks a versatile environment for it.
+[00:37:07] So the idea is once you set up this infrastructure,
+[00:37:10] you can bring the stack you're most familiar with
+[00:37:13] for across the model development cycle. For Tencent,
+[00:37:16] it meant they could use PyTorch jobs and Ray on
+[00:37:20] top of EKS Kubernetes orchestrator and HyperPort
+[00:37:25] provision, the networking, storage, and compute for
+[00:37:30] their clusters along with Amazon machine images
+[00:37:33] that was pre-packaged with NVIDIA drivers as well.
+[00:37:40] so you can end up using the same cluster for the
+[00:37:44] entire data for the entire model development lifecycle
+[00:37:47] from data prep for example tencent was using ray data
+[00:37:51] for processing their data they were using the hyperpod
+[00:37:54] training operator and inference operator to train
+[00:37:57] and deploy models at scale alternatively you can
+[00:38:00] also use ray ray is a good way to consolidate data
+[00:38:04] prep training and inference all in a single framework
+[00:38:07] itself so the for Tencent games this translated that
+[00:38:13] within a single region they were doing data processing
+[00:38:16] training and inference in the same cluster governed
+[00:38:19] by a single set of priority policies now let's
+[00:38:24] dive deeper into how hyperport unlocks efficient day
+[00:38:27] -to-day operations so the number one idea is you want
+[00:38:32] you're purchasing these GPUs you want to keep them as
+[00:38:36] busy as possible. So there are these four high-level
+[00:38:39] capabilities that allows for that. Number one is
+[00:38:42] hyperpod task governance. So the idea is that you can
+[00:38:45] share the compute capacity across your teams and use
+[00:38:49] priority queues across your workloads so that your
+[00:38:53] idle GPUs are automatically shared where the peak
+[00:38:57] demand is. The second idea is about elastic training.
+[00:39:01] So typically, when you're doing this
+[00:39:03] multi-node, multi -day training run,
+[00:39:05] the size is fixed for your training. So even when
+[00:39:09] a single GPU or a single node fails, you have to
+[00:39:12] wait for that node to come back. With Elastic
+[00:39:14] Training, you can effectively scale down as you experience
+[00:39:18] these failures and keep continuing training.
+[00:39:21] So you don't have to wait for the
+[00:39:23] entire infrastructure to recover to.
+[00:39:25] And finally, more specifically for inference workloads,
+[00:39:29] you can use managed Carpenter that HyperPort
+[00:39:32] offers so inference nodes spin up on demand and also it
+[00:39:37] supports port capacity so you can have a baseline
+[00:39:40] for inference and add more capacity as it becomes
+[00:39:44] available and finally with GPU partitions you can pack
+[00:39:49] multiple models in a single GPU itself that also in
+[00:39:53] turn unlocks efficient GPU utilization so for Tencent
+[00:39:56] that this meant inference capacity was handled using
+[00:40:00] priority governance, pre -provisioned baseline, and
+[00:40:03] auto-scaling on-demand with spot capacity as well.
+[00:40:09] Now, the second piece of unlocking efficient
+[00:40:12] operation is the tooling that is
+[00:40:14] available for the research scientists too.
+[00:40:17] So, HyperPort provides out -of-the-box observability
+[00:40:20] for the cluster infrastructure, the training
+[00:40:23] workload, and the inference workload. So, your team
+[00:40:25] doesn't have to maintain these metric collection
+[00:40:29] pipelines or these different various dashboards. So
+[00:40:33] everything is available out of the box and maintained
+[00:40:36] up to date. The second idea is you can spin up
+[00:40:39] developer environment in the same cluster where
+[00:40:42] you're doing these production training and inference
+[00:40:44] runs too. So you can deploy a notebook environment
+[00:40:47] or a code editor environment as a pod in the same
+[00:40:50] Kubernetes cluster and effectively share capacity
+[00:40:55] across your teams. So you can further improve your
+[00:40:59] GPU utilization with this kind of an architecture.
+[00:41:02] And finally, if you have scientists who
+[00:41:05] are not as familiar with Kubernetes,
+[00:41:07] you can, HyperPod also provides an easy web
+[00:41:10] UI where you could deploy training, inference,
+[00:41:12] even Ray workloads
+[00:41:14] easily via, in a few clicks.
+[00:41:18] So, Ray is a good example where
+[00:41:21] all of this is brought together.
+[00:41:23] So, Ray on HyperPod provides the end-to-end
+[00:41:26] stack that improves your developer tooling.
+[00:41:29] So, you can have a queuing mechanism where
+[00:41:32] you're sharing capacity across your teams.
+[00:41:35] And you can have a priority queue to
+[00:41:37] share capacity across your workloads, too.
+[00:41:40] The second idea is you can set up these multi
+[00:41:42] -tenant interfaces, as I mentioned, like a
+[00:41:45] web UI, to deploy Ray workloads easily for
+[00:41:48] folks who are not as familiar with Kubernetes.
+[00:41:51] And you get the resilient and performant infrastructure
+[00:41:55] as well. We have curated experiences for
+[00:41:58] recovering Ray-specific workloads and also tiered KV
+[00:42:02] cache mechanisms that allow you to deploy models
+[00:42:06] and get better performance out of it. And finally,
+[00:42:09] you can basically deploy a notebook or a coding
+[00:42:13] environment that's powered by a Ray cluster so
+[00:42:16] you can interactively scale up model development
+[00:42:18] easily, which the research scientists really enjoy.
+[00:42:23] And also Ray is a way for you to tackle a fragmented
+[00:42:28] tool chain. So you can standardize data prep,
+[00:42:31] training, inference all with a single framework across
+[00:42:34] your org. So you don't have to deal with a fragmented
+[00:42:38] toolkit that any team goes up and ends up using.
+[00:42:43] So the critical idea is you want a certain set
+[00:42:47] of things that the platform should handle. It
+[00:42:50] should be resilient. It should provide a mechanism
+[00:42:53] to scale, compute, networking, and storage.
+[00:42:56] It should provide a versatile environment
+[00:42:58] where you can consolidate data prep training
+[00:43:01] and inference and provide you out-of-the-box
+[00:43:04] developer tooling for efficient operations.
+[00:43:07] So your team basically is just focused on building
+[00:43:10] the models itself. You are building data pipelines.
+[00:43:15] You are coming up with your checkpointing strategy,
+[00:43:18] application routing for inference.
+[00:43:20] So basically for Tencent, this meant their
+[00:43:23] operational effort did not grow with their GPU count.
+[00:43:29] So this was the end result for Tencent. So
+[00:43:32] they were able to come up with an
+[00:43:35] architecture that consolidates data processing,
+[00:43:38] training, and inference, basically one cluster
+[00:43:41] per region and for their business this meant
+[00:43:44] they were able to spin out a lot of these
+[00:43:46] speech ai features across their games faster and
+[00:43:50] finally for their day -to-day operations like
+[00:43:53] scaling did not mean adding to their headcount
+[00:43:59] so these are the three high -level takeaways you should
+[00:44:03] keep in mind as you're building models so the
+[00:44:07] number one critical part is you have to be diligent
+[00:44:10] about the architecture you come up with in the initial
+[00:44:13] days like that sets the foundation so that it scales
+[00:44:17] as you add more and more gpu capacity second you
+[00:44:22] want to basically reduce your infrastructure
+[00:44:25] operational burden as much as possible so that you are
+[00:44:28] primarily focused on model development and the service
+[00:44:31] basically handles all the infrastructure, set up,
+[00:44:35] sharing, capacity, or recovering from failures too.
+[00:44:39] And finally,
+[00:44:40] you want efficient tooling from day one so that
+[00:44:44] you get observability out of the box. You empower
+[00:44:47] your teams to share capacity efficiently and have
+[00:44:52] a standard set of developer tooling in your org.
+[00:44:57] Thank you.

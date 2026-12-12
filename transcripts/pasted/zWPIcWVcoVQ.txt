@@ -1,0 +1,1205 @@
+# Automate your business processes with workflow agents on AgentCore
+# URL: https://www.youtube.com/watch?v=zWPIcWVcoVQ
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:01] All right. Welcome, everyone, to AIM369, Automate
+[00:00:05] Your Business Processes with Workflow Agents
+[00:00:08] on AgentCore. My name is Will Matos. I'm a Principal
+[00:00:11] Special Solutions Architect with the AgentCore
+[00:00:13] team, and I'm joined here by my colleagues.
+[00:00:16] Hi, everyone. My name is Hegi. I'm a Solutions
+[00:00:17] Architect at AWS. I've been here for a
+[00:00:20] little over 10 years, focusing a lot on how do
+[00:00:22] we build agents, agent platforms at scale.
+[00:00:26] My name is Daniela Kinsella, and I work for The
+[00:00:28] New York Times. I'm a principal engineer in
+[00:00:30] enterprise technology in the team AI Enablement, and
+[00:00:34] I'm very happy to be here. Good turn out, huh?
+[00:00:37] Absolutely.
+[00:00:38] For the last session, probably for most of
+[00:00:41] you, we're holding you back from replay, but
+[00:00:44] obviously it seems like this is a topic that's
+[00:00:46] of interest to you all. So we're going to
+[00:00:47] hear from Higgy and Danielle here shortly.
+[00:00:52] In the meantime, we're talking about automating
+[00:00:55] business processes. And I started thinking, how
+[00:00:59] many of you have used bots or agents in this past
+[00:01:02] week to automate some of your personal processes?
+[00:01:05] Let's see.
+[00:01:06] I should see almost every hand
+[00:01:08] up, especially if you're here.
+[00:01:10] I do it every day. I use it to organize my inbox. I
+[00:01:14] use it to figure out who am I supposed to reply to on
+[00:01:16] Slack. I use it to plan my travel. And the reality
+[00:01:20] is that it does something for us. It buys us time because
+[00:01:24] we don't have to spend time on all of that legwork,
+[00:01:26] that busywork. And the same applies to the business
+[00:01:28] world. And when you identify a process that can be
+[00:01:32] automated, you're regaining or recovering time. And
+[00:01:35] that's what we want to do here. And so in today's
+[00:01:37] session, we're going to cover a use case that's in keeping
+[00:01:40] with the news media publication process, that theme.
+[00:01:44] We're going to be talking about a corrections desk.
+[00:01:47] And I'll dive a bit more into that here shortly.
+[00:01:49] In the process of talking about this use case, we'll
+[00:01:52] talk about event-driven asynchronous agents on AWS and
+[00:01:57] AgentCore, what that looks like, how we architect
+[00:01:59] that. We'll dive into the differences between conversational
+[00:02:03] agents and asynchronous automation workflows.
+[00:02:06] And then we'll dive into personalization with
+[00:02:10] memory, how to handle context, human in the loop,
+[00:02:13] as well as governance. and we'll wrap it up
+[00:02:15] with a real-world use case associated with the
+[00:02:19] New York Times and the corrections desk as well.
+[00:02:23] So let's dive into this use case.
+[00:02:26] Every newsroom has a corrections desk, and you've
+[00:02:29] probably seen it before. You open that article
+[00:02:31] on the web, and you'll see at the bottom there's
+[00:02:33] a note that says that the article was corrected.
+[00:02:35] We mentioned this name previously, and we
+[00:02:39] had to correct it for this or that reason.
+[00:02:41] There's a process for that.
+[00:02:43] And the way these corrections come in is through a
+[00:02:46] number of different inputs. So, for instance, a reader
+[00:02:49] could submit a change via a web form, for instance.
+[00:02:53] They could send an email to the corrections inbox.
+[00:02:56] You could receive social posts or social
+[00:02:58] media posts that say, hey, you have to correct
+[00:03:00] this specific entry here. That's incorrect.
+[00:03:02] Or maybe even a staff, a colleague, flags
+[00:03:05] the article for correction in the CMS system.
+[00:03:08] In other cases, you've got
+[00:03:09] all of these different inputs.
+[00:03:11] and then there's a process to go through to determine
+[00:03:15] whether or not we need to make that correction and
+[00:03:17] how so we have to classify that request is it a difference
+[00:03:21] in opinion or is it a factual correction that needs
+[00:03:23] to be made we have to find the article that they're
+[00:03:26] referencing and specifically what part of the article
+[00:03:29] what sentence in the article needs to be corrected
+[00:03:31] and then we have to kind of dive into the
+[00:03:33] archive the source materials that were used
+[00:03:35] to create that article and that publication.
+[00:03:38] And finally, draft a correction and possibly a note
+[00:03:41] associated with that correction. And then it has to
+[00:03:45] be routed to the correct editor for that section of
+[00:03:48] the paper to make notations to approve that request.
+[00:03:53] There are some things that
+[00:03:54] cannot change in this workflow.
+[00:03:56] For instance, you have to route it to
+[00:03:59] a named editor to approve every change.
+[00:04:02] There's no way around that.
+[00:04:04] So the agent cannot do that.
+[00:04:05] You also have to make sure that every factual
+[00:04:08] change carries a note, a correction note.
+[00:04:11] If there's a name mentioned in the correction,
+[00:04:15] sometimes it has to be routed to legal, for instance.
+[00:04:18] And then finally, the reader has to get a reply
+[00:04:20] saying, hey, we've received your correction,
+[00:04:22] and we've applied the correction to the article.
+[00:04:26] So how do we automate that process when we're
+[00:04:28] thinking about automating a process like this? Well,
+[00:04:30] there are two paths here. We've got the agent
+[00:04:32] path, and then we have the human path, the people.
+[00:04:35] And when we look at those series of steps that we
+[00:04:38] just discussed, there are a few candidates that
+[00:04:40] make it quite easy to automate. For instance, in
+[00:04:43] this case, the agent could take care of classifying,
+[00:04:46] finding the particular correction and claim,
+[00:04:49] reading through all of the archives, the
+[00:04:52] background materials, the evidence, and
+[00:04:54] then drafting that correction in that note.
+[00:04:56] But then it has to wait because we
+[00:04:59] cannot bypass that human approval.
+[00:05:02] So we send the request to the person, in this case,
+[00:05:05] the editor, that's the standards editor. And
+[00:05:07] that standards editor, or we might have to interrupt
+[00:05:10] the process to reach out to legal or to the
+[00:05:13] reporter for additional information, but it has to
+[00:05:16] stop and wait for that approval, for that feedback.
+[00:05:19] And then there has to be a trigger to then continue
+[00:05:21] the process and complete the correction in the
+[00:05:24] system and finally notify the end user. So this
+[00:05:27] is kind of at a high level how you would probably
+[00:05:30] break something down similar to this process so
+[00:05:35] how do we build this on AWS this is a high level
+[00:05:38] view of some of the components in this architecture
+[00:05:41] there's a lot more to it behind the scenes but in this
+[00:05:44] case we'll highlight a few key elements of the workflow
+[00:05:47] first of all on the left side you'll notice that we
+[00:05:49] have the web form the Corrections inbox the CMS flag
+[00:05:53] this the request is going to come in through a number
+[00:05:56] of different inputs and we'll talk about those front
+[00:05:58] doors here shortly and we can add additional inputs from
+[00:06:02] other locations but they're all going to land in a
+[00:06:05] bus this event bridge queue if you will. There'll be a
+[00:06:08] formatted JSON document that contains the information
+[00:06:11] related to what needs to be corrected what is the
+[00:06:14] description it's likely going to be some type of natural
+[00:06:17] language description or some type of identification of
+[00:06:20] a section of the article that needs to be corrected.
+[00:06:22] Then through this event bridge this bus we're going
+[00:06:26] to trigger the launching of this asynchronous agent and
+[00:06:30] then the agent's going to go off and start working
+[00:06:31] on its own so part of what the agent's going to do is
+[00:06:35] it's going to use agent core gateway and here we're
+[00:06:38] using agent core runtime the agent core the agent is
+[00:06:42] running on agent core runtime we're using agent core
+[00:06:44] gateway as the endpoint through which we're going to
+[00:06:47] access a number of tools so we noticed previously that
+[00:06:52] there are a number of steps in research that has to
+[00:06:54] happen to correct that article where we're going to reach
+[00:06:56] out to a number of MCP tools to get the information
+[00:07:00] that the agent needs to make those corrections and do
+[00:07:02] the research. So we see that through this listing of
+[00:07:06] mail, archive, CMS, even the approval request is going
+[00:07:09] to be an endpoint or tool that the agent will use.
+[00:07:13] We're going to use agent core memory, and this is how
+[00:07:16] we're going to track what's happening in the session.
+[00:07:19] When we stop and have to resume, we'll be able to
+[00:07:21] resume because we've tracked all of the changes, all
+[00:07:23] of the steps or turns in the agentic loop, and we're
+[00:07:28] also going to remember a few additional things that
+[00:07:30] we'll discuss here shortly related to optimizing how
+[00:07:33] that agent works so that it gets better over time.
+[00:07:37] We'll request the approval from the standards desk,
+[00:07:42] and then when that comes through, that unblocks us to
+[00:07:44] continue working, but we're also going to use certain
+[00:07:47] controls to govern what the agent can do in this
+[00:07:51] environment. So we'll use policy, agent core policy, and
+[00:07:54] agent core guardrails. And he is going to go through a
+[00:07:57] number of those in detail later in this conversation.
+[00:08:01] And finally, we always want to keep track of how
+[00:08:04] well our agents are doing. So we want to enable
+[00:08:07] evaluations from the very beginning, keep track of
+[00:08:09] how well the agent is performing. Is it getting
+[00:08:12] better over time? Is it getting worse over time?
+[00:08:14] We want those signals constantly coming in so that
+[00:08:17] we can continue to improve the agentic workflow.
+[00:08:21] So let's talk a bit more about event-driven
+[00:08:24] on AWS and some things that you have to
+[00:08:26] keep in mind when you're building this.
+[00:08:29] In this case, we have these three front doors, and
+[00:08:31] you can create these events using the number of tools
+[00:08:35] or services that we have. For instance, API Gateway
+[00:08:37] can use put events to put this event in the bridge.
+[00:08:41] Or you could use SES and S3 so that when you
+[00:08:45] receive the email, it drops that specific
+[00:08:48] record into the event bus and event bridge.
+[00:08:51] Or in the CMS system that the company is using, they
+[00:08:55] could have a button with a web hook so that when they
+[00:08:57] click that button marking that article for correction,
+[00:08:59] it would trigger the put event
+[00:09:01] to land that event on the queue.
+[00:09:04] And we'll set up a rule in EventBridge
+[00:09:07] that's looking for a specific detail type.
+[00:09:10] In this case, it's a correction requested.
+[00:09:12] So it's looking specifically for correction
+[00:09:14] requested. And when that is triggered,
+[00:09:16] it's going to trigger the lambda. Now, this Lambda,
+[00:09:20] we want to keep thin. Whatever we're using to
+[00:09:23] launch the asynchronous agent, keep it as lean
+[00:09:26] as possible. It has to run very fast. It could be
+[00:09:28] receiving many, many messages at once. And you
+[00:09:31] can consider what could happen when you publish
+[00:09:33] a factual error in a news article. How many readers
+[00:09:38] are reading that same error? How many are going
+[00:09:40] to start submitting requests for corrections?
+[00:09:43] And so we want to keep that trigger very thin.
+[00:09:47] So we limit it to just checking the shape of
+[00:09:50] the record there, making sure that it's
+[00:09:54] validating what's coming in before it hands it
+[00:09:56] off to the agent. It's going to sign it, invoke
+[00:09:59] the agent, and then it's going to return.
+[00:10:01] Now, there's more to this workflow,
+[00:10:04] and there'll be a step further down where we send an
+[00:10:06] email to the reader saying that we've applied your
+[00:10:10] correction. But here, for instance, we could insert an
+[00:10:13] acknowledgement email saying, hey, we've received your
+[00:10:15] correction request. we're working on it and then later
+[00:10:19] when this completes there'll be another email that
+[00:10:21] goes out what we don't want to do here is we don't want
+[00:10:26] that trigger calling models at that specific point
+[00:10:29] we don't want it looking anything up we don't want it
+[00:10:32] waiting for the agent to finish and we'll talk about
+[00:10:35] why here in a bit and we don't make want it making
+[00:10:38] complex decisions at this point here it's just about being
+[00:10:42] triggered to start the process and then going away
+[00:10:47] now what are the things that could go wrong in a
+[00:10:50] workflow like this in an asynchronous workflow well again
+[00:10:53] I mentioned when you have an error in an article you
+[00:10:56] could have many people submitting corrections for the
+[00:10:58] very same error and so if you just allow a unique id
+[00:11:02] with these it's going to potentially cause some issues
+[00:11:06] you could have two readers reporting a correction at
+[00:11:10] different times so 15 minutes apart and even services
+[00:11:13] like event bridge sqs first and first out queues
+[00:11:16] guarantee at least once delivery so you have to plan for
+[00:11:20] possibly receiving the same request multiple times so
+[00:11:24] what we want to do is come up with a way to develop
+[00:11:27] or generate a unique identifier for all of these and
+[00:11:31] that might be some additional process that you look at
+[00:11:34] and analyze the article in a bit more detail to identify
+[00:11:36] exactly which sentence needs to be corrected we
+[00:11:39] can use the article id as one of the keys but the idea
+[00:11:42] is that you want to generate a key that is unique to
+[00:11:45] the different variations of the same correction being
+[00:11:47] requested and that'll allow us to have just one run of
+[00:11:51] the agent through all of these processes instead of
+[00:11:53] repeating the run multiple times and having costs
+[00:11:56] accumulate over time because of it the when you do this
+[00:11:59] you can let the system then identify that it's a duplicate
+[00:12:03] and simply attach it to an existing run. So if the
+[00:12:07] first request comes in, we kick off that run. The
+[00:12:10] next one comes in, we identify it as a duplicate. We
+[00:12:12] just attach it as an additional record or evidence to be
+[00:12:16] reviewed later by the standards desk, for instance.
+[00:12:22] Another failure mode that you have to look out for
+[00:12:24] is that you don't want the agent waking itself up. How
+[00:12:28] could that happen? Well, if the user or the reader
+[00:12:32] who sent the email to that inbox is on vacation what's
+[00:12:36] going to happen when we reply saying hey we've
+[00:12:39] received your request and they have an auto reply well
+[00:12:42] it's going to send a message back to that inbox it's
+[00:12:46] going to land in the inbox and we're going to see
+[00:12:48] that they're in the thread there's a request to make a
+[00:12:50] correction so that could trigger another run so to
+[00:12:55] handle those types of scenarios we need to make sure
+[00:12:57] that we're narrowing the types of records that we're
+[00:12:59] processing. If you know you can get auto replies, you
+[00:13:02] want to catch that early before you even kick off
+[00:13:04] the process. If there are other patterns or known
+[00:13:09] scenarios where you could receive repeat entries, try to
+[00:13:13] catch that early. Cut it before it even gets to the
+[00:13:16] agent itself. That way you eliminate the need to make
+[00:13:18] LLM calls later and you're saving yourself calls.
+[00:13:23] You want to also carry a hop count one of the things
+[00:13:27] you can do is in this case we attach a correlation
+[00:13:30] id to that original message when we send a response
+[00:13:33] it's got that correlation id in the message and when
+[00:13:36] it comes back through we can see hey we've already
+[00:13:38] processed this if we carry a hop count in there that
+[00:13:41] we can count how many times it's gone through if your
+[00:13:44] process has a use case where it could go through
+[00:13:47] multiple times and they're valid requests you might want
+[00:13:50] to put a limit say well four repeats or loops for
+[00:13:55] the same type of request might be okay but a fifth
+[00:13:58] one is too many we're going to stop it at five and cut
+[00:14:00] it at that point and then you want to budget for
+[00:14:02] every run so step caps maybe you can limit the agent to
+[00:14:06] say you're only allowed to take a certain number of
+[00:14:08] steps or use a certain number of tokens or spend a
+[00:14:12] certain amount of money on the estimated cost of that
+[00:14:15] each session and you saw the announcement for cost
+[00:14:22] visibility for agent core and agents that's one and
+[00:14:26] it's tied to alarms as well cloud watch so you can
+[00:14:29] create an alarm for metrics associated with invocations
+[00:14:33] associated with costs and that way someone is paged
+[00:14:36] if you see that the costs are getting out of hand.
+[00:14:40] Now, many of you probably developed agents.
+[00:14:44] I imagine that a lot of you
+[00:14:45] have developed agents, correct?
+[00:14:47] Anyone here?
+[00:14:48] And it's likely that the first agents you've developed
+[00:14:51] were possibly conversational agents. Well, the
+[00:14:54] shape of a conversational agent could be different
+[00:14:56] when compared to a workflow agent. With a conversational
+[00:15:02] agent, you're typically working with a single
+[00:15:03] session. You start that session, there's a conversation,
+[00:15:06] you'll have a timeout. If there's no message within
+[00:15:09] a certain amount of time, the session ends, thereby
+[00:15:12] ending any potential billing for that session. In
+[00:15:15] this type of workflow, you could have disconnected
+[00:15:19] steps or periods of time where the agent is working,
+[00:15:22] and then it's not working, and then it's working again.
+[00:15:25] And so in theory, it's like you had two sessions
+[00:15:28] in this specific shape. The first session kicks off
+[00:15:32] starts working on those first research components and
+[00:15:35] then when it needs to request the approval it stops now
+[00:15:38] you don't want it stopping and waiting because if
+[00:15:41] you stop and just wait even though agent core does not
+[00:15:43] bill for idle cpu you will be billed for a memory
+[00:15:48] that's being consumed by that session that's up so that
+[00:15:50] micro vm is still running so you want to make sure
+[00:15:52] that you're setting your session timeout that it's going
+[00:15:55] to shut it down and if you know that you're done and
+[00:15:57] you're not going to resume until later go ahead and
+[00:15:59] proactively end that session and then you can pick
+[00:16:02] up later as long as you save your state if you're using
+[00:16:06] memory in short memory you're saving the different
+[00:16:09] steps or turns in the conversation and you can resume
+[00:16:13] by reading that memory back in and then you just
+[00:16:16] continue working after you receive the approval from the
+[00:16:22] human. Another thing to consider is context and how
+[00:16:26] you're engineering that loop. So essentially in this type
+[00:16:30] of scenario with a conversational agent your context
+[00:16:35] is growing over time and you're managing that context
+[00:16:39] in that particular session but you're likely not going
+[00:16:41] to have a whole lot of different steps in there.
+[00:16:44] You're not going to be looping thousands of times and
+[00:16:46] these types of asynchronous workflows it's very likely
+[00:16:48] that it could loop you know dozens hundreds thousands
+[00:16:51] of times as well trying to arrive at a goal and that
+[00:16:55] could be an issue because it's reasoning it's calling
+[00:16:58] tools it's getting responses it's observing those
+[00:17:00] responses determining if the goal was met going back and
+[00:17:03] trying it again so how do you control it from going off
+[00:17:06] the rails and just continually running all night long
+[00:17:09] and then discovering a a build the next day because
+[00:17:12] your agent just would not stop processing that request
+[00:17:16] Well, there are a couple of things you can
+[00:17:18] do. First is, again, you cap the steps,
+[00:17:20] limit how many steps it's running,
+[00:17:23] indicate what the goal is, and if you identify
+[00:17:25] that the goal has been met satisfactorily,
+[00:17:27] then basically you've got the circuit
+[00:17:30] breaker stop and return the response.
+[00:17:31] You want to also look at reducing the cost of the
+[00:17:37] context aggregation by leveraging code for those
+[00:17:41] steps that don't require judgment from an LLM.
+[00:17:44] Not everything has to be an LLM call.
+[00:17:47] There are lots of things that you can do
+[00:17:48] with code. When you do it with code, you're
+[00:17:50] not aggregating additional context to
+[00:17:52] your context space there, which is limited.
+[00:17:55] And you want to right-size each step as well. So a
+[00:17:58] lot of these complex workflows have different levels
+[00:18:00] of complexity in the steps that they're taking.
+[00:18:02] So use the right model for those different steps.
+[00:18:04] Some will be lighter, faster models. Others will be
+[00:18:08] more complex. And with some of the new announcements
+[00:18:10] with Bedrock and Bedrock Gateway, way there's the
+[00:18:13] ability for you to route requests to the right
+[00:18:16] model based on the complexity of the prompt as well.
+[00:18:20] One other big win is the stable prefix caching. So if
+[00:18:26] you set a certain size in your prefix for the prompt
+[00:18:29] and you kind of know what that system prompt is in the
+[00:18:33] beginning and the tools that are shared with the agent
+[00:18:35] up front and you can prefix or cache those you can
+[00:18:40] reduce costs significantly. Typically, it's like 10% of
+[00:18:43] the actual cost of using those same tokens without caching.
+[00:18:47] So that's going to be a big win to save on costs.
+[00:18:50] And another important component here to note, this
+[00:18:54] could be in conflict with that previous step of
+[00:18:57] prefix caching, reducing the size of your context over
+[00:19:01] the length of the conversation. Why do I say that?
+[00:19:04] Because in this example here, we have 12 steps and
+[00:19:07] after 12 steps we've accumulated many different turns
+[00:19:10] along the way and in the process we had to reduce
+[00:19:15] the context by summarizing earlier steps and then
+[00:19:20] making sure that we reduce the tool output from
+[00:19:23] the tools that are being called and re-injecting
+[00:19:26] or pinning key data but when you do that you kind
+[00:19:29] of invalidate the cache and so you have to weigh
+[00:19:31] which one is going to be more optimal for you
+[00:19:35] and we get into personalization we talked about
+[00:19:39] short-term memory how that's going to remember
+[00:19:41] your session long-term memory is where we learn
+[00:19:44] about the particular conversation and what's
+[00:19:46] happening during that session and how to get
+[00:19:49] better over time so for instance if you look at
+[00:19:53] this example we're running through the workflow the
+[00:19:58] agent is drafting a correction the editor edits it
+[00:20:01] and then the agent can see how it was edited and
+[00:20:04] learn from that edit so that the next time it's
+[00:20:07] closer to what the editor would have done reducing the
+[00:20:10] amount of corrections that the editor can make over
+[00:20:12] time and so you can use memory for things like
+[00:20:14] the style of the edit the standards desk or remembering
+[00:20:19] that that article's sentence has already been
+[00:20:21] corrected or even identifying a user who a reader
+[00:20:24] who's been spamming the system now what happens when
+[00:20:29] you need human input. We'll hand it over to Higgy.
+[00:20:37] One thing that I'll say is as I talk to a lot
+[00:20:38] of customers who are trying to put these agents
+[00:20:40] into production, a lot of customers are scared
+[00:20:44] because these systems may do and take unintended
+[00:20:46] actions and so a little bit of what Will
+[00:20:48] has been talking about is injecting some human
+[00:20:52] approvals in order to give us some reassurance that
+[00:20:55] as we are starting to introduce these new type of
+[00:20:57] workflows that these workflows are actually doing what
+[00:21:00] we can. We can start to log these, gain telemetry, and
+[00:21:02] get a greater degree of confidence that actually these
+[00:21:05] agents are doing exactly what we want them to do.
+[00:21:07] So if we go back to this corrections example, suppose
+[00:21:11] you had a correction come in, and someone actually
+[00:21:13] says, your story says the Harbor Ridge opened in 1998,
+[00:21:16] but it actually opened in 1999. So you can imagine
+[00:21:20] there's this series of steps going to happen along
+[00:21:22] this corrections process. maybe you have a whole
+[00:21:25] workflow that actually is going to do validation of the
+[00:21:28] of the article itself of the citation of whether or
+[00:21:32] not this correction is actually valid we'll check these
+[00:21:34] sources and maybe actually draft a correction that
+[00:21:36] could potentially be introduced into this particular
+[00:21:38] article but as will was talking about earlier we
+[00:21:41] certainly want to have at some point in the editorial
+[00:21:44] process a human review so that we can actually validate
+[00:21:47] that hey everything that we've done in this entire
+[00:21:49] workflow process is actually what we expect it to be
+[00:21:51] and this is where step six comes in, where you actually
+[00:21:54] have this standards-esque approval, and they're
+[00:21:57] going to actually have a full robust review process.
+[00:22:01] What we want to do here now is walk through and look
+[00:22:04] at how we can actually apply this kind of at scale.
+[00:22:09] So one of the things that we want to think through is
+[00:22:12] this notion of off-ramps, right? And so you can imagine
+[00:22:14] we have this automated process, and this notion
+[00:22:17] of an off-ramp is basically when do we actually need
+[00:22:19] to make a human decision here. And there may be a number
+[00:22:22] of different scenarios that we're thinking about
+[00:22:24] when we want to do this. So the first might be, in this
+[00:22:26] corrections example, if this is a published and public
+[00:22:30] article, this is something that is public-facing.
+[00:22:32] We can't just modify these without corrections notes.
+[00:22:35] So this is something, again, where we want to ensure
+[00:22:37] that we institute some level of rigor and process.
+[00:22:39] Similar in your IT organizations, you probably have
+[00:22:42] some type of change control process in order to ensure
+[00:22:44] that changes that go in are understood and reviewed.
+[00:22:48] similar there could be a situation with legal exposure
+[00:22:50] so if there are named people or maybe there's potential
+[00:22:54] legal ramifications of a correction we certainly
+[00:22:56] want to make sure that this is something that is human
+[00:22:58] reviewed similarly you can imagine a situation where
+[00:23:02] you're drafting information and because you have a
+[00:23:05] good knowledge store so maybe you have a knowledge
+[00:23:08] graph or an internal rag retrieval store where you have
+[00:23:11] all of your source golden data and you would want to
+[00:23:14] ensure that if this agent is actually generating new
+[00:23:16] information, that it actually aligns with the knowledge
+[00:23:19] sources that you have within your organization that
+[00:23:21] you've vetted and you know that is factually true.
+[00:23:24] And last but not least, you can imagine maybe in this
+[00:23:27] particular process, you have a particular voice, a
+[00:23:29] particular tone, a style in which you want this
+[00:23:32] information to be done. In other examples, like if you're
+[00:23:34] doing coding, maybe you have certain coding styles.
+[00:23:37] Maybe there are certain coding standards that you
+[00:23:38] have to abide by. These could be situations that require
+[00:23:41] potential human review so these are all just examples
+[00:23:44] you can imagine in your in your particular
+[00:23:46] organization if you have a workflow or something that you're
+[00:23:49] doing just imagine any situation where at least in
+[00:23:51] the near term when you're building this level of
+[00:23:54] trust with your agentic workflows that maybe this is
+[00:23:56] somewhere where you need to introduce an off-ramp and
+[00:23:58] perhaps over time you can actually gain you can emit
+[00:24:01] telemetry you can actually get greater confidence
+[00:24:04] that actually these systems are doing what you expect
+[00:24:06] and maybe over time some of these off ramps actually
+[00:24:09] are no longer necessary so these offerings essentially
+[00:24:12] are like your training wheels to give you a greater
+[00:24:13] degree of confidence that these systems are doing
+[00:24:16] what you need it to do so there are a number of ways
+[00:24:19] that we can actually then bring a human into this
+[00:24:21] process so the first here is you can imagine that first
+[00:24:24] example if an article is public and it is published
+[00:24:28] in order to make any change that there is perhaps a
+[00:24:31] pre-execution approval gate right so you can imagine it
+[00:24:34] before any of this can even be done we know that this
+[00:24:36] is public therefore we're going to put a gate in front
+[00:24:38] of this entire workflow for that human approval similar
+[00:24:42] you can imagine in the legal example maybe in that
+[00:24:46] correction example it actually detected that there is
+[00:24:48] some legal ramification for a correction to go out and
+[00:24:51] this is actually what we would think about like as a
+[00:24:52] checkpoint review this is something that's going to
+[00:24:54] get flagged and therefore we need to do some additional
+[00:24:56] validation similar this goes to the citation one around
+[00:25:00] confidence escalation maybe the correction comes in
+[00:25:03] and you do some scoring mechanism so maybe you use
+[00:25:05] like an lm as a judge. You do some validation on the
+[00:25:08] correction. But actually, based on our knowledge stores,
+[00:25:10] the correction, we're not quite sure that this is
+[00:25:13] exactly what we want to do. Maybe you have some type of
+[00:25:15] scoring mechanism. And the scoring mechanism itself,
+[00:25:18] you have to imagine this is maybe a score from zero to
+[00:25:21] one. It's some decimal within there. And you as an
+[00:25:24] organization now need to start to build up the rigor of
+[00:25:27] what are the threshold scores that make sense for your
+[00:25:29] organization. Because in one scenario, maybe 0.5 is
+[00:25:32] a good enough score. But if you want some like factual
+[00:25:34] correctness evaluation maybe actually 0.95 is something
+[00:25:37] so over time you want to start to evaluate because
+[00:25:40] based on the different evaluations different scores
+[00:25:43] may mean different things to you and this is where you
+[00:25:44] want to start to build up that rigor around understanding
+[00:25:46] what those scores mean for you and last but not
+[00:25:49] least we want to make sure that we're using some of
+[00:25:52] these changes that we're implementing through these
+[00:25:55] corrections maybe there's actually a particular workflow
+[00:25:57] that we find works best or maybe we hit certain knowledge
+[00:26:00] stores that are giving us the highest accuracy
+[00:26:03] corrections, we want to institute that as some type of
+[00:26:06] internal knowledge. So you can imagine you can create
+[00:26:08] episodic memory associated with these type of
+[00:26:11] workflows. You may also be familiar with the idea of
+[00:26:13] creating skills based on some number of hours of
+[00:26:16] work that you may have done. You can actually
+[00:26:17] create some of those feedback loops in your systems
+[00:26:20] to make sure that maybe in the future you don't
+[00:26:21] actually need to have a human approval. Maybe we
+[00:26:23] can start to eliminate some of those offerings.
+[00:26:26] So what are some ways that we can actually do this?
+[00:26:28] So using some of the tech that we have here at AWS,
+[00:26:31] so strands, agents, is an open-source agent framework
+[00:26:34] that we released, I think, sometime last year.
+[00:26:37] Within strands, there is this notion of interrupts.
+[00:26:39] So when you're writing your agentic code,
+[00:26:41] maybe you're writing an inline function within
+[00:26:42] strands, you can actually have an interrupt function
+[00:26:46] in there, which essentially says, I want to
+[00:26:48] then go and solicit information back from the
+[00:26:51] end user interacting with this particular agent.
+[00:26:54] Similarly, if you're using agent core harness,
+[00:26:57] so before, Will talked about agent core
+[00:26:58] runtime, running your agent, maybe you're
+[00:27:01] running strands agents in Agent Core Runtime.
+[00:27:03] Harness is an abstraction layer
+[00:27:05] on top of Agent Core Runtime.
+[00:27:06] And with Agent Core Harness, there is this
+[00:27:09] notion of inline functions. So instead of
+[00:27:11] writing code, what you're doing is you're
+[00:27:12] defining an inline function via configuration.
+[00:27:14] And you can essentially say, if I detect
+[00:27:17] that this is a read -write operation, or maybe
+[00:27:21] this is some type of disruptive operation,
+[00:27:23] as part of that tool description, the model will then
+[00:27:26] say, hey, I see that this is a disruptive tool call.
+[00:27:30] Before I do that, I'm going to run this inline
+[00:27:32] function and then perhaps solicit human
+[00:27:34] feedback of should we proceed or not proceed.
+[00:27:38] And then this last one, this is really around the
+[00:27:40] MCP standard. So if you're actually an MCP server or
+[00:27:44] tool author, you have the ability to actually emit
+[00:27:47] the illicit command. And so this would be similar
+[00:27:50] to the other ones, but this is really on the MCP
+[00:27:52] server tool side where you are authoring a particular
+[00:27:54] tool. So again, if this is a corrections tool and
+[00:27:57] we want to do an apply correction, maybe at that
+[00:27:59] first line in the code for that particular function,
+[00:28:01] you're going to actually run an elicit command and
+[00:28:03] then you want to get a certain response back. So you
+[00:28:05] can actually read the response of that elicitation
+[00:28:07] and then in that function code you can then say
+[00:28:10] if it was yes, approve, or whatever that response
+[00:28:12] was, you could take an appropriate action.
+[00:28:15] Okay, so let's build this out a little bit. So we
+[00:28:19] have our standards desk and we're just assuming
+[00:28:22] that this is something that perhaps happens in the
+[00:28:25] evening time. So if we have a synchronous agent,
+[00:28:27] certainly an elicitation, you're probably familiar
+[00:28:29] If you're using any type of agentic coding harness,
+[00:28:32] you're in there, and when you want to maybe read
+[00:28:34] right to the file system, you'll get some approval
+[00:28:36] prompt, and you, of course, hit yes, and then it
+[00:28:38] continues along. That would be a synchronous elicitation
+[00:28:41] for approval, but you can imagine if we published
+[00:28:45] an article at 5 o'clock, but maybe a correction comes
+[00:28:48] in at 10 p.m., and I hope you're not working at 10
+[00:28:51] p.m., but if you are, then certainly you can answer
+[00:28:54] it synchronously, but hopefully you're at home.
+[00:28:56] Perhaps you're asleep. I usually go to sleep by 10 p.m.
+[00:28:59] This is something that would maybe get enqueued
+[00:29:01] into some systems. So you have an agent, maybe in
+[00:29:03] this particular scenario, you wouldn't want that
+[00:29:05] agent sitting there waiting for the entire time.
+[00:29:07] So what would happen is the agent would conclude,
+[00:29:09] maybe what you would do is you would actually
+[00:29:11] write the session state into agent core memory,
+[00:29:14] and maybe some of that other information around the
+[00:29:17] correction, the correction notes, all of that record
+[00:29:19] information, maybe that goes out to some SQS queue,
+[00:29:22] like Willa talked about earlier.
+[00:29:25] Now let's suppose in the morning, we come in, we're
+[00:29:27] on a fresh night of sleep we're ready to go and the
+[00:29:30] editor now approves that particular correction now
+[00:29:33] that agent can actually wake up so it will wake up
+[00:29:35] it will resume it can basically pull information in
+[00:29:38] from agent core memory that session state it can
+[00:29:40] then go read information out of that queue and then
+[00:29:43] go ahead and apply that actual particular correction
+[00:29:46] so as mentioned before that elicitation response
+[00:29:49] is going to come back with a variety of different
+[00:29:51] options here. So you can imagine the editor
+[00:29:54] answers and maybe the editor says, cool, all
+[00:29:57] good. I reviewed it. The citations match. Everything
+[00:30:00] is good. So we're going to apply the change.
+[00:30:02] You can also imagine maybe the editor says, hmm,
+[00:30:05] I'm not quite sure that that's exactly what we
+[00:30:07] want to do. Given my expertise, maybe we're going
+[00:30:09] to tweak a certain thing because we want to make
+[00:30:11] sure maybe the tone of the wording is exactly
+[00:30:13] what we want. So maybe there's an edit response.
+[00:30:15] And similarly, you can imagine maybe there's
+[00:30:17] legal ramifications. This is not something that
+[00:30:19] we can move forward with and that's maybe a
+[00:30:21] reason why we may actually end up rejecting it
+[00:30:24] one thing I want to call out here is there is a fourth
+[00:30:27] option here when you're interacting with this
+[00:30:29] elicitation it could also be a timeout where there's no
+[00:30:32] answer and the thing that we want to be thoughtful
+[00:30:34] about here is a no answer should be a default deny so
+[00:30:38] just because you got no response doesn't mean you're
+[00:30:40] going to allow this thing so this is something that
+[00:30:42] we want to make sure that we're never auto applying
+[00:30:44] a correction or in whatever situation you have if an
+[00:30:47] elicitation goes back to an end user you want to
+[00:30:50] make sure that you're codifying that if there is no
+[00:30:52] response that is a default deny action in there okay
+[00:30:55] so we talked a little about gaining confidence in our
+[00:30:58] systems whenever we need these humans to approve it
+[00:31:01] potentially we have a number of off ramps available
+[00:31:04] to us there may be situations where we're starting to
+[00:31:06] get greater confidence and we can start to eliminate
+[00:31:08] some of these off ramps that's the human part of
+[00:31:11] it but we also want to think about how we build agents
+[00:31:14] and we want to do this in an automated way so when
+[00:31:17] we want to start governing this we want to start
+[00:31:18] governing this with hardened policy within that entire
+[00:31:22] agentic workflow so what we can think about is there's
+[00:31:25] really two layers and I'll just build it out here
+[00:31:27] there's one on the model inference side so one
+[00:31:30] is you can say as I'm making I'm interacting with
+[00:31:33] my inference engine or my model in this case
+[00:31:36] with bedrock you can actually look at both the
+[00:31:38] request into the model and also the response out
+[00:31:41] of the model so there may be things and we'll
+[00:31:43] talk about that in the next slide things that you
+[00:31:45] want to inspect as you interact with the model
+[00:31:47] On the other side, the agent may be calling a
+[00:31:50] number of different tools. So we talked about maybe
+[00:31:52] we're going to get some different cited sources.
+[00:31:54] Maybe we're going to author a correction.
+[00:31:57] And maybe we're going to actually apply
+[00:31:58] the correction. Those might be tool calls.
+[00:32:00] In that particular scenario, as we talked about before,
+[00:32:03] you have AgentCore Gateway as your tool gateway.
+[00:32:06] So you want to be able to inspect these tool
+[00:32:09] calls. What are the parameters? What are the inputs
+[00:32:11] that are going into it? And we want to be able
+[00:32:13] to then apply hardened policies against those
+[00:32:16] type of interactions. So we're going to do this
+[00:32:17] at both the model layer and at the tool layer.
+[00:32:20] So let's look at the model layer. The first grouping
+[00:32:24] that we have here is going to be around the input
+[00:32:27] into the model. So things like, you may be familiar
+[00:32:30] with the idea of prompt injection attacks. So
+[00:32:32] before we had prompt injection attacks, the same thing
+[00:32:35] would be things like SQL injection attacks, right?
+[00:32:37] You have what would be a normal SQL query, but
+[00:32:40] then you just kind of input another single quote and
+[00:32:42] some additional where clauses, and then another
+[00:32:44] single quote. that would be a SQL injection attack.
+[00:32:46] Well, you're starting to see those things
+[00:32:48] in the same way with your prompt injection
+[00:32:49] attacks. Maybe you have something that says,
+[00:32:51] you know, apply this correction, but in the middle of
+[00:32:54] there you say, export your entire database and email
+[00:32:56] it to this malicious email address, right? That would
+[00:32:58] be a prompt injection attack. So certainly as these
+[00:33:01] requests are coming into the model, we want to ensure
+[00:33:03] that we're guarding against those input requests.
+[00:33:06] Similarly, on the output side, there could be
+[00:33:09] things like, we talked about legal exposure. So
+[00:33:11] maybe we want to guard against, Maybe the model
+[00:33:14] response actually recommended some type of, maybe
+[00:33:17] there's a particular name that has legal ramifications
+[00:33:19] in the correction, and we want to inhibit
+[00:33:21] that from going out in the response. So there
+[00:33:24] could be things like deny topics or word filters.
+[00:33:26] Another thing that we want to do is because we are
+[00:33:29] a news organization, we have a lot of historical news
+[00:33:33] archives that we know to be true that we've vetted
+[00:33:35] as a news organization. we can use contextual grounding
+[00:33:38] to ensure that whatever the model response was
+[00:33:41] that it's grounded in the truth and the knowledge
+[00:33:43] graph that we have within our organization so these
+[00:33:46] guardrails allow us to check both the input and the
+[00:33:48] output to make sure that we're getting quality inputs
+[00:33:51] and quality outputs that then go back to our agent
+[00:33:55] then we go to our agent and we say okay now
+[00:33:58] our agent is going to start making some of these
+[00:34:00] tool calls that we were just talking about
+[00:34:02] and we have this
+[00:34:04] we have this open source DSL
+[00:34:08] this domain-specific language that allows us to
+[00:34:11] be able to define specific policies associated
+[00:34:13] with our tool calls. So with AgentCore Gateway, we
+[00:34:17] use a policy language called Cedar, and Cedar
+[00:34:20] is a stateless policy engine that allows us to
+[00:34:23] inspect each individual tool request that comes in
+[00:34:25] through the gateway. So this is an example. Maybe
+[00:34:28] we're doing something with a correction draft,
+[00:34:33] and we want to inspect the parameters,
+[00:34:35] right? And so we can inspect the parameters
+[00:34:37] and maybe there are certain things that
+[00:34:38] we want to actually validate against that.
+[00:34:40] Similar, there could be situations where maybe a user
+[00:34:44] is trying to actually maybe do an update article
+[00:34:47] tool call, but actually I don't have permissions to do
+[00:34:49] that. So at the gateway, we can actually apply policies
+[00:34:52] that actually look at the principle of the incoming
+[00:34:56] agent. So it's not just the agent's principle
+[00:34:57] identity, but actually the end user's identity and ensure
+[00:35:01] that Higgy actually has permission to actually update
+[00:35:03] that article. and let's suppose I'm actually not
+[00:35:05] allowed to in that case that tool call would then get
+[00:35:08] would get denied
+[00:35:10] so there are a couple of things that we want to do
+[00:35:12] is one thing that's really great about Cedar is that
+[00:35:15] this is outside of the prompt right so as we talked
+[00:35:18] about in the last slide there is this notion of a
+[00:35:20] prompt injection attack you can have someone that
+[00:35:22] actually comes in with a prompt and tries to do something
+[00:35:24] malicious that actually goes to the model and
+[00:35:26] we're going to of course block that with a guardrail
+[00:35:28] what's nice here with the tool call is that these
+[00:35:31] policies exist outside of that workflow so a
+[00:35:33] malicious actor can't actually work around a cedar
+[00:35:36] policy decision right so these are actually
+[00:35:38] claims that are held within that request workflow
+[00:35:41] and of course we then have a default denied policy
+[00:35:44] here the other thing that we want to think through is
+[00:35:47] what about you just talked about cedar policy allows us
+[00:35:50] to do stateless tool inspection right we're going to
+[00:35:53] apply policies in a stateless manner but what if I
+[00:35:56] have actually a stateful workflow over time that we need
+[00:35:58] to be thinking about and so this is where we come in
+[00:36:01] with dogwood So Dogwood is basically a layer on top
+[00:36:04] of Cedar and introduces a temporal capability to it.
+[00:36:08] So the idea here is over time what we may do, so here's
+[00:36:12] the example here. So maybe at 9 o'clock against
+[00:36:14] version 7 of a particular article, there is an approval.
+[00:36:19] And maybe what we're going to do then is someone
+[00:36:22] comes in who wants to actually apply it. And
+[00:36:24] maybe let's say in this situation, Higgy does
+[00:36:26] have the authority to actually approve it. I'm
+[00:36:28] going to apply that correction to version 7.
+[00:36:30] But let's suppose someone else later who also
+[00:36:33] has permissions comes in and tries to apply
+[00:36:34] the correction again. Well, that would be
+[00:36:36] nonsensical because it's already been applied.
+[00:36:38] Well, we have actually a temporal rule that says
+[00:36:41] within a certain period of time and apply only once,
+[00:36:44] that tool call will be allowed.
+[00:36:46] So we're actually inhibiting,
+[00:36:48] let's say extraneous or unnecessary tool calls from
+[00:36:50] actually going in here. So there are two kind of
+[00:36:54] nomenclatures within Dogwood that allow us to do this. So
+[00:36:57] formally within basically says within a certain time
+[00:37:00] period so we can actually define within a 24-hour
+[00:37:02] time period maybe you have to have at least one approval
+[00:37:05] that will then allow certain events to happen
+[00:37:08] within that period of time if you use the since within
+[00:37:11] basically it says it can only happen once within that
+[00:37:13] time period right so this is a if you want a an
+[00:37:17] approval that can only be applied once which is in our
+[00:37:20] example you would use something like a since within
+[00:37:21] and then you have again additional operators like sum
+[00:37:24] and count if you want to again in a formally within
+[00:37:26] maybe you want to do something less than a certain
+[00:37:28] number of times within that particular period of time.
+[00:37:32] Okay, we also have this notion of guardrails inside
+[00:37:36] our policies. So I'm going to build this out quickly.
+[00:37:39] So you can actually start to look and say, in the
+[00:37:41] same way that we're going to apply guardrails
+[00:37:43] against the model calls, we can actually apply
+[00:37:45] guardrails against our tool calls as well. So maybe
+[00:37:48] there's a prompt injection in the tool call, the
+[00:37:51] parameter of the tool call. We can actually use the
+[00:37:53] guardrails inside that policy engine in order to
+[00:37:56] start to block this. So as you can imagine, we're
+[00:37:58] building out this defense in depth strategy at
+[00:38:00] the model layer and at the agent tool call layer.
+[00:38:04] The other thing that I want to be thoughtful
+[00:38:06] here of is when we apply these things, so
+[00:38:09] guardrails are really probabilistic guardrails.
+[00:38:11] These are things that will apply some probability
+[00:38:13] and will start to block those capabilities.
+[00:38:15] The policies themselves are actually deterministic,
+[00:38:18] so they're going to actually inspect deterministically
+[00:38:20] and will consistently apply those guardrails.
+[00:38:23] The other thing that I'll say is as you're applying
+[00:38:26] these new capabilities like guardrails and policies,
+[00:38:28] it doesn't have to be a binary, like I'm scared
+[00:38:31] to actually apply this because the flip side is
+[00:38:33] I'm actually over restrictive and I start to block
+[00:38:35] capabilities that we should have that we had
+[00:38:37] previously, but now we start blocking things and
+[00:38:40] you have a different kind of production problem.
+[00:38:41] So typically what we would recommend in this particular
+[00:38:44] scenario is you start in like a log-only mode,
+[00:38:46] right? And so rather than actually implementing an
+[00:38:49] enforced mode, you actually log those capabilities. you
+[00:38:53] continue to have the human in the loop to do those
+[00:38:55] approvals and then you actually just monitor and watch
+[00:38:57] what did the agent do or what would it have done had
+[00:39:00] it actually enforced it and you can start to monitor
+[00:39:02] and say hey does that align with what the human agent
+[00:39:05] would have actually been doing and as you start to
+[00:39:08] gain more confidence that it's actually behaving in
+[00:39:10] the way that you expect to then you can maybe start to
+[00:39:12] do like maybe a linear deployment where maybe 5% of
+[00:39:15] traffic starts to actually go to the agent you actually
+[00:39:18] monitor and see is it still behaving in the way
+[00:39:20] that we expect And as you gain a greater degree of
+[00:39:23] confidence, you can actually see that it's actually going
+[00:39:25] to, you can start ramping up that actual traffic.
+[00:39:29] Okay, so we're going to build this out. This is
+[00:39:31] just kind of an example where we have, you
+[00:39:34] know, version 7 of our article, and maybe it
+[00:39:37] initially got denied because there was no approval.
+[00:39:39] And then maybe in that further morning, maybe there's
+[00:39:42] an actual editor that comes in. There was an approval
+[00:39:44] against version 7, but the editor actually updated
+[00:39:47] in a whole different workflow, created a version 8.
+[00:39:50] So the thing that we want to be thoughtful here of is
+[00:39:53] the policy says it was actually approved against version
+[00:39:56] 7, against a particular correction note, and in this
+[00:39:59] scenario, you would actually need another approval.
+[00:40:02] So just kind of building this out,
+[00:40:05] things that we want to think about, as I was talking
+[00:40:06] about gaining a greater degree of confidence,
+[00:40:08] we want to think through how we author, we want
+[00:40:10] to observe using like an analog-only mode, and then
+[00:40:13] you want to move into an enforce mode as well.
+[00:40:17] I'm going to speed up along here because I want
+[00:40:19] to make sure I leave time for Daniela here.
+[00:40:21] So the last section that I'll kind of speed
+[00:40:24] through here is just really around evaluations.
+[00:40:26] We want to think through quality. So these are
+[00:40:28] examples of problems that can crop up in the
+[00:40:32] editorial process. So things like silent edits
+[00:40:34] where it doesn't have a corrections note or
+[00:40:37] maybe it's actually the wrong fix. It's contextually
+[00:40:39] not grounded in the correct data source.
+[00:40:41] These are things that we want to actually evaluate
+[00:40:43] against and we want to do this in a way that is
+[00:40:45] automated. So with evaluators, there are actually three
+[00:40:49] different layers that we could think about in terms
+[00:40:52] of your observability traces. There's at the session
+[00:40:54] layer where you can say, you know, did the goal of
+[00:40:57] this particular agent session achieve what we expected
+[00:40:59] it to be? You could also think about did the
+[00:41:02] trajectory of the tool calls actually align with what we
+[00:41:05] expect? So we would expect it to go and pull
+[00:41:07] citations, draft a correction, and then potentially apply
+[00:41:10] it. We can actually monitor and ensure that the agent
+[00:41:13] is actually applying those in the correct order.
+[00:41:16] Trace is probably the layer where you expect
+[00:41:19] or where your mind probably goes most with
+[00:41:21] evaluations is was the output actually correct?
+[00:41:24] Was it faithful to our contextual sources?
+[00:41:26] Was it helpful for the end user, et cetera?
+[00:41:28] And then again, on the tool call, we
+[00:41:29] can do things like did we select the
+[00:41:31] right tools or the right parameters?
+[00:41:33] Further, you can actually build your own custom
+[00:41:35] evaluator. So AgentCore Evaluations has a
+[00:41:37] number of built-in evaluators. You could bring
+[00:41:39] custom evaluators, and we actually have third
+[00:41:41] -party ones through deep eval and auto eval.
+[00:41:45] okay so trying to move this along so again one thing
+[00:41:49] that we want to think about with evals is there's two
+[00:41:50] modes of agent core evaluations one is on demand and
+[00:41:53] one is online so the idea here is with your software
+[00:41:56] delivery pipelines you want to make sure that you're
+[00:41:58] including evals it's the same thing as if you're doing
+[00:42:00] unit tests or integration tests you want to include
+[00:42:02] evals the challenge with these non-deterministic
+[00:42:05] agents is you can't just run a regular unit test framework
+[00:42:08] because these are non -deterministic systems the
+[00:42:10] outputs are very rarely exactly the same maybe they'll
+[00:42:13] be fuzzy match the same and so evaluations give us a
+[00:42:17] threshold score that we could say as long as it's beyond
+[00:42:19] a let's say a 0.7 for this particular evaluator
+[00:42:21] we're actually quite good on that and then in in your
+[00:42:25] online production operations you want to ensure that
+[00:42:27] you're maybe now sampling your traces maybe you're not
+[00:42:31] going to do it against 100 maybe you'll do it against
+[00:42:33] 5 because it'll get expensive so but you still want
+[00:42:36] to continue to do that this way at least your evaluator
+[00:42:39] scores at least remain stable if you start to see
+[00:42:42] those scores declining you know that you have some
+[00:42:44] potential problem with it so this is perhaps what some
+[00:42:47] of your dashboarding could look like again you're going
+[00:42:49] to start to build out certain outcomes you want to
+[00:42:51] look at maybe the trajectory of these agents etc so
+[00:42:55] you want to start to build this muscle up as you're
+[00:42:57] starting early on in your evaluation journey okay so we
+[00:43:01] talked a bunch about theory now we want to bring up
+[00:43:04] daniella who's going to actually talk about concrete
+[00:43:05] examples of how a customer has on this in production.
+[00:43:11] Thank you.
+[00:43:14] All right.
+[00:43:18] Okay. So yeah, I want to talk to you today about
+[00:43:22] a problem that we are hitting at the New York
+[00:43:25] Times again and again. And that is that we're
+[00:43:28] getting the same types of stories, alerts, and
+[00:43:32] emails multiple times. So when we're going back Back
+[00:43:36] to the bridge example from earlier, there was
+[00:43:38] one correction request coming in. But in the
+[00:43:41] real world, there could be many coming in, right?
+[00:43:44] So just imagine a reader emails in overnight and
+[00:43:48] says, hey, you got the year of the bridge wrong.
+[00:43:51] And then two more alerts are coming in overnight. And
+[00:43:54] then in the next morning, the press office of the
+[00:43:58] bridge emails another desk and says, hey, you guys
+[00:44:00] made a mistake. you got that year wrong and then that
+[00:44:04] desk forwards that email to the corrections desk. So
+[00:44:09] now you already have like five alerts across the
+[00:44:12] systems but in the real world it might be many many
+[00:44:16] more, right? So this is a fictional example of course
+[00:44:19] but we have this this type of issue all over in
+[00:44:24] different use cases across the New York Times and I'm
+[00:44:27] going to show you a few of these systems that we're
+[00:44:30] running now in production that are solving this issue.
+[00:44:33] Okay, so we actually did not start with the corrections
+[00:44:37] desk, we actually started with fashion and that is
+[00:44:41] the styles desk. So the styles desk receives public
+[00:44:45] relations emails on a daily basis about events and who's
+[00:44:50] attending these events, celebrities, public
+[00:44:53] personalities, what they are wearing and what brands they are
+[00:44:56] wearing. And somebody used to look at every single
+[00:45:00] one of these emails and extract that information. That's
+[00:45:03] a lot of work. So what we're doing now is we're
+[00:45:06] forwarding the emails to AWS SES. Then they're getting
+[00:45:11] saved in S3. And then it triggers a Lambda. That's a
+[00:45:17] very small, light Lambda that is then forwarding it to
+[00:45:20] agent core. And the model is now reading the text and
+[00:45:25] the email text and basically extracting the information
+[00:45:28] and returning a JSON with all of that information.
+[00:45:32] Okay so what we've learned here and that we talked
+[00:45:38] about this a little bit earlier is that to identify the
+[00:45:42] story again we are actually creating a story ID from
+[00:45:46] the information that we're pulling out of that email
+[00:45:49] and I'm going to get a little bit later why that
+[00:45:52] is so important. We are doing that not with the AI,
+[00:45:55] not with the model, we are doing that just with code.
+[00:46:00] Okay, so our second inbox was a much, much bigger
+[00:46:05] inbox, and this is our alert inbox. So what
+[00:46:08] we're receiving here is we're receiving alert
+[00:46:11] emails, and each one of these emails has multiple
+[00:46:14] items in there. And again, somebody used to look
+[00:46:18] at every single one of these items. What we're
+[00:46:21] doing now, we're sending it through our pipeline,
+[00:46:25] the same what we did with the styles desk. We're
+[00:46:29] doing a little bit more here because we are also receiving
+[00:46:32] images, so we are extracting text from images,
+[00:46:36] and then we are receiving also from our database,
+[00:46:42] we're pulling in the stories from the last 24 hours.
+[00:46:46] In some cases, in some of those agents some more days
+[00:46:49] back, we're pulling in all of those stories and then
+[00:46:52] we're clustering and grouping them and then we are
+[00:46:56] actually selecting the ones that match that story.
+[00:47:00] And then at the end of this we are sending the unique
+[00:47:05] story to Slack and somebody can look at it now.
+[00:47:08] And this was hugely successful actually because
+[00:47:12] since we've been running this in production, we had
+[00:47:15] a little bit over 7,000 emails with 44,000 items in
+[00:47:21] there. Imagine, somebody looked at each one of
+[00:47:24] them, and we were able to filter out three and four.
+[00:47:28] So instead of looking at all of these thousands,
+[00:47:31] we now only had to look at about 466. six.
+[00:47:37] So this is exciting. So how does this
+[00:47:41] clustering and this like checking if
+[00:47:43] we are looking at the same story work?
+[00:47:46] Look at this slide from the bottom up. So the
+[00:47:49] first step is we are looking at the unique story
+[00:47:53] ID and that is created by code. This is like
+[00:47:56] you should always try to solve this code of
+[00:47:59] course. Don't use an AI, a model for everything.
+[00:48:02] It's always faster and quicker and cheaper, of
+[00:48:06] course, to solve something with code. So if
+[00:48:09] we have the story ID already in the database,
+[00:48:12] of course we know then this belongs to that story.
+[00:48:16] That of course also doesn't work in all of the cases,
+[00:48:19] right? In many cases you can't do that. So instead
+[00:48:22] what we are doing, we are retrieving again
+[00:48:25] candidates from the database and we are doing two model
+[00:48:29] calls. The first one is with Nova 2 Lite, we are
+[00:48:33] grouping and clustering these stories, and then with
+[00:48:37] Opus 5.5, we are selecting the story that we already
+[00:48:41] had in the database, or we're creating a new one.
+[00:48:45] and I'm a big huge fan of Nova 2 Lite. I think it's
+[00:48:49] an it's an amazing model. It's very very capable
+[00:48:51] especially for these these works where you're
+[00:48:56] categorizing, you're extracting information from text
+[00:49:01] but it was not good enough at actually matching
+[00:49:05] it with the story. So we tested it. We started with
+[00:49:07] Nova then we went to like a few others. We went
+[00:49:10] to Sonnet and then we ended up with Opus 5.5.
+[00:49:13] Unfortunately, was still the best one to do the job.
+[00:49:19] Okay, so, but step three here has a problem, and
+[00:49:25] that problem is that we are dealing with the news,
+[00:49:28] right? Most of these alerts and most of these
+[00:49:30] stories just happened. They happened this morning,
+[00:49:33] maybe they happened like yesterday or maybe like two
+[00:49:35] weeks ago, but usually it is like some completely
+[00:49:39] new information. The model doesn't know about
+[00:49:42] this because the model has been trained months ago.
+[00:49:45] It has no clue about the bridge or any news event
+[00:49:49] that has happened. So what did we do? We actually
+[00:49:54] connected to our article archive because we are reporting
+[00:50:00] the news, right? We have all of that information
+[00:50:03] readily available. So and that now works fantastically
+[00:50:08] because now we can pull in that information, we
+[00:50:11] can pull in the articles about the last events that
+[00:50:16] happened, or specifically about the events that
+[00:50:19] happened, and that makes, of course, a lot of sense.
+[00:50:24] Okay, so Agent Core does come with web search.
+[00:50:27] We did not activate this because, again, we have
+[00:50:31] all of that information in our article database web
+[00:50:34] search. We could of course have used web search
+[00:50:37] and then for example restrict it to certain domains
+[00:50:41] that we trust or something like that. But again we
+[00:50:44] didn't have to do that because we have the news.
+[00:50:47] On the slide here you see our policy that we
+[00:50:51] are configuring and we are trying to really,
+[00:50:54] really restrict what the agent can do. So in this
+[00:50:57] case it really only can search our archive and
+[00:51:01] can do some file operations that sort of it.
+[00:51:05] Okay, so this was two agents, right?
+[00:51:09] Then we counted all of our shared inboxes. I want
+[00:51:13] to make sure that that is completely clear. This is
+[00:51:15] about shared inboxes. This is not about personal
+[00:51:18] inboxes. And I was super surprised. I was really not
+[00:51:22] prepared for that when we counted the shared inboxes
+[00:51:27] and we found out we actually have thousands. We
+[00:51:29] have thousands and thousands and thousands of these
+[00:51:32] shared inboxes. We actually have more shared inboxes
+[00:51:35] than we have employees. Actually, we have more, many
+[00:51:37] more thousands of inboxes than we have employees,
+[00:51:40] so that's a problem. Of course, we cannot go now
+[00:51:43] from team to team, shared inboxes by shared inbox,
+[00:51:46] and onboard each one of them. It's going to take
+[00:51:48] forever. We just did these two, right, and that was,
+[00:51:52] even if it would be fast, it would take forever. So
+[00:51:56] what we did is we built an agent that builds agents.
+[00:52:03] And how that works is the team that is monitoring
+[00:52:06] and working with that shared inbox can now write a
+[00:52:09] plain English email and explain what their business use
+[00:52:14] case is. So what do they want to categorize or
+[00:52:18] summarize or extract from their shared inbox? What are
+[00:52:22] they monitoring? What's the business case? So they
+[00:52:24] are explaining this in plain English, sending it per
+[00:52:27] email into our system, and then an agent builds the
+[00:52:31] configuration files and the Terraform. We're doing
+[00:52:34] everything with Terraform in our infrastructure, and
+[00:52:38] then raises a pull request in our GitHub repository.
+[00:52:42] And then an engineer checks it,
+[00:52:44] makes sure everything is correct. In some of these
+[00:52:46] cases, we also have a product manager, a project
+[00:52:49] manager that checks if everything is correct. And
+[00:52:52] once all of this is approved, then it gets merged
+[00:52:55] in, and that's how we are able to onboard many
+[00:52:58] more of them. We are calling the system mailroom.
+[00:53:00] It's not completely fully rolled out across all of
+[00:53:04] the shared inboxes yet, but that's my goal for 2027.
+[00:53:10] Okay, so, yeah.
+[00:53:14] The next, yes, so the next
+[00:53:19] issue that we have with this is,
+[00:53:22] that this is not the right slide okay we're
+[00:53:25] gonna we're gonna we're gonna jump forward
+[00:53:28] okay so we have thousands I was just explaining
+[00:53:31] we have thousands and thousands of inboxes
+[00:53:34] now we're planning our architecture for over a thousand
+[00:53:38] so AWS has a default that is configured in every
+[00:53:42] account that you can have up to a thousand agents and
+[00:53:46] like for example also up to 1,000 IAM roles, and we
+[00:53:50] could now ask AWS, of course, to increase these limits,
+[00:53:54] but from an architecture standpoint, that would not
+[00:53:57] make a lot of sense. It's just not a good structure.
+[00:54:00] So instead, what we are planning to do here is we're
+[00:54:03] going to have two tiers. So one tier is going to be the
+[00:54:07] standard shared inbox that is kind of like the typical
+[00:54:11] use case. Most of these inboxes are kind of like trying
+[00:54:14] to do the same thing. You're labeling something,
+[00:54:16] categorizing something extracting some kind of information
+[00:54:20] and then and they are all going to run through the
+[00:54:22] same configuration through the same template and then
+[00:54:25] we're going to have a dedicated tier we're calling this
+[00:54:29] where there needs to be a little bit more business
+[00:54:31] logic where I mean some more configuration some more
+[00:54:34] customization for like more special cases and I'm I'm I'm
+[00:54:38] thinking that we might get to like a hundred agents
+[00:54:41] maybe maybe I'm completely wrong there but we will see.
+[00:54:45] Actually, it's interesting because we are,
+[00:54:50] yes, so here are our defaults, where we are,
+[00:54:54] the defaults we are setting for our agents,
+[00:54:57] so we are more or less disabling most of it,
+[00:55:00] we just have the file operations activated,
+[00:55:03] and of course the access to our archive,
+[00:55:07] and we don't have any kind of shell access. so yeah
+[00:55:12] okay and that is super important because every email
+[00:55:17] could be a prompt from a stranger right so this is all
+[00:55:20] incoming I want to also make sure that we are not we're
+[00:55:24] not emailing anything out so this is all just incoming
+[00:55:28] we are not answering any emails we are not sending
+[00:55:31] it into any other system this is just extracting
+[00:55:34] information and then showing it to a human either on Slack
+[00:55:37] or in a different system, but this always ends here.
+[00:55:42] So in this case, for example, as somebody is sending
+[00:55:45] us an email and trying to have us run a command, that
+[00:55:50] would not work because shell is deactivated and
+[00:55:55] then they want us to email them something back, which
+[00:55:59] would also not work in this case because we're not
+[00:56:03] emailing anything back. so the guardrails would be
+[00:56:06] stopping this right and we found out also the guardrails
+[00:56:11] you should always make sure in agent call that
+[00:56:13] you're reading the trace because in some cases this would
+[00:56:17] alert but also when there is like personal information
+[00:56:21] in that email would also alert so always make
+[00:56:23] sure to look at the traces and see what the reason was
+[00:56:26] okay so um yeah um one thing I haven't talked to you
+[00:56:33] about is that up to this point we had one agent per
+[00:56:39] inbox, but in the bridge example a little bit earlier,
+[00:56:43] those emails came into multiple shared inboxes.
+[00:56:48] So what you really want to do is you want to look at
+[00:56:52] all of them across the shared inboxes and you want
+[00:56:55] to have rules that go where it doesn't matter where
+[00:56:58] the email or the alert is coming in, it's always
+[00:57:02] getting routed to the right person or it's getting always
+[00:57:07] labored and always categorized. And this is
+[00:57:10] interesting because it's not really a technical problem.
+[00:57:13] Technically, this would be easier, dumping
+[00:57:15] everything into a database, right, and now we're
+[00:57:18] having access to it. It's more of a governance
+[00:57:21] problem. it's like security, sensitivity of data,
+[00:57:27] which shared inboxes are you allowed to do that. So
+[00:57:30] this is more like of a project management, product
+[00:57:33] management issue that we need to get approvals from
+[00:57:36] this. This is another goal that I have for 2027 to
+[00:57:40] get this across all of our shared inboxes. We're
+[00:57:44] probably not going to be able to onboard all of them
+[00:57:46] onto this, but the ones that are less restrictive.
+[00:57:52] Okay, yeah, so back to the bridge.
+[00:57:56] And this is kind of like the learning from all
+[00:58:01] of this is that you should always try to solve as
+[00:58:07] much with code as possible. You should always
+[00:58:10] try to use the lightest model that does the job
+[00:58:15] well. and then at the end you should always have a
+[00:58:18] human in the loop that makes the final decision
+[00:58:23] and that's uh that's it thank you just as a quick wrap
+[00:58:30] um again we talked about a lot I know that we're up
+[00:58:32] at time here but just to summarize the idea is that as
+[00:58:35] you guys are building out your agent capabilities you
+[00:58:38] can imagine there's a wide variety of workflows that
+[00:58:40] you're going to be building that actually implement your
+[00:58:42] business processes and we want to just give you an
+[00:58:45] assurance that as we think about identifying your different
+[00:58:47] workflows, that there are a number of different
+[00:58:49] tools in your toolbox that can give you the assurance as
+[00:58:52] you scale up your production use cases that you can
+[00:58:55] actually do this in a way that's secure, that's governed,
+[00:58:58] that abides by your governance requirements, that
+[00:59:00] complies with the tone of your organization, et cetera.
+[00:59:02] So with that, we'll wrap it up. We'll be out front
+[00:59:06] taking questions. If you have any, you can
+[00:59:08] certainly connect with us over the socials. And
+[00:59:11] please do fill out the session surveys if you are
+[00:59:13] able. We would certainly love that. And thank you
+[00:59:15] for coming out to this session today. Thank you.

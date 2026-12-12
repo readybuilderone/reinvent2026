@@ -1,0 +1,979 @@
+# Customize open-weight models for accuracy, cost, and latency on SageMaker AI
+# URL: https://www.youtube.com/watch?v=4nrR0ntynZc
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:05] can you hear me awesome some of you in the room may
+[00:00:12] have participated in a prediction game where you get
+[00:00:17] to make guesses on who wins a sporting event and you
+[00:00:21] get points for that well this year at the fifa world
+[00:00:26] cup I vibe coded an app and I got 35 of my friends
+[00:00:30] to make predictions on the World Cup matches, but
+[00:00:34] because it's 2026, I got two AI models to also join
+[00:00:39] in the fun. I got one model from Claude Opus 4.6 and
+[00:00:44] another one from OpenAI 03.
+[00:00:47] What I have on the screen is a
+[00:00:49] blurred image of the top six players.
+[00:00:53] By a show of hands, how many of you think that
+[00:00:56] one of the two AI models won the competition.
+[00:01:02] Okay, I'd say about 10 percent.
+[00:01:04] So 90 percent of us still have strong belief
+[00:01:07] in humanity for predicting sport competitions.
+[00:01:11] Let's see how that turned out.
+[00:01:14] Well, the AI models did pretty
+[00:01:16] well. They came in third and fourth.
+[00:01:19] But the key message here is not about humans versus
+[00:01:22] AI. It's about how much I spent on this experiment.
+[00:01:26] It cost me less than $5 to prompt these two models
+[00:01:30] over the couple of weeks for the competition, and
+[00:01:33] the prompt and the token usage were pretty low.
+[00:01:36] But imagine if I wanted to scale this application to
+[00:01:40] millions of users around the world. You can see a world
+[00:01:43] where my costs could balloon significantly, and that
+[00:01:47] is the core discussion we're going to be having today.
+[00:01:50] At what point, at what volume, should I begin
+[00:01:54] to think about ways to reduce my AI spend and
+[00:01:57] use open-weight models to reduce that cost?
+[00:02:01] My name is Michael Ogwike. I'm a senior product
+[00:02:04] manager on Amazon SageMaker AI. I lead the team that
+[00:02:09] builds and operates our model customization and model
+[00:02:13] training offerings. With me today is Ganesh Hegde,
+[00:02:17] who's a senior specialist and go-to-market
+[00:02:20] specialist who has been helping customers deploy Gen AI
+[00:02:24] solutions at scale. And we're also pleased to be
+[00:02:27] joined by Odette Vinas, who's an AI and engineering
+[00:02:32] leader with Intuit, and is also going to be showing
+[00:02:34] us how Intuit is using customized models at scale.
+[00:02:38] Thank you.
+[00:02:40] Over the next hour, we're going to walk you
+[00:02:43] through a story. We're going to start with the business
+[00:02:46] landscape and what we see with AI adoption.
+[00:02:49] We're then going to look at the
+[00:02:50] frameworks that we see our customers use
+[00:02:53] to evaluate when to customize models.
+[00:02:56] We'll then look at the operational steps required to
+[00:03:00] customize these models and how SageMaker helps you.
+[00:03:04] Then Ganesh will come back up show us a use
+[00:03:06] case and a real demo and then Odette will come
+[00:03:10] up as well and then tell us the Intuit story.
+[00:03:13] Let's dive in.
+[00:03:15] There are three trends we're seeing in the market
+[00:03:18] that are relevant to this conversation today.
+[00:03:21] One,
+[00:03:22] AI adoption is growing and businesses
+[00:03:27] are using more AI, not just in experimentation
+[00:03:31] and pilots, but in production.
+[00:03:34] This study from McKinsey shows this trend. Just from
+[00:03:39] 2023 to 2026, we've seen companies that are using AI in
+[00:03:44] at least one business function go from 55% to 89%,
+[00:03:49] and more of these companies are using AI in production.
+[00:03:53] That is trend one.
+[00:03:55] Trend number two.
+[00:03:58] AI spend is driving businesses to figure out what the
+[00:04:02] ROI on that spend is. It's not just enough to spend
+[00:04:06] more and token max, but are we really driving value
+[00:04:10] for our business or our customers? So we're beginning
+[00:04:14] to see more news headlines like the one shown here.
+[00:04:17] Trend number three.
+[00:04:20] Open weight models have introduced a new lever
+[00:04:23] for customizing and reducing the spend for
+[00:04:27] businesses. As we see in this chart from
+[00:04:30] Vercel AI's gateway, Just in the last one year,
+[00:04:35] open-weight model usage by volume has grown
+[00:04:38] from almost no usage last year to being the
+[00:04:41] majority used type of model in just one year.
+[00:04:46] Customers are able to download these models,
+[00:04:49] customize them, and deploy them
+[00:04:51] for a fraction of the cost.
+[00:04:54] Now these three trends come together.
+[00:04:57] Number one,
+[00:04:58] AI usage is growing, and not just growing,
+[00:05:02] but growing in production, the most
+[00:05:04] critical use cases for businesses like yours.
+[00:05:07] Number two,
+[00:05:08] businesses are looking for ways to find
+[00:05:11] more return on investment on their AI spend.
+[00:05:14] And number three,
+[00:05:16] open way models are unlocking additional
+[00:05:19] levers to reduce cost. let's now see how
+[00:05:23] businesses that we work with evaluate the need
+[00:05:26] to invest and customize open weight models.
+[00:05:31] We're going to use a framework, and
+[00:05:33] that framework has four dimensions.
+[00:05:37] One,
+[00:05:37] accuracy. Two, cost. Three, latency. And four,
+[00:05:44] control.
+[00:05:45] Let's use an example to demonstrate this. Say we
+[00:05:49] work for a customer support agency, and we want to
+[00:05:54] build an AI assistant that can automatically try age,
+[00:05:59] categorize, route, and even respond to tickets.
+[00:06:03] It's a high-volume system, and we're getting
+[00:06:05] thousands of tickets per hour across the globe.
+[00:06:09] In this scenario, we want to build an
+[00:06:12] assistant that's highly accurate, so
+[00:06:15] it reduces the rework of the humans.
+[00:06:18] Two, we want something that comes within
+[00:06:20] the budget, so we make our CFO happy.
+[00:06:23] We want something that has low latency,
+[00:06:25] so we're able to give our customers a
+[00:06:28] good experience and grow our business.
+[00:06:30] And number four, we want control.
+[00:06:35] We do not want the destiny of our system to be
+[00:06:39] determined by a frontier lab or someone who's
+[00:06:42] providing a model who could announce a deprecation
+[00:06:44] of a model and suddenly we're scrambling to change
+[00:06:47] our system. These are the four key levers that
+[00:06:50] we see customers reason about when to customize.
+[00:06:53] And the polygon here shows that shape.
+[00:06:57] Now we're going to look at a couple of options of
+[00:06:59] models and see which of these options feels our need.
+[00:07:05] Let's start with picking a frontier large proprietary
+[00:07:09] model, your Opus 4.8s and all. You pick this
+[00:07:13] model and use it off the shelf for your use
+[00:07:15] case. The accuracy is great but when you project the
+[00:07:20] spend for your usage volume it's more expensive
+[00:07:23] than you would like and it exceeds your budget.
+[00:07:26] On latency you would also like it to perform
+[00:07:29] faster but you have few levers to pull.
+[00:07:32] And on control, you do not own the weights.
+[00:07:37] Let's try another option. We bring in
+[00:07:40] a small open weight model, 4 billion
+[00:07:43] parameters, 8 billion parameter model.
+[00:07:46] This model is a lot cheaper to deploy. We're
+[00:07:49] happy with the total cost, we're able to
+[00:07:52] tune the latency to get the latency needs
+[00:07:55] that we're looking for, and And on control,
+[00:07:58] we own the weights of the model.
+[00:08:01] However,
+[00:08:03] on accuracy, you see there's a huge gap between
+[00:08:06] the accuracy we can get from this small model
+[00:08:09] compared to the accuracy we need for our use case.
+[00:08:13] That is the opportunity for customization.
+[00:08:18] How can we take a small model and teach it with
+[00:08:21] our use case and the examples we have So it's
+[00:08:24] better at that one thing we need it to do very
+[00:08:27] well, which is triaging tickets and not physics.
+[00:08:31] Let's now see the various options that
+[00:08:33] we have to increase this accuracy
+[00:08:36] from the small base open weight model.
+[00:08:41] There are a couple of techniques we
+[00:08:42] have, and you're probably familiar with
+[00:08:44] prompting, prompt engineering, and rag.
+[00:08:47] With these techniques, you don't need to get into
+[00:08:50] the weights of the model. You just optimize the prompt
+[00:08:53] and give the model better context, ask better
+[00:08:57] questions at query time. And if prompting and RAG get
+[00:09:01] you to the accuracy you need, you should stop there.
+[00:09:05] However, there are cases where these prompting
+[00:09:09] and context tuning techniques do not get us to
+[00:09:11] the accuracy that we need. In this case, we then
+[00:09:15] have to go into the model to change the weights.
+[00:09:19] There are many techniques that are available
+[00:09:21] here but a few that we will highlight.
+[00:09:24] Supervised fine-tuning where we show the model
+[00:09:27] a prompt and an example and run the model through
+[00:09:32] a couple of loops and iterations and allow
+[00:09:34] the model see the pattern that helps it get
+[00:09:37] correct answers based on the examples we've shown.
+[00:09:41] If supervised fine-tuning does not let us get
+[00:09:43] there we can also do reinforcement learning. With
+[00:09:47] Reinforcement learning, we do not even need to have
+[00:09:50] as many examples, but we know a correct answer
+[00:09:53] when we see one, and we can reward the model when
+[00:09:56] it gets that right answer, such as in coding use
+[00:10:00] cases. We can do reinforcement learning with
+[00:10:03] verifiable rewards, or we can use another AI model to
+[00:10:07] also give feedback to the model we're training.
+[00:10:10] In some cases, supervised fine-tuning and reinforcement
+[00:10:14] learning do not get us to where we want to go.
+[00:10:16] We can then even do continued pre-training.
+[00:10:19] Say we're in a domain that is actually new to
+[00:10:23] the model itself, like you're in drug discovery
+[00:10:26] and the model does not even understand the lingo
+[00:10:30] of your domain. We can go back into an earlier
+[00:10:32] checkpoint and continue to train the model and
+[00:10:36] get the model to the accuracy levels we want.
+[00:10:38] As we see here, going from left to
+[00:10:40] right, complexity is increasing.
+[00:10:43] So when we work with customers, we'd like to
+[00:10:46] work in a way where we're getting that
+[00:10:48] gradual increase and stopping where necessary.
+[00:10:53] So we've gotten our model to be more accurate.
+[00:10:57] Now we want to go deploy the model.
+[00:10:59] Let's see what the impact on cost is.
+[00:11:03] If we step back to the frontier model that we used
+[00:11:07] in the first example, or in the first demonstration,
+[00:11:10] We said, there's a frontier model, you can get
+[00:11:13] it on bedrock. Assume that model is $3 per million
+[00:11:16] input tokens and $15 per million output tokens.
+[00:11:20] In our ticket trading example, if every ticket was 1
+[00:11:25] ,000 tokens input and, say, 200 tokens output, we can
+[00:11:30] estimate that for every 1,000 tickets, we will spend $6.
+[00:11:36] That's our unit cost.
+[00:11:39] Now let's take the model we just customized, the
+[00:11:43] open-weight model we customized, and we rent a GPU
+[00:11:47] from SageMaker to deploy this model on. And we're
+[00:11:51] able to get good utilization from this machine. We
+[00:11:53] put in about 8,000 tickets an hour, and we're paying
+[00:11:57] in GPU per hour for the customized models deployment.
+[00:12:01] In this case, we can drive our costs down by up
+[00:12:05] to 7x and process 1,000 tickets at just 89 cents.
+[00:12:12] That is a significant cost saving. And we see
+[00:12:16] some customers who even get up to 49 times
+[00:12:19] cost reduction, like one of our customers or
+[00:12:21] Exowatt, who just published a blog on this.
+[00:12:24] So in this case, it's actually
+[00:12:28] important to make one key observation.
+[00:12:30] The cost reduction is highly dependent on
+[00:12:34] you being able to use that hardware fully.
+[00:12:37] We're moving from unit economics of paying in dollars
+[00:12:41] per token to paying in GPU per hour. So we need to
+[00:12:45] fill that machine up. You need to have a use case
+[00:12:48] where you know you have high throughput and you can get
+[00:12:51] the most economics from the machine you're renting.
+[00:12:54] This chart demonstrates this.
+[00:12:57] Here we're showing the cost in thousands of
+[00:13:03] dollars per month relative to the usage on
+[00:13:06] the x-axis. And the yellow line here shows that
+[00:13:09] with the Frontier API, our cost grows
+[00:13:13] linearly with the number of tokens we're using.
+[00:13:16] But for the green line, when we're deploying
+[00:13:19] a model that we've customized on a hardware
+[00:13:21] we're renting, it's a lot more controllable.
+[00:13:24] If you go all the way to the left, you can see that
+[00:13:28] there is a world where if your usage volume is low
+[00:13:30] enough, just deploying the Frontier API is good enough.
+[00:13:35] But as you continue to increase your usage, we
+[00:13:38] begin to see that gap where it makes more sense
+[00:13:41] for us to invest in customizing an open-weight
+[00:13:44] model and deploying it on hardware we own.
+[00:13:47] Now we know that the API prices are changing with
+[00:13:51] new models and all, so the story here is not for
+[00:13:53] you to always customize a model, but we want to
+[00:13:56] leave you with the mental model so you can reason
+[00:13:59] about how to make this calculation. If you get up
+[00:14:02] to 9 million tickets per month, for example, you
+[00:14:05] can see in this case this business can save up to
+[00:14:08] half a million dollars annualized just by customizing
+[00:14:13] a model and deploying it on hardware we own.
+[00:14:16] So now I've got you sold. You want to customize the
+[00:14:20] model. How do you do this and how does SageMaker help?
+[00:14:26] Every successful customization journey starts with
+[00:14:30] us establishing the right evaluation framework,
+[00:14:34] understanding the metrics that are important to
+[00:14:36] our business, even deploying base models and scoring
+[00:14:40] them on those metrics. That's the first step.
+[00:14:42] After that, we then curate data. The data set
+[00:14:47] that we need to go train this model, that's
+[00:14:49] the second step. We then take this data that
+[00:14:52] we've prepared and actually train the model.
+[00:14:55] For every model we train, we want to take
+[00:14:58] the output of that trained or customized
+[00:15:00] model and run it against the same evaluation
+[00:15:03] framework that we set out in step one.
+[00:15:06] When we eventually find a model that we like that
+[00:15:09] meets all our use or all our requirements, we can
+[00:15:11] then deploy that model and continue to monitor
+[00:15:15] that model. And that's a very important step because
+[00:15:19] as the real world changes, as we get real data,
+[00:15:22] as we get real performance from the model, we
+[00:15:24] can actually go back into the loop and update the
+[00:15:27] evaluation frameworks and also retrain the model.
+[00:15:31] SageMaker has capabilities across
+[00:15:33] all these steps. For example,
+[00:15:36] with data preparation, just two weeks ago,
+[00:15:39] we launched a synthetic data generation feature
+[00:15:42] that allows you to automatically generate
+[00:15:45] data sets or even argument your data based
+[00:15:48] on a few samples from your real business.
+[00:15:50] In training, we support over 30 open-weight models
+[00:15:54] for serverless model customization. And when
+[00:15:58] Ganesh comes up, you'll see more of this in action.
+[00:16:02] In the next slide, I'm going to show you more of
+[00:16:05] what needs to happen for you to get that training
+[00:16:08] stack and see how SageMaker offers flexibility.
+[00:16:12] The training stack starts all
+[00:16:14] the way from the hardware.
+[00:16:16] We have the GPUs at the bottom
+[00:16:18] with storage and networking.
+[00:16:21] Going higher up, you have the software layer and
+[00:16:24] all the machine interface that need to run to get
+[00:16:27] those GPUs to be well interconnected. You come higher
+[00:16:31] up where you have to pick the base model and then
+[00:16:34] you continue to go up you pick the algorithm that
+[00:16:37] needs to do the training and then all the way to the
+[00:16:40] data that you bring for the model to be trained.
+[00:16:43] Across this entire stack there's a complex orchestration
+[00:16:47] that needs to happen and SageMaker controls
+[00:16:49] all of this and capped above all of this is security
+[00:16:54] because we want to make sure that whatever you're
+[00:16:56] doing is fully secure and your data is secure.
+[00:16:59] Now we talked about serverless training.
+[00:17:01] With serverless training, all you
+[00:17:04] need to do is bring your data,
+[00:17:07] pick a technique, and pick a
+[00:17:11] model that you want to train.
+[00:17:13] SageMaker handles all the rest and at the
+[00:17:15] end we deliver you a customized model.
+[00:17:18] But then we also have some customers who
+[00:17:20] say, well I don't just want to take your off
+[00:17:22] -the-shelf supervised fine-tuning. I want to
+[00:17:24] actually write the custom loop in Python.
+[00:17:27] Early this year, we launched training sessions
+[00:17:30] where you still have the flexibility to write your
+[00:17:32] own code, but run it on serverless infrastructure.
+[00:17:37] One step further,
+[00:17:38] we have customers who say, well, I want to bring
+[00:17:41] my own model from Hugging Face. The model that
+[00:17:43] I want to tune is not yet available in your
+[00:17:45] serverless infrastructure. We have SageMaker
+[00:17:48] training jobs that allows you to run on-demand
+[00:17:51] training for GPs you pick on an ephemeral cluster.
+[00:17:55] And then finally,
+[00:17:56] HyperPod. With HyperPod, you can run a thousand-node
+[00:18:01] cluster and get deep access into the compute. So
+[00:18:04] the story here is, as we go from left to right, you're
+[00:18:07] getting more control, you're getting more
+[00:18:09] flexibility, and SageMaker offers you all these options.
+[00:18:14] we do not need or we do not want you to have to have
+[00:18:17] a PhD in machine learning to customize a model so we
+[00:18:21] launched all these techniques and all these skills and
+[00:18:24] the best practices as part of our AWS AI ML skill you
+[00:18:30] can essentially customize a model all using natural
+[00:18:33] language all the way from evaluation to data set
+[00:18:38] preparation all the way to deployment and we're looking
+[00:18:41] forward to having you try this out. I'll now hand over
+[00:18:44] to Ganesh to show us more with a use case and a demo.
+[00:18:53] Thanks, Michael.
+[00:18:55] Can you all hear me? Thumbs
+[00:18:57] up if you can. Okay, great.
+[00:18:59] Let's do a fun experiment.
+[00:19:01] Open up your phone, go to your browser,
+[00:19:05] go to chartgpt.com,
+[00:19:08] not tap the browser, chartgpt
+[00:19:10] .com, and type this prompt.
+[00:19:14] Pick a number between 25 and 35.
+[00:19:18] The prompt is pick a number between 25 and 35.
+[00:19:23] Don't tell me the answer.
+[00:19:27] Most of you will get 31 and some of you
+[00:19:31] will get 29 and if you got any number
+[00:19:34] other than 29 or 31 raise your hand.
+[00:19:39] Two hands.
+[00:19:41] Most of you got in the 29 or 31.
+[00:19:45] Why is that?
+[00:19:47] If you look at these frontier models,
+[00:19:50] they are trained to be generalist,
+[00:19:53] right? And they're trained to be...
+[00:19:58] And they're good at, you know, biology, mathematics,
+[00:20:04] arts, music. You can't ask anything,
+[00:20:07] They're trained to be generalist.
+[00:20:08] And then when they're trained
+[00:20:10] on a huge amount of data,
+[00:20:12] the job is to predict the next token, which
+[00:20:16] is the most probable token, which is in the
+[00:20:18] center. If you look at the data distribution,
+[00:20:21] the most probable next word is in the middle.
+[00:20:25] But when you look at the number, the 29
+[00:20:27] and 31 are in the middle of the distribution.
+[00:20:30] So you see the pattern. So these
+[00:20:31] models tend to be in the middle,
+[00:20:34] be generalist, not the specialist, not go to the
+[00:20:37] edge cases or special cases. But your businesses
+[00:20:40] are not common, right? You have your own specific
+[00:20:42] data, your specific actions, specific workflows.
+[00:20:46] They are not very common, right? They are specific.
+[00:20:49] But you are using the frontier model, which is very
+[00:20:53] generic, to solve a very specific problem, right?
+[00:20:57] So when you do that, there are agents fail in many
+[00:21:01] predictable ways. Let's look at some of those.
+[00:21:05] This is the biggest one we hear a lot.
+[00:21:07] Agents make wrong tool calls because they're
+[00:21:11] not deterministic. They're, you know,
+[00:21:14] models, right? LLMs are by default.
+[00:21:17] They don't, you know, behave the same
+[00:21:18] every question, every single time.
+[00:21:20] So they end up, you know,
+[00:21:22] inventing or figuring out, oh, maybe I can do that.
+[00:21:26] but you can solve this by fine-tuning to your
+[00:21:30] specific workflow or your specific domain.
+[00:21:33] This is my favorite problem that agents face.
+[00:21:37] Let's assume a customer service agent and in the
+[00:21:44] beginning, in the context, you have the rules,
+[00:21:47] right? Meaning you have all the policies, what the
+[00:21:51] refund threshold is, Don't refund before above
+[00:21:56] $100, things like that. You have these policies.
+[00:21:59] So 90% of your context is policy, and
+[00:22:04] then the customer asks a question. Hey,
+[00:22:05] can you refund me for this product?
+[00:22:07] So the 10% probably is the customer or
+[00:22:10] the other data, but 90% is the rules.
+[00:22:12] As the conversation goes on, by the
+[00:22:15] time it goes to 30th, 40th step,
+[00:22:17] your rules is 10%.
+[00:22:20] It's filled up with the product details,
+[00:22:24] the history of orders, and so on.
+[00:22:26] Now, model is more likely to not obey
+[00:22:30] those rules that you set in the beginning.
+[00:22:32] So this is not a good outcome for any of these long
+[00:22:36] -running agents or customer service agents in this case.
+[00:22:40] How do you solve it? By customizing and moving
+[00:22:43] this logic to the weights instead of keeping it
+[00:22:46] in the context. So you build the intuition for
+[00:22:50] the model, and you provide the context, of course,
+[00:22:52] but also build the intuition into the model.
+[00:22:55] Other one,
+[00:22:56] you know, they generate, because they don't
+[00:22:59] behave the same every single call, but
+[00:23:01] you want your agent to do the same thing
+[00:23:03] every time, right? And that fails again.
+[00:23:07] Another big one you see, most probably you
+[00:23:10] have seen a lot, you can ask a question to
+[00:23:12] a frontier model with Fable 5.2 or Astra.
+[00:23:16] it will figure it out but it will go on it'll go to
+[00:23:20] web browsing it'll go to your API calls to your
+[00:23:22] knowledge base it'll go around the world to figure
+[00:23:25] out figure that out eventually it'll figure it out
+[00:23:27] but at what cost it'll eat up a lot of tokens but
+[00:23:31] for your agentic workflows you need one task to be
+[00:23:34] done in a certain way you can fine-tune a model just
+[00:23:37] to do that instead of going around the world to get
+[00:23:39] a lot of consume a lot of tokens and cost you a
+[00:23:42] lot right and And also you don't need a frontier
+[00:23:46] model for every task. A small model can be fine-tuned
+[00:23:50] or customized to make sure your small trucks are
+[00:23:54] done only for the big ones you use frontier models.
+[00:23:58] And more importantly,
+[00:24:00] even the RAG, even the context,
+[00:24:04] all of these will bring you the knowledge,
+[00:24:06] but they don't teach the actions.
+[00:24:08] Your workflows, the actions you take in agenting
+[00:24:10] workflows, they're not knowledge, they're actions,
+[00:24:13] right? they are not used to train these models
+[00:24:15] so they don't know they'll try to figure it out
+[00:24:17] so they fail so that's why you know customizing
+[00:24:24] model helps so let's look at a scenario of model
+[00:24:28] customer service agent and how do
+[00:24:31] we build how do we customize okay
+[00:24:42] so I used a quen model and And it did not call
+[00:24:50] the tool correctly most of the time, right? So the
+[00:24:54] scenario is that I have a customer service agent
+[00:24:57] and, you know, customer asks a question and it's
+[00:25:00] supposed to look at the policies and tell you
+[00:25:03] what the next action is or what the tool call is.
+[00:25:07] And the agent fails 72 % of the time, right?
+[00:25:11] And so when I tested on the base
+[00:25:14] model, it's 28% accurate. it.
+[00:25:16] And then I did a supervised fine-tuning on this
+[00:25:20] model from a data set of around 2,000 samples.
+[00:25:24] And the data set is available from Hugging Face.
+[00:25:27] It's by NVIDIA. And the accuracy went up to 67%. And
+[00:25:33] then I did an RFD on top of it, a reinforcement
+[00:25:37] fine-tuning. And that increase the accuracy to 73
+[00:25:42] percent or 74 percent so you can see the progression
+[00:25:45] and all of this cost me two and a half two and a
+[00:25:48] half hours and 87 dollars right so if it's a small
+[00:25:53] amount of money you can do a magic with small models
+[00:25:56] and let's look at in real example so in this case
+[00:26:02] the customer asks a question hey can you cancel my
+[00:26:06] order right and on the left side I have a base model
+[00:26:09] which is when 3.6 27 billion parameter model on the
+[00:26:14] right side I have a fine-tuned model which I just showed
+[00:26:16] earlier let's ask both both models what is the next
+[00:26:20] tool call it's supposed to make on the right you
+[00:26:24] see it's supposed to make a tool call of cancel order
+[00:26:27] and it did that quickly in the end immediately on the
+[00:26:32] rights on the left side it went on a rabbit hole of
+[00:26:35] should I authenticate user? Should I go look at policy?
+[00:26:38] You know, it took so much token, and even in the
+[00:26:41] end, it did not call the tool it's supposed to call.
+[00:26:44] So, you can see, you know, a small fine
+[00:26:47] -tuning can make such a big difference.
+[00:26:49] And let's simulate this 40 times.
+[00:26:52] So, as you know, as you can see,
+[00:26:55] the,
+[00:26:56] you know, it repeats the same pattern, you know, over
+[00:27:02] and over again, right so you can fine-tune it and
+[00:27:04] improve the model so what do we need to fine-tune the
+[00:27:07] model so the recipe for fine-tuning is you need data
+[00:27:10] to fine-tune you need the model you need the
+[00:27:14] infrastructure gpus and compute and you need the recipe like
+[00:27:17] the hyper parameter like what are the what to tune
+[00:27:19] and how to customize right so let's look at the data
+[00:27:22] first so in this case like I was saying I took 2000
+[00:27:26] samples from hugging face it's a data set prepared by
+[00:27:30] nvidia but you can do the same using SageMaker skills
+[00:27:33] for your own data, right? So what it has is, it
+[00:27:36] has all the policies that we talked about, right? So
+[00:27:38] what's the objective, what order looks like, what
+[00:27:41] product rules are, and so on, right? So it has a bunch
+[00:27:44] of rules. And all the tools it can use, cancel order,
+[00:27:48] get product details, and so on.
+[00:27:50] It has the rules and the tools.
+[00:27:52] And then customer asks a question, right so refund my
+[00:27:57] product what is the right answer is is cancel the
+[00:28:03] order that's the tool call this is one example of a right
+[00:28:07] example so what supervised fine-tuning does is you
+[00:28:10] show a right example you show this right example thousands
+[00:28:14] of times now the model learns how to mimic that
+[00:28:17] in in when you put it into production so this is a one
+[00:28:20] sample one row of this example I have two thousands
+[00:28:24] of these, which is what I use to fine tune the model.
+[00:28:28] And then the other ingredient we talked about is
+[00:28:32] prompt, right? So there are different ways of fine tuning
+[00:28:37] the model. So on SageMaker, right? You can use a
+[00:28:40] UI. I'll show you in a minute. Or you can use a SDK.
+[00:28:44] Or you can use agentic, right? You can use Cloud Code
+[00:28:46] or Kero for this. In this demo, we'll use Cloud Code.
+[00:28:51] So before going to cloud code,
+[00:28:53] let me show you some prompts.
+[00:28:56] So when we start this fine -tuning process, we need
+[00:28:59] to know what is the base at, right? So if you
+[00:29:02] remember in the beginning, I showed 23% accuracy, right?
+[00:29:05] How did I get that? So I need to evaluate what is
+[00:29:09] your current accuracy level by, you know, the data
+[00:29:12] set I had, 2000, I took out 500 of those and just
+[00:29:15] base run that, those models with those questions.
+[00:29:19] It got 23% of the time correct, otherwise wrong,
+[00:29:22] right? So how do I do that? So you ask this,
+[00:29:25] this is a prompt for the cloud code, right?
+[00:29:27] Say, hey, I need to run the baseline,
+[00:29:29] evaluate this model, which is the from hugging face,
+[00:29:34] and customize it on SageMaker on a
+[00:29:37] particular region, in this case, US East 1.
+[00:29:39] And then everything you need is in
+[00:29:41] cloud.md. So I'll show that in a minute.
+[00:29:43] And once I have this, the fine-tuning prompt
+[00:29:47] is this, right? I have a customer service
+[00:29:49] agent who fails to make the right tool calls.
+[00:29:52] And you fine-tune this model and use
+[00:29:56] supervised fine-tuning on SageMaker Serverless.
+[00:30:00] And then everything you need is in cloud. You
+[00:30:03] know, the things like the data, the model,
+[00:30:06] MLflow app, which I'll show you in a minute,
+[00:30:08] and launch an SFT job, supervised fine-tuning
+[00:30:11] job, and do the training. So this is the
+[00:30:14] prompt I have, right? And what does CloudMD look
+[00:30:18] like? So here is what you give the context.
+[00:30:20] It is like, okay, use my AWS
+[00:30:24] account, SageMaker execution role,
+[00:30:27] and most importantly, this one.
+[00:30:31] Use AWS AI ML skill. So this skill has all the
+[00:30:37] ingredient things needed, like what skill to
+[00:30:40] use, what hyperparameter to use, for each of
+[00:30:42] the things for fine tuning we are going to do.
+[00:30:45] So you add this. You can ask your cloud code
+[00:30:49] to generate this file for you. It will generate
+[00:30:50] it for you. Or you can write this down.
+[00:30:53] And the use case. So we know the use case.
+[00:30:56] Our agent does not do the correct tool call.
+[00:30:58] And the data.
+[00:31:00] So the data I had talked about
+[00:31:01] is basically broken it into
+[00:31:04] SFT, RL, evaluation, rewards. It's the same data,
+[00:31:08] broken it down for evaluation versus fine tuning. again
+[00:31:12] this can be generated by a cloud code right so
+[00:31:16] you don't have to write on your own and which model
+[00:31:19] which is the hugging face model on SageMaker you know
+[00:31:24] we can public hub or on hugging face you can download
+[00:31:27] from either places and so this is our cloud code
+[00:31:30] prompt so now let's look at how it's done right so
+[00:31:42] the first step is so I'm fast forwarding here so
+[00:31:47] basically the prompt I showed you is the prompt I
+[00:31:49] pasted here on CloudCode the first one which is the
+[00:31:52] evaluation so I pasted that prompt and it basically
+[00:31:57] does it but the things to focus here
+[00:32:00] I'm not sure if you can see clearly
+[00:32:01] is it
+[00:32:03] loads AIML skill here so that's what it loads
+[00:32:07] as long as it's loaded it has all the information
+[00:32:09] needed to fine-tune the model on SageMaker.
+[00:32:11] So you don't have to figure out how to do that.
+[00:32:14] So now,
+[00:32:16] and once the job is done,
+[00:32:20] so let's look at where we land, right? So if you
+[00:32:24] look at the number here, it is at 28%. So this is
+[00:32:29] the percentage we looked at very early in the
+[00:32:34] beginning, right? So this model is only 28% accurate.
+[00:32:38] So now that we know the baseline, so we need
+[00:32:41] to increase it, right? So what do we do?
+[00:32:43] So we go and paste the second prompt that I had,
+[00:32:47] which is the fine-tuning prompt. So I paste it,
+[00:32:49] and it behind the scene goes, secures the GPU,
+[00:32:53] secures, gets the hyperparameter set for SFT
+[00:32:57] and runs the job. And once it's complete,
+[00:33:00] you have a fine-tuned model,
+[00:33:03] and it'll give you the link
+[00:33:04] where to go and get that model.
+[00:33:06] So once that is done, basically it takes
+[00:33:11] some time. So here I'm fast-forwarding.
+[00:33:13] And as you can see, it's at 68% accuracy,
+[00:33:17] right? So a simple fine-tuning job got
+[00:33:19] you from 28% to 68%. This is the SFT job.
+[00:33:24] And then we also can increase more from here by doing
+[00:33:28] the RL or reinforcement learning. So the way it
+[00:33:31] works is when you can demonstrate an example, a real
+[00:33:35] example of what the correct looks like that's sft
+[00:33:39] or supervised fine-tuning when you can rank an answer
+[00:33:43] let's say it generates an output you can rank it
+[00:33:46] numerically rank it like one to ten or you know what
+[00:33:48] numerically rank it then you can use rl for it so
+[00:33:52] because it can generate 68 percent of the time we
+[00:33:55] know that it can do the things correctly sometimes
+[00:33:57] right but not every time so now we can rank it so when
+[00:34:01] it does not do it correctly so that's why rl comes
+[00:34:05] is helpful, and we can increase even further.
+[00:34:07] Again, it goes back to the same. So you
+[00:34:09] have the prompt and the same drill,
+[00:34:11] and it will go and generate the model.
+[00:34:14] And in this case,
+[00:34:16] while it's training, we can look at the science
+[00:34:20] part of it. So if you're interested, you
+[00:34:22] can go see how the loss curve looks like and all
+[00:34:25] the training statistics and metrics you can
+[00:34:29] look at. So it's all available on SageMaker,
+[00:34:33] and mlflow has all these details right and you can go
+[00:34:37] look at the information while it's training if you are
+[00:34:40] interested otherwise you know it trains so now the
+[00:34:44] job is finished you can see it went to 74 percent right
+[00:34:49] so after rl so we got from 28 percent to 74 percent
+[00:34:55] and so yeah this is how you can fine-tune so again
+[00:35:00] like I was saying earlier it cost me 28 uh no 78 dollars
+[00:35:05] or I think 87 dollars and two and a half hours so
+[00:35:09] it's not that expensive the question you might ask this
+[00:35:13] is great but in two weeks there's a new model comes
+[00:35:15] out by the time you go through and do those final fine
+[00:35:17] tuning there's another model comes out so what then?
+[00:35:20] The biggest challenge is not the fine-tuning.
+[00:35:23] It is the data preparation and getting what
+[00:35:26] to fine-tune, how to fine-tune, all those
+[00:35:28] things. Now that you've figured this out,
+[00:35:31] when the next model comes, all you do is
+[00:35:33] use the exact data set on the new model,
+[00:35:36] $87,
+[00:35:37] two and a half hours, you have a new model
+[00:35:39] ready, right? So that loop is not expensive. It is
+[00:35:43] very much maintainable, very much doable. It's
+[00:35:45] the data preparation, keeping it alive, keeping
+[00:35:47] it up to date. That is the hard part, right?
+[00:35:50] So which is we did anyway in the beginning.
+[00:35:52] And you can also do this using SageMaker UI instead
+[00:35:56] of doing, you know, the cloud code we showed.
+[00:35:58] You can literally go and select
+[00:36:00] on SageMaker UI, select the model,
+[00:36:03] select the supervised fine tuning.
+[00:36:05] You can select where the data is.
+[00:36:08] You can same thing we put in a cloud
+[00:36:10] code. You can put it in or click through
+[00:36:13] in the UI in SageMaker UI, right?
+[00:36:15] So it does the same thing,
+[00:36:17] right? you can look at the data,
+[00:36:19] it's the exact same thing behind the scene, you
+[00:36:21] have different ways of doing it. You can do it
+[00:36:23] in an agentic way or SDK or UI. So with that,
+[00:36:29] let's go look at a real world example where
+[00:36:33] Intuit, how Intuit is customizing the model and
+[00:36:36] using SageMaker to build and customize for their
+[00:36:40] own use case. Let's welcome Oded from Intuit.
+[00:36:54] Thank you, Ganesh. I'm Odette Vainas, AI and
+[00:36:57] engineering group leader in Intuit. And before
+[00:37:01] I dive in on how we are customizing domain
+[00:37:04] -specific language model for financial AI at
+[00:37:07] scale, I want to start with a short story.
+[00:37:09] A year back, our team was heavily focused on
+[00:37:13] customizing models for several use cases in Intuit. And
+[00:37:18] each customization project took months from training
+[00:37:23] until we served that model in production. So I
+[00:37:26] came to our amazing partners in AWS and challenged
+[00:37:30] them on how can we reduce the training time or the
+[00:37:34] training cycle of models from months into weeks or
+[00:37:37] maybe days. And they looked at me as if I were crazy,
+[00:37:41] but they accepted the challenge and here we are.
+[00:37:45] So, why Intuit cares about customizing models?
+[00:37:50] So, Intuit's mission is to power prosperity
+[00:37:53] around the world for tens of millions
+[00:37:56] of consumers, businesses, and accountants.
+[00:38:00] Intuit is the global financial technology
+[00:38:03] platform that at the end of the day
+[00:38:05] leaves more money at our customers' pocket,
+[00:38:08] saves them time, and ensures that they have complete
+[00:38:12] confidence in every financial decision they take.
+[00:38:18] Intuit's system of intelligence automates work,
+[00:38:22] delivers financial intelligence, and connects
+[00:38:25] customers with AI-enabled experts all in one
+[00:38:29] place. Our platform combines contextual data of our
+[00:38:34] customers' financial data with domain and
+[00:38:37] industry deep expertise, advanced AI models, and
+[00:38:42] workflows optimized for accuracy and compliance.
+[00:38:47] More specifically, I'm part of an organization
+[00:38:50] called Foresight, which is under the chief AI
+[00:38:54] officer of Intuit, and our mission is to build
+[00:38:58] advanced AI technology that turns Intuit's
+[00:39:01] proprietary data, and financial domain expertise into
+[00:39:06] experiences that deliver real customer value.
+[00:39:10] And how we do this? We build foundational AI technology.
+[00:39:14] We perform frontier research, fine-tuning models,
+[00:39:18] designing agentic systems specifically
+[00:39:20] for Intuit. And of course, we validate
+[00:39:23] it and test it at scale with customers.
+[00:39:26] Our team specifically has focused a lot on
+[00:39:31] building a family of custom-trained models fine
+[00:39:35] -tuned on Intuit's data to deliver personalized
+[00:39:38] experiences with high accuracy while
+[00:39:41] maintaining superior results for latency and cost.
+[00:39:46] And I guess that if you are here, you probably
+[00:39:49] either performed model customization or want to start
+[00:39:55] customizing models. And there are a few questions
+[00:39:57] I would recommend you ask before going into
+[00:40:02] such projects. So first of all, do you have a very
+[00:40:07] specific use case where accuracy is super critical
+[00:40:10] and you have constraints for latency and cost?
+[00:40:13] And if the answer is yes,
+[00:40:16] probably you want to train a model.
+[00:40:19] The second point is, or the second question
+[00:40:22] is, how can we get to the best model?
+[00:40:25] And usually you need to have very good data to
+[00:40:29] train the model and a way to say what good is.
+[00:40:33] And once you answered those questions and you
+[00:40:36] decided you go on the journey of training or
+[00:40:39] customizing a model, you start building your
+[00:40:41] pipelines and your training infrastructure, and
+[00:40:44] then you face reality and GPU availability,
+[00:40:49] or maybe more correctly, GPU
+[00:40:51] unavailability, you hit that wall.
+[00:40:54] And suddenly the customization projects take time
+[00:40:59] and you need some way to go over it. And whenever
+[00:41:05] you decided to build something, and this is your first
+[00:41:08] project of model customizations, you want to ensure
+[00:41:11] that you are building something other teams can
+[00:41:14] further leverage and use and ensure that you are not
+[00:41:18] the bottleneck for the organization to move fast.
+[00:41:22] So given those questions, our team has built a
+[00:41:27] set of capabilities that allow every developer in
+[00:41:30] Intuit to train models, to select the best model,
+[00:41:35] to improve iteratively and automatically on how to
+[00:41:38] get to that best model, and to choose the best
+[00:41:41] set of configurations to serve those models at scale
+[00:41:45] this set of capabilities we term it internally
+[00:41:49] as model studio and it's built on top of two
+[00:41:54] foundation infrastructures one is internal for Intuit
+[00:41:57] GenOS which is the platform that allows every
+[00:42:01] developer in Intuit to build Gen AI driven experiences
+[00:42:05] securely and safely as well as Amazon SageMaker.
+[00:42:10] And now I will mainly focus on the training part. So
+[00:42:15] our team has built a framework that changing only
+[00:42:21] one configuration YAML file, you can specify exactly
+[00:42:26] how you want to run your model. And connecting back
+[00:42:29] to Ganesh and Michael's offering of SageMaker. Using
+[00:42:35] this framework, you can run any training job on top
+[00:42:38] of a single SageMaker machine or even locally. You
+[00:42:42] can run on any training job, whether it's single or
+[00:42:46] multi-node. You can run on a HyperPod if you have such
+[00:42:50] a HyperPod cluster. And of course, using the serverless
+[00:42:53] workload to run your jobs. And the candy is that
+[00:42:59] our frameworks allows to leverage spot instances.
+[00:43:03] And using that framework, which is
+[00:43:06] open source and everyone can use, and
+[00:43:08] I'll share the details in a minute,
+[00:43:11] allowed us to reduce the training cycles from months
+[00:43:15] into weeks, and sometimes even days. It allows
+[00:43:19] scaling almost linearly with addition of additional
+[00:43:22] nodes and machines. A typical cycle takes less than
+[00:43:27] a day for several epochs. We also introduced
+[00:43:30] speculative decoding, specifically helps in GRPO training
+[00:43:35] for the inference part, and it reduced that by
+[00:43:39] 20 to 50%, and we are able to train 100 billion
+[00:43:43] parameters and more. And if you are using the spot
+[00:43:46] availability, we have ensured that any training job
+[00:43:52] continues when a new machine is added or removed.
+[00:43:59] So Foresight RL Core, you can find
+[00:44:02] it on Intuit's public Git account.
+[00:44:05] And what's under the hood?
+[00:44:07] So you write in your YAML which
+[00:44:11] type of workload you want to use,
+[00:44:14] what type of training method you want to use, you
+[00:44:18] connect your data, what is your reward function
+[00:44:21] or reward model that you want to use, or even just
+[00:44:24] labels where they reside. And you can work with
+[00:44:27] that framework using both the CLI and directly
+[00:44:31] the Python API. And of course, these days, everybody
+[00:44:34] starts with their favorite coding assistant,
+[00:44:36] and you can easily work with that.
+[00:44:39] In addition, we have ensured that there are
+[00:44:42] a lot of validations to ensure that the job,
+[00:44:46] the training job itself, runs seamlessly.
+[00:44:49] and generate the outputs that you need.
+[00:44:52] You can pick any training method, not only
+[00:44:55] GRPO. We started from RL, but we realized that
+[00:44:59] we want to add additional training options.
+[00:45:02] So you can use SFT, DPO, et cetera.
+[00:45:05] And you can connect any reward, whether it's a reward
+[00:45:09] function or maybe you want to use an LLM served on
+[00:45:12] Bedrock, for example. and you can connect it to any back
+[00:45:17] -end of SageMaker. Training jobs, hyperpod, serverless,
+[00:45:22] and out of the box you have connection to
+[00:45:25] housekeeping capabilities such as
+[00:45:27] persistence and observability and monitoring.
+[00:45:32] So I shared with you how we built this
+[00:45:36] framework that allowed us to move fast, and
+[00:45:39] now I'll give a couple of examples from
+[00:45:41] real life, what we did with this framework.
+[00:45:45] So one of the most time -consuming jobs of our
+[00:45:52] customers, business owners, is to ensure that the bank
+[00:45:57] transactions that they have can be mapped into the
+[00:46:01] relevant categories and to be matched to invoices
+[00:46:05] and bills such that at the end of the day, their
+[00:46:08] book of business is correct, on top of which they
+[00:46:11] can take decisions, they can gain insights, they can
+[00:46:17] file their taxes, and everything should be with
+[00:46:20] very high accuracy. And we're talking about millions
+[00:46:23] of businesses and hence millions of transactions.
+[00:46:26] So we leveraged Intuit proprietary data and trained
+[00:46:32] a family of models that helped us solved for
+[00:46:37] categorization and matching. We did the training on top of
+[00:46:41] SageMaker single and multi -node using our framework.
+[00:46:45] And the models that we have for categorization
+[00:46:49] showed an improved accuracy of more than five points
+[00:46:52] for the categorization compared to frontier
+[00:46:56] models, as well as almost 50% reduction in latency.
+[00:47:02] And for the matching model, Our models showed
+[00:47:06] 95% accuracy and more than one and a half
+[00:47:12] lift of precision compared to frontier models.
+[00:47:18] The second project that we have is more of a research
+[00:47:22] project that we recently published a month ago.
+[00:47:27] and it focused on the question of how can we
+[00:47:31] translate financial records of a business into a
+[00:47:35] recommendation that that business can act upon.
+[00:47:39] And think about it.
+[00:47:41] You know, every business asks themselves, how can
+[00:47:44] I improve my business? How can I grow my business?
+[00:47:48] How can I improve specific metrics that I have?
+[00:47:51] and they have a set of many financial reports and
+[00:47:56] KPIs and metrics and they usually set a target.
+[00:48:01] This year I want to increase gross profit.
+[00:48:06] And our job was to translate those records into a single
+[00:48:13] structured recommendation that if implemented, that
+[00:48:17] business would achieve the goal. And, of course, we
+[00:48:20] need to add some reasoning to explain to the business
+[00:48:22] owner what are we doing and to show some expected lift on
+[00:48:27] the metric that user or business wanted to focus on.
+[00:48:32] But it's a hard problem because historical data
+[00:48:37] doesn't reflect necessarily optimal decisions
+[00:48:41] and action that has been made. and our recommendation
+[00:48:45] sometimes is an open -ended text or blob
+[00:48:52] of words that needs to be evaluated in multiple
+[00:48:57] dimensions and also we want to ensure that the
+[00:49:00] recommendation won't harm the business itself.
+[00:49:04] So we used GRPO and fine-tuned a model
+[00:49:10] using LLM as a judge as our reward function.
+[00:49:14] And, of course, we introduced
+[00:49:16] safety gates to prevent risk.
+[00:49:20] And what we see is when measuring the outcome of
+[00:49:27] the custom model with LLM as a judge, we see that our
+[00:49:31] model, the fine-tuned model, has outperformed
+[00:49:34] frontier models on the set of rubrics that we defined.
+[00:49:38] And with a judge-independent measure, the doubly
+[00:49:42] robust CATE estimator, we showed that the expected
+[00:49:45] lift of our recommendation was more than two-fold
+[00:49:48] and the lowest rate of non -optimal recommendations.
+[00:49:52] If you're interested, you're welcome to
+[00:49:55] read this paper published a month ago.
+[00:50:00] And to sum up things so far.
+[00:50:04] The first thing,
+[00:50:06] know when a custom model is your
+[00:50:09] answer to what you need. I remind you,
+[00:50:12] do you have a specific use
+[00:50:14] case? Is accuracy critical?
+[00:50:17] Are you constrained by latency and cost?
+[00:50:19] Do you have high quality data? And of course,
+[00:50:23] do you have a way to say what good looks like?
+[00:50:27] The second thing, so far, when going into a project
+[00:50:33] of model customization to solve a customer problem,
+[00:50:37] part of the consideration, for me at least as a
+[00:50:40] leader, was, okay, do we want to go that path, any other
+[00:50:44] path, because infrastructure was a main blocker.
+[00:50:48] Now, given the fact that SageMaker has a lot of
+[00:50:52] offering of different workloads and our framework
+[00:50:57] that helps us to work on top of those workloads,
+[00:51:00] now it's less of an issue of do
+[00:51:03] we want to train a model or not.
+[00:51:05] The third thing, and this is coming from
+[00:51:09] recent months, whatever you build, build it
+[00:51:13] for the agentic era because now training
+[00:51:17] has become as simple as writing a prompt.
+[00:51:20] And whatever you build, think about your entire
+[00:51:24] organization, how teams can move fast, how
+[00:51:27] other teams can use the work that you're doing.
+[00:51:31] Everyone is moving fast, so enable other teams.
+[00:51:35] So if you're interested in the framework,
+[00:51:40] there is a QR code here.
+[00:51:41] I'm Oded Vainas. I'll pass it back to Michael.
+[00:51:44] Thank you.
+[00:51:48] Thank you, Odette.
+[00:51:50] And thank you, everyone, for
+[00:51:53] sticking around till the end.
+[00:51:56] Just as a quick recap, we started with discussing
+[00:52:01] the business landscape and what we're
+[00:52:05] seeing in terms of AI adoption. Then we looked
+[00:52:09] at a framework for how we see our customers
+[00:52:11] think about the ROI on model customization.
+[00:52:16] We walked you through the steps required for
+[00:52:19] customizing a model and how SageMaker helps.
+[00:52:23] Ganesh showed us a demo, and I really
+[00:52:27] enjoyed watching how he has used cloud
+[00:52:30] code to carry out model customization.
+[00:52:33] something that needed machine learning
+[00:52:37] specialists before can now be done
+[00:52:39] with the coding agents that we have.
+[00:52:41] And then Odette came up and he showed us how Intuit
+[00:52:45] is using customized models in their business.
+[00:52:50] We're very pleased whenever we hear stories from
+[00:52:52] customers like this who are able to get real
+[00:52:55] business value. I really like the slide where he
+[00:52:57] talked about something that used to take them weeks
+[00:53:00] now takes them under a day.
+[00:53:03] That is the real value that we try to
+[00:53:05] offer with AWS and SageMaker, and we
+[00:53:07] want you to get to that journey as well.
+[00:53:09] I also really like the part where he talked about
+[00:53:12] using the multiple offerings that SageMaker has.
+[00:53:17] That is a big demonstration of the
+[00:53:19] flexibility that we have built in.
+[00:53:21] Whether it's serverless or it's spot instances
+[00:53:24] or it's training jobs or it's hyperpod,
+[00:53:26] They've built a solution that uses all those
+[00:53:29] services. So we're very pleased when we see our
+[00:53:32] customers use the solutions that we have built.
+[00:53:37] The framework we talked about is one
+[00:53:39] I would like you to take home with.
+[00:53:41] The journey here is not always
+[00:53:43] going to end in model customization.
+[00:53:45] But you need to ask the right questions.
+[00:53:49] And to figure that out, you first of all want
+[00:53:52] to understand what does your use case need.
+[00:53:56] for accuracy do you really have gradable rules
+[00:54:00] in your use case so you can tell when a base
+[00:54:05] model or a customized model is doing what you
+[00:54:07] want do you understand the metrics and are you
+[00:54:10] able to measure that for cost at volume at
+[00:54:17] production volume does your cost exceed your budget
+[00:54:22] if your volume is not high enough maybe you're fine
+[00:54:26] using a base model off-the -shelf but when you project
+[00:54:30] your usage at scale is that cost prohibitive for
+[00:54:35] latency would you rather get your system to operate even
+[00:54:40] faster compared to what you already have for an off
+[00:54:43] -the-shelf model and then finally on control do you
+[00:54:48] want to own the weights do you want to own the intelligence
+[00:54:53] that's the backbone of your business and is your
+[00:54:56] team set up to customize and manage a model to to
+[00:55:01] customize and manage a model that you've customized
+[00:55:04] because when you deploy that model you also need that
+[00:55:07] in-house skill and resource to actually manage that
+[00:55:10] model so these are the four key dimensions that we see
+[00:55:14] customers reason about, and you should think about
+[00:55:16] going forward as you think about model customization.
+[00:55:19] So we look forward to building with you and using the
+[00:55:23] SageMaker resources. On our webpage, we have many
+[00:55:27] customer success stories, the features we've launched,
+[00:55:31] the capabilities we have, and ways for you to reach
+[00:55:34] out to us to work with you. Thank you very much for
+[00:55:37] your time, and enjoy the rest of reInvent. Thank you.
+[00:55:43] Thank you.

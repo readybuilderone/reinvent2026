@@ -1,0 +1,849 @@
+# Lessons in Scale and Innovation Through the Deployment of AI Agents
+# URL: https://www.youtube.com/watch?v=XRS_NhjqGbY
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Welcome everyone. We're going to start.
+[00:00:02] Welcome to lessons in scale and innovation through
+[00:00:06] the deployment of AI agents. My name is Jeff
+[00:00:09] Eckhouse. I am a principal tech BD here at AWS.
+[00:00:14] And I think I have, I'd say one of the cooler
+[00:00:17] jobs here at AWS. I get to work with Amazon as a
+[00:00:20] customer of AWS, helping them build and innovate.
+[00:00:24] And today we're going to talk through some of their
+[00:00:26] stories and get some insight, a little bit of a peek
+[00:00:29] behind the curtain of how Amazon operates on AWS.
+[00:00:34] So when you think of Amazon.com, this is what
+[00:00:37] probably comes to mind, the website where you
+[00:00:40] shop and the boxes that arrive at your door.
+[00:00:42] Hopefully a lot of you spent some time on
+[00:00:45] Black Friday and Cyber Monday on the website,
+[00:00:47] and while you're here at reInvent,
+[00:00:49] those boxes will be delivered to your doors.
+[00:00:52] Now today we're going to go through and
+[00:00:55] look behind that familiar experience.
+[00:00:57] There's an enormous operation that makes all of
+[00:01:00] this possible and as you can imagine software is
+[00:01:03] central to how all of this runs and we're going
+[00:01:06] to explore two use cases today. We're going to
+[00:01:09] talk through fulfillment and we're going to talk
+[00:01:10] through finance and how these teams are approaching
+[00:01:13] their challenge with the Gentic AI on AWS.
+[00:01:19] Now, let's put some scale behind this
+[00:01:22] experience. It is a massive operation.
+[00:01:25] In 2025,
+[00:01:27] Amazon delivered more than 13 billion items to
+[00:01:30] Prime members worldwide the same or next day.
+[00:01:34] Now, take a moment to picture and imagine the
+[00:01:37] operation behind that number. Well, actually, you
+[00:01:40] don't necessarily have to imagine it. You can see
+[00:01:42] on screen here, one of our fulfillment centers.
+[00:01:46] It's really amazing. If anybody gets
+[00:01:48] the chance, I highly recommend a tour.
+[00:01:51] Some of them are open to the public,
+[00:01:53] so you get a chance. It's really, really
+[00:01:55] cool to see how all of this works.
+[00:01:58] Finance operations brings definitely a different
+[00:02:01] dimension. Think about all the different Amazon businesses.
+[00:02:04] Besides Amazon.com, there is Kindle, There is
+[00:02:08] Alexa. We have Leo coming up. There's Prime Video. So
+[00:02:12] we have hundreds of systems ingesting petabytes of
+[00:02:15] data every single month. Now, for the tech leaders and
+[00:02:19] builders in this room, this raises an interesting
+[00:02:22] engineering question. How do you build software that
+[00:02:26] helps people operate at this scale and keeps pace as
+[00:02:30] their needs change? Because our businesses change,
+[00:02:32] people's needs change, I would say
+[00:02:35] weekly or monthly. So how do we do this?
+[00:02:39] Now, part of this is we think about, we try to
+[00:02:42] automate as much as possible, but at the end of
+[00:02:46] the day, it really is a person making a decision.
+[00:02:48] So in fulfillment,
+[00:02:50] think about planning a shift,
+[00:02:52] understanding the work ahead, where people are
+[00:02:55] needed. We work on a global scale. We have fulfillment
+[00:02:59] centers and operations in many countries. There
+[00:03:01] are different holidays in different countries. We
+[00:03:03] have different shopping experiences. we have like
+[00:03:06] Diwali in India as a big shopping experience. So
+[00:03:09] the needs change for each of those countries and
+[00:03:11] what we do. So those needs change and our demand
+[00:03:14] changes for those fulfillment centers. So we're
+[00:03:16] going to talk through some of that. And in finance,
+[00:03:19] imagine resolving a payment inquiry. Seems pretty
+[00:03:22] simple, but we need to bring together the information
+[00:03:25] from multiple systems, understanding what happened and
+[00:03:30] really, really determine what do we need to do next.
+[00:03:32] We want to make sure our customers and business
+[00:03:34] partners are happy. So we need to do the right thing
+[00:03:36] all the time. So yes, the work is different, but both
+[00:03:41] put incredible demands on the software we're building
+[00:03:44] at Amazon. So as engineers, we really need to
+[00:03:47] understand the business context as well and help those
+[00:03:51] people act with confidence because as their needs
+[00:03:54] evolve, our software needs to evolve with them. How do
+[00:03:57] we respond faster while maintaining the reliability
+[00:04:01] and the controls that our business really depends on.
+[00:04:06] So while you're here, building
+[00:04:08] with Agentic AI on AWS.
+[00:04:10] Agentic AI has given us an opportunity to
+[00:04:13] revisit how we approach that challenge.
+[00:04:16] As you listen, you're going to get, as I
+[00:04:18] said, a peek behind what we do. But most
+[00:04:20] important, think about your own teams.
+[00:04:23] Think about where do people spend
+[00:04:24] time connecting information?
+[00:04:26] Where do their needs move faster
+[00:04:29] than the tools available to them?
+[00:04:31] So first, we're going to have Mark. He's
+[00:04:33] going to bring the finance perspective,
+[00:04:35] exploring what it takes to scale AI agents where
+[00:04:38] financial controls matter, because you will learn
+[00:04:41] financial controls are very important here at Amazon.
+[00:04:44] And then Bruno and Junji will take us inside
+[00:04:46] fulfillment and the fulfillment centers and the engineering
+[00:04:49] work behind the specific operational use case.
+[00:04:52] Mark, over to you.
+[00:05:00] Thanks, Jeff.
+[00:05:02] Hi, everyone. My name is Mark. I'm a director
+[00:05:04] in finance, and I lead some engineering teams
+[00:05:07] and product and design teams in Amazon Finance.
+[00:05:11] Today, I want to share a little bit about how we're
+[00:05:13] using AI agents built on AWS to accelerate and
+[00:05:17] improve our finance workflows. We'll cover what
+[00:05:20] worked, what didn't, and a few lessons along the way.
+[00:05:24] Finance operations has a simple job to
+[00:05:27] describe, but a hard one to execute.
+[00:05:31] Ultimately, we're responsible for
+[00:05:33] making sure that money moves correctly.
+[00:05:35] Our vendors get paid on time the right amount,
+[00:05:38] and our customers pay us what they owe.
+[00:05:41] And when that doesn't happen, that lands back on
+[00:05:44] finance. We've got to resolve that inquiry. We've
+[00:05:47] got to do a collections workflow. We have to figure
+[00:05:49] out what happened and get to the bottom of it.
+[00:05:52] Now, what makes it difficult or challenging at Amazon
+[00:05:55] is the size and scale. As Jeff alluded to, we
+[00:05:59] support all of the Amazon businesses. So that means
+[00:06:02] all of the individual business lines have their own
+[00:06:05] systems, their own ways of operating, and all of
+[00:06:08] that's flowing down to finance. Hundreds of systems,
+[00:06:11] millions and millions of transactions, and
+[00:06:14] trillions of events that we've got to process.
+[00:06:16] And what makes it even more difficult is that data
+[00:06:20] was never designed to flow together. And so we have
+[00:06:23] different formats. We have different definitions.
+[00:06:26] We have all sorts of issues that we've got to
+[00:06:28] resolve at the finance level to have an
+[00:06:30] understanding of what the customer or the vendor is.
+[00:06:34] In fact, the scale is so large,
+[00:06:37] every minute we make 190 decisions
+[00:06:40] that affect customers and vendors.
+[00:06:43] So we asked ourselves, how can we use AI to
+[00:06:48] scale finance workflows with controllership?
+[00:06:52] We've had three objectives we've primarily
+[00:06:54] organized around. One, we have to
+[00:06:56] resolve issues faster and more accurately.
+[00:06:59] Two, with all the systems that are there, we
+[00:07:02] have to help make sure the data is connected
+[00:07:04] and that we're making decisions on that data.
+[00:07:07] An analyst today might have to go through 10 or
+[00:07:09] 20 systems to find the information they need
+[00:07:11] to research the issue and resolve the ticket.
+[00:07:15] Last, we have to stay controlled. This is finance.
+[00:07:18] Everything has to be justified and up to inspection.
+[00:07:24] now it's worth saying that ai is already widespread
+[00:07:27] in finance in the engineering side absolutely 95 percent
+[00:07:32] plus engineers are using it every day but in non
+[00:07:35] -tech job families what's interesting is 65 percent of
+[00:07:38] teams now have ai embedded in their workflows every day
+[00:07:41] and 30 actually have autonomous agents running on
+[00:07:45] their behalf now this makes a ton of sense ai is great
+[00:07:49] at the type of workloads that finance needs to handle.
+[00:07:52] Go get data, analyze that data, compare that
+[00:07:56] data, reconcile that data, summarize that data.
+[00:07:59] And so we have a huge opportunity to figure
+[00:08:01] out how do we take the innovation that's
+[00:08:04] happening at the ground level, at the
+[00:08:05] individual level, and start to elevate those.
+[00:08:08] And one of the key things from a finance
+[00:08:10] perspective is while these individual innovations
+[00:08:13] are great, we want to make sure the controls
+[00:08:15] are excellent and at enterprise level too.
+[00:08:17] And so in the finance world, one of the lessons
+[00:08:20] that we've set out as well is that when the
+[00:08:24] stakes are high, we want to use AI to build a tool
+[00:08:28] that's going to be 100 % correct all the time.
+[00:08:30] You know, some things have to be right every time.
+[00:08:32] When money is exiting the door, we've got
+[00:08:35] to make sure that's executed perfectly.
+[00:08:37] So we'll use the agent to build the tools,
+[00:08:40] the API calls, the deterministic workflows, so
+[00:08:43] that that work happens perfectly every time.
+[00:08:46] The agent speeds up building the tool, the tool
+[00:08:49] does the work, and the tool becomes something
+[00:08:52] we can test, we can review, and we can audit.
+[00:08:55] And so the key question we ask ourselves is, is
+[00:08:58] this a judgment task or is this a precision task?
+[00:09:01] And when precision is required, we use
+[00:09:04] the agent to build the tools to make
+[00:09:05] sure everything is happening correctly.
+[00:09:08] So what was our approach?
+[00:09:11] We have three fundamental areas that are a
+[00:09:15] focus area and continues to be a focus area.
+[00:09:17] Data foundations.
+[00:09:20] Is our data ready for agents?
+[00:09:22] Decision criteria.
+[00:09:24] Do we have the right operating procedures
+[00:09:27] that we want to have from an autonomous world?
+[00:09:31] And three, a control plane. It's important
+[00:09:33] from a finance perspective to know how we're
+[00:09:36] operating and be able to audit that over time.
+[00:09:38] I'll start with the first two.
+[00:09:42] your agents are only as good as the data and the tools
+[00:09:46] they can get access to right so all of your data needs
+[00:09:50] to be available it needs to be cataloged needs to be
+[00:09:52] searchable we've heard this before data is the foundation
+[00:09:56] and it's never it's been never more true in an ai
+[00:09:58] world what's the interesting lesson that we've learned
+[00:10:02] here is around the hidden definitions and what we found
+[00:10:05] is in our business context, there are business or
+[00:10:10] semantic definitions that are not in the transactional
+[00:10:13] systems or in the transactional data. And so one thing
+[00:10:17] that has been interesting to learn is even though we've
+[00:10:20] made our data available and we've done a great job
+[00:10:22] cataloging it, when you ask an AI agent about that data,
+[00:10:27] are we getting the same answer that leadership would
+[00:10:29] ask and expect in their dashboards or their KPIs today?
+[00:10:33] And if you're not, you have a gap.
+[00:10:35] And we have found those gaps. And we've had to increment
+[00:10:38] the semantic layer on our side to make that exposed
+[00:10:41] and readable. We've had to implement graphs to
+[00:10:43] improve the relationship and understanding of our data.
+[00:10:46] So chatting with your data actually is a great
+[00:10:49] initial step to figure out, is your data
+[00:10:51] accurate? And is it of the quality that the
+[00:10:54] leadership and your organization would expect?
+[00:10:57] Now, data is only half of the problem, though.
+[00:10:59] The second half is actually a different
+[00:11:01] type of data, procedures and policies.
+[00:11:04] And this one's interesting. If you're moving to an
+[00:11:07] autonomous world, we have to be really good about
+[00:11:10] describing what we need to happen. What are the
+[00:11:13] workflows? What are the procedures that we want to do?
+[00:11:15] And so one lesson that we've learned is that when
+[00:11:18] we started building our AI agents, we would pull
+[00:11:20] out the procedures and policies that were documented,
+[00:11:23] the ones that existed in file repositories.
+[00:11:26] And we learned the hard way that those
+[00:11:29] are often outdated or often incomplete.
+[00:11:31] And so when we built these agents, we would see
+[00:11:34] often in the testing process, the analysts would look
+[00:11:37] and say, this isn't exactly what should happen.
+[00:11:39] And very quickly, we came to learn that those
+[00:11:42] were out of date and needed to be changed.
+[00:11:44] And so the third lesson here is around making
+[00:11:48] sure that you bring the right experts in to
+[00:11:50] build the context files, the steering files, and
+[00:11:54] the skills that you want your agents to do.
+[00:11:56] Use those policies and procedures as
+[00:11:58] guidelines, as starting points, but expect to
+[00:12:01] iterate on them, expect them to change a lot.
+[00:12:05] The third foundation is around governance.
+[00:12:08] And from a finance perspective, what we
+[00:12:10] wanted to do was have an inspectable, observable
+[00:12:13] way of how different teams were
+[00:12:16] elevating their AI agents and their workflows.
+[00:12:18] And so with so much happening across many teams, we
+[00:12:23] need to make it really easy for teams to get their
+[00:12:26] work and inject their AI agents into those workflows.
+[00:12:32] So we've consolidated work sources.
+[00:12:35] We normalize those into our work queues, and now we
+[00:12:38] have a system that is bringing together the playground
+[00:12:41] of how agents and humans can interact together.
+[00:12:43] And what we've done since then is actually
+[00:12:46] required agents to report back certain levels
+[00:12:49] of precision about what it did or didn't
+[00:12:51] do. And I'll get into that a little bit more.
+[00:12:53] The whole point is to have a control plane of
+[00:12:56] all the work that's coming in, delegating to
+[00:12:58] the right places and making sure that we can
+[00:13:00] go back and look at it and audit it over time.
+[00:13:04] So what do we build?
+[00:13:07] We built the system we call WorkCenter.
+[00:13:10] And the way to think about WorkCenter
+[00:13:12] is a control plane for all of our work.
+[00:13:15] It's a place where humans and AI are both delegated
+[00:13:19] tasks, where humans and AI are collaborating
+[00:13:21] and how we are constructing all of our workflows.
+[00:13:24] So let me walk through it a little bit.
+[00:13:26] First,
+[00:13:27] we have work coming in. We've already normalized it.
+[00:13:30] We have AI agents assessing what is that work? What's
+[00:13:33] the issue going on? So they're figuring out the
+[00:13:35] intent. They're figuring out the party. Who's asking
+[00:13:38] what? Then we start to route that to the right team.
+[00:13:41] Before we route it, we might enrich it
+[00:13:43] with some relevant facts, some initial kind
+[00:13:45] of pre-research, the facts that exist.
+[00:13:48] And we might route that to an analyst
+[00:13:51] team, all humans, or an AI team of AI agents,
+[00:13:55] depending on where that work queue is.
+[00:13:57] I'll get in that a little bit later.
+[00:14:00] So as that work gets to the right place, we finish
+[00:14:04] it up, we finalize that work, we've cataloged
+[00:14:07] the root causes, we use agents to do that, and
+[00:14:09] we have an entire separate agent infrastructure
+[00:14:11] that is doing quality control across the space.
+[00:14:14] Let me go back to the execution phase. This is
+[00:14:16] pretty interesting. When we are first developing
+[00:14:19] agents, it's important for the teams to be able
+[00:14:22] to not only get to the work that they're trying
+[00:14:25] to automate, but have confidence that that automation
+[00:14:28] is executing at the human level or better.
+[00:14:31] And so very quickly, as we first got
+[00:14:34] started, we saw that analysts were actually
+[00:14:37] not trusting what agents were doing.
+[00:14:39] And as we would analyze what was going on, the
+[00:14:43] analyst would end up actually redoing all of the
+[00:14:46] work the agent did, all of the research that it did.
+[00:14:48] The analyst would actually go back and duplicate
+[00:14:50] it. So the breakthrough here was figuring out
+[00:14:53] how do we expose in a very transparent way to build
+[00:14:57] trust that the agent was doing the right thing.
+[00:15:00] And so that created a whole bunch of new requirements
+[00:15:03] for us. We iterated on that to build new APIs and new
+[00:15:07] use cases in our UX that allow the agent teams to
+[00:15:12] really construct what evidence it has done, what steps
+[00:15:16] it has done, and create the interactivity. Sometimes
+[00:15:20] the agent would get stuck in one step and it needs
+[00:15:22] feedback. Maybe it's an input, maybe it's an approval.
+[00:15:26] And so we've created on top of WorkCenter a
+[00:15:29] workspace that is very flexible, that the agent
+[00:15:32] teams, the AI agent teams can then use to interact
+[00:15:35] with the human layer. And so with that, that
+[00:15:38] allows us to create the feedback loops that
+[00:15:40] are required during that ramp up phase overall.
+[00:15:46] So WorkCenter is built on AWS. There's 40 plus
+[00:15:50] services and a whole bunch of components. I'll
+[00:15:53] just highlight a couple just for awareness.
+[00:15:55] First, our agents are built on Bedrock,
+[00:15:58] AgentCore, and Strands, and they're
+[00:16:01] interacting with WorkCenter on a daily basis.
+[00:16:03] WorkCenter itself is primarily built on Amazon
+[00:16:06] Connect. We're using Connect in a number of ways. The
+[00:16:10] two main ways around the Connect cases, the task
+[00:16:13] management services, capturing the directed work
+[00:16:15] that's happening there, and routing of work overall.
+[00:16:18] We're also using Connect for the telephony side.
+[00:16:21] We're driving automation from the inbound and
+[00:16:23] outbound calling, and so that's a huge set of
+[00:16:25] volume as well. And third, our inbox service.
+[00:16:28] This is a messaging service that is cataloging
+[00:16:30] and bringing together all the threads of
+[00:16:32] communication that happen across multiple channels.
+[00:16:35] Email, tickets, dispute systems. It all gets
+[00:16:38] triaged there and brought together so
+[00:16:40] that work comes together in one uniform way.
+[00:16:44] So, what are our results and what are our learnings?
+[00:16:48] First, our goal was to be faster, more connected,
+[00:16:53] and controlled. And we're seeing that. We are
+[00:16:56] now at 64% first contact resolution. That's up
+[00:16:59] 12% just in the last three months. And we're
+[00:17:03] seeing that adoption go up. And so as the adoption
+[00:17:05] goes up from AI assistants, AI agents, we're
+[00:17:09] going to see that number continue to increase.
+[00:17:11] And more importantly, in the most significant
+[00:17:14] use of cases where we have AI, we're
+[00:17:16] seeing analysts being twice or even three
+[00:17:19] times more productive than they are today.
+[00:17:23] and the key enabler to all this is building faster
+[00:17:26] if you're building faster you can fix problems faster
+[00:17:30] and that's what we've seen with ai dlc we have
+[00:17:33] seen tremendous improvements across the spectrum of
+[00:17:36] development coding has gone to zero all of our backlogs
+[00:17:40] on the operational side almost back to zero and
+[00:17:43] so today we're shipping four times as much you were
+[00:17:46] four times more than we were a year ago. And we're
+[00:17:50] doing with better quality, half the rate in terms of
+[00:17:53] the types of defects we might see per deployment.
+[00:17:58] So to wrap up,
+[00:18:01] lesson one, where you need to be exact, let
+[00:18:05] the agents build the tool that'll be perfect.
+[00:18:08] Lesson two,
+[00:18:10] work on making sure your data is agent ready.
+[00:18:12] Chat's a great way to check that, but there's a
+[00:18:15] bunch of mechanisms around the semantic layer and
+[00:18:17] using graphs to really improve your structures.
+[00:18:20] Three, build your ground truth
+[00:18:22] about how you want to operate.
+[00:18:24] Don't assume that the procedures
+[00:18:26] and manuals are correct.
+[00:18:27] You're planning and building a future world,
+[00:18:30] an autonomous world. Think about the precision
+[00:18:33] that's required and treat it like software.
+[00:18:35] And four, don't ask for trust.
+[00:18:38] Assume that you need to make everything
+[00:18:41] auditable and provable and inspectable.
+[00:18:44] Finance is always going to be in this challenging
+[00:18:46] position of being downstream from so many
+[00:18:49] complex businesses but we're making such a great
+[00:18:51] some great strides with agents overall next
+[00:18:55] I'll have bruno and junji join us thank you for
+[00:19:11] nine years I ran amazon fulfillment centers I
+[00:19:15] was that guy knocking on the software team's
+[00:19:20] door asking for new software to help my teams can
+[00:19:24] you fix that app can you help me build the
+[00:19:26] software to fix or to help me solve that problem,
+[00:19:30] can you pilot that thing in one of my sites?
+[00:19:35] A year ago, I switched sides, and I joined
+[00:19:40] the software side of Amazon Store, and we
+[00:19:44] built an AI agent to help the floor managers.
+[00:19:47] On day one,
+[00:19:48] the door knocking started again.
+[00:19:52] 176 requests in a few days but this
+[00:19:56] time I was on the other side of the door
+[00:20:02] I knew those requests I've been running fulfillment
+[00:20:06] centers for a long time I used to write these requests
+[00:20:09] so each of the requests were built from floor
+[00:20:13] managers asking for value -added propositions that
+[00:20:16] we could build so with my team we asked What if we
+[00:20:20] could leverage this input to build what's next?
+[00:20:26] Hello, everyone.
+[00:20:27] My name is Bruno Arnal. I've
+[00:20:29] been with Amazon for 10 years.
+[00:20:31] I launched three robotic fulfillment centers, one in
+[00:20:34] France, where I'm from. That's why I speak like that.
+[00:20:36] Two in the U.S., some of the most
+[00:20:39] advanced robotic fulfillment centers.
+[00:20:41] And then the last job I had in operation,
+[00:20:43] I was running four of the biggest
+[00:20:45] fulfillment centers across Arizona and Nevada.
+[00:20:48] shipping more than 10 million units a
+[00:20:51] week, managing more than 10,000 employees.
+[00:20:55] And the funny story is
+[00:21:00] I joined a software team because
+[00:21:04] I am a domain expert in operation.
+[00:21:06] And I stayed there because of this unique
+[00:21:10] opportunity to build faster and faster the
+[00:21:13] right product for everyone within Amazon.
+[00:21:16] So there is not a day where I'm not
+[00:21:19] building on AWS. I build every day on AWS.
+[00:21:22] I've pushed hundreds of code
+[00:21:24] changes on the last year.
+[00:21:27] I'm here with Junji Tang today.
+[00:21:31] Thanks, Bruno.
+[00:21:32] My name is Junji Tang. I'm a senior
+[00:21:34] principal from Professional Services.
+[00:21:36] Fun fact about me, I'm based in Munich,
+[00:21:39] and I have a lot of friends in LinkedIn,
+[00:21:42] so happy to connect you after the session.
+[00:21:46] Thank you, Genji.
+[00:21:48] So agenda today, I'll share some of the complexity
+[00:21:51] in the fulfillment centers, what's complex about it.
+[00:21:55] And then I'll share,
+[00:21:58] Genji will share the evolving loop that we
+[00:22:00] built to transform these requests into code.
+[00:22:04] And then at the end, I'll show you a
+[00:22:06] concrete example of what is actually running
+[00:22:08] inside Android's fulfillment centers.
+[00:22:12] So when you think about Amazon
+[00:22:15] store, it's mainly three things.
+[00:22:21] Safety, fast, on-time delivery at the right cost.
+[00:22:25] To get there, we have hundreds of fulfillment
+[00:22:31] centers across the country, in the U.S. and over
+[00:22:33] the world. But the main thing is the complexity
+[00:22:36] becomes the size of them or what specifics
+[00:22:39] they are running. For instance, we have fulfillment
+[00:22:42] centers that are 28 football fields, big,
+[00:22:46] holding millions of units inside them. We also have
+[00:22:49] very small fulfillment centers, as big as this room, maybe,
+[00:22:53] or even a third of this room, shipping in minutes.
+[00:22:57] Fun fact, you could already take your phone
+[00:22:59] right now, go and buy something. You should
+[00:23:03] be shipped by the end of this presentation.
+[00:23:07] So this complex network of multi-fulfillment
+[00:23:12] centers, one of the secret sauce to
+[00:23:15] run them is what we call labor planning.
+[00:23:18] Labor planning, the first principle is the right number
+[00:23:24] of people on the right process at the right time.
+[00:23:30] That seems simple, that seems trivial,
+[00:23:32] but when you add the complexity of your stochastic
+[00:23:35] in terms of is my demand forecast right, is my
+[00:23:38] attendance forecast right, all this forecasting
+[00:23:41] viability makes labor planning a very complex task.
+[00:23:45] But that's the engine that makes delivery
+[00:23:49] on time, safe, and at the right cost.
+[00:23:52] If you break that, you end up overspending
+[00:23:55] or you might miss your time of delivery.
+[00:24:01] So, to help all the floor managers, a year ago,
+[00:24:04] we started to work on building WISE, which is
+[00:24:09] Workforce Intelligence and Scheduling Engine.
+[00:24:12] It's an AI agent that is given to the floor managers.
+[00:24:16] And the floor managers have an app on their phone.
+[00:24:19] They also have an app on their laptop.
+[00:24:22] And they can have a chat conversation with WISE
+[00:24:25] and asking about, hey, what's my labor plan
+[00:24:28] for tomorrow? or what's my prior day plan for
+[00:24:31] tomorrow? And WISE will give you in a very
+[00:24:34] understandable way what is your plan for tomorrow.
+[00:24:36] You could also have WISE kind of simulate scenarios
+[00:24:40] with you. Hey, right now it's 1 p.m. I'm missing
+[00:24:45] five employees for this process. What should I
+[00:24:49] do? And then WISE would be this intelligent advisor
+[00:24:52] and give you advice.
+[00:24:54] As you can see on the screen,
+[00:24:56] WISE is built on AWS.
+[00:24:59] I think Mark did a great job explaining most of the
+[00:25:02] primitives we're using, but the Bedrock Agent Core
+[00:25:05] is where we have all the agentic framework.
+[00:25:08] We use Cairo Crew as well for the self-evolving
+[00:25:11] loop that Genji will describe extensively.
+[00:25:14] And we have more than 40 or 30
+[00:25:17] Amazon Web Services behind WISE.
+[00:25:20] WISE today is in more than 100 sites,
+[00:25:24] 110 to be precise as yesterday counts it's used by
+[00:25:29] hundreds of managers floor managers every day we have
+[00:25:33] more than 1,000 interactions a day which makes it unique
+[00:25:38] because now I'm speaking very relaxed about it on day
+[00:25:42] one of launch it worked way too well because we gave
+[00:25:48] this product to all the floor managers in Amazon and
+[00:25:51] they started to ask questions way too many questions
+[00:25:56] that what we forecasted remember this 176 request I
+[00:26:02] shared at the beginning right we built that tool to help
+[00:26:06] you labor plan your shift now the floor managers were
+[00:26:10] using it to ask for very good questions what is my
+[00:26:15] cost of missing that because I need to do a trade-off.
+[00:26:18] I can do A or I can do B. What is my cost trade-off?
+[00:26:22] Can you show me not tomorrow's plan but tonight's
+[00:26:25] plan because I have a specific use case for that?
+[00:26:29] This was too valuable for us. But this was
+[00:26:32] also overwhelming. Think about this day two of
+[00:26:36] the launch and we have already 100 requests.
+[00:26:38] And we have this fear of
+[00:26:41] if we don't build as fast
+[00:26:43] as what they are requesting things,
+[00:26:45] they're going to give up on the product or they will
+[00:26:48] stop asking for the specific things that they need
+[00:26:50] to get. That's one point for product standpoint.
+[00:26:53] But now think about Amazon. Scale
+[00:26:55] of hundreds of fulfillment centers.
+[00:26:59] And for instance, if you take a
+[00:27:01] simulation of scenario A and scenario B,
+[00:27:04] if I'm able to do it in wise,
+[00:27:06] then I'm ensuring that the optimum scenario will
+[00:27:10] be chosen by hundreds of floor managers. That's the
+[00:27:13] right way to scale. If I don't answer right or
+[00:27:16] if I don't give an answer to that question, then
+[00:27:18] they will go to the old legacy way of doing an Excel
+[00:27:21] spreadsheet or some type of non-optimum or they
+[00:27:25] will rely on some tribal knowledge, which as a size
+[00:27:28] of Amazon becomes a slight risk of losing some
+[00:27:32] value. That's why this urge in our team became, how
+[00:27:37] do we build as fast as what they are requesting,
+[00:27:41] without adding resources to the problem,
+[00:27:44] I mean, software developers to the problem.
+[00:27:46] And that's the day I,
+[00:27:49] in a meeting, I got to meet
+[00:27:52] Genji, and he had a wild idea.
+[00:27:56] Up to you, Genji.
+[00:27:58] feature requests every week right so and if you want
+[00:28:04] to implement one of the feature requests it would take
+[00:28:06] one week if you implement yourself and so how we
+[00:28:11] met together is actually I have a talk or open source
+[00:28:15] project so it's about how to run a shop floor with five
+[00:28:21] agents so then this This is for manufacturing, but
+[00:28:25] it's similar for our fulfillment center, so that we
+[00:28:29] meet together and ask ourselves, or challenge ourselves,
+[00:28:33] can we build an autonomous system who can actually
+[00:28:37] build the system, the gaps, or the features itself?
+[00:28:44] To do that, we have three concepts.
+[00:28:49] Each one needs the one before it. The
+[00:28:52] first concept is spec -driven development.
+[00:28:55] The spec, not the code,
+[00:28:58] defines what correct means, and each
+[00:29:01] claim links to a real line of code.
+[00:29:03] The second concept is the agentic loop.
+[00:29:07] So a agentic loop contains code generation,
+[00:29:10] verify, and repair in each cycle.
+[00:29:14] The third concept is the recursive self
+[00:29:18] -improvement. So this is now a very hot topic now,
+[00:29:22] and each one makes the next one better. So we
+[00:29:26] have a clear definition of what we want to do, an
+[00:29:31] automated checker, and a checker that learns.
+[00:29:35] We're also looking at a few papers or surveys.
+[00:29:38] So the survey of 1,250 papers puts almost all of it at
+[00:29:44] the human and the loop. so with automatic signals and
+[00:29:48] the human gets the release so that's our posture too
+[00:29:55] so here is a shift feedback used to come after the
+[00:30:00] work and the cost you pay to check what you are
+[00:30:04] built now the feedback is the input it's no longer
+[00:30:09] just charge the output it produces the next one.
+[00:30:14] And the human will still
+[00:30:16] approve every change that ships.
+[00:30:20] So in our theory, let's go see
+[00:30:23] what we built. Models propose,
+[00:30:26] code decides, the human promotes, the loop learns.
+[00:30:32] So this is a solution end-to-end.
+[00:30:35] We walk you from left to the right.
+[00:30:38] So first is like the floor managers across thousands
+[00:30:42] of sites or facilities ask advice in plain languages.
+[00:30:47] Then Amazon Bedrock agent call routes the request to
+[00:30:51] a tool. I recommend you to look in the new features
+[00:30:54] that we announced yesterday like the gateway of
+[00:30:59] Bedrock right so this is about how to route route the
+[00:31:02] request to different models to save the cost and so
+[00:31:05] on and back to the chain and if there's no tool found
+[00:31:11] it then that is a gap and we look into s3 then the
+[00:31:17] loop picks up the gap and the killer crew built the
+[00:31:20] tool I just want to express how excited about killer
+[00:31:25] crew so there's also announcement about a shared
+[00:31:28] killer crew a monday So there's also a blog post published
+[00:31:33] by Kira Crew team about how Kira Crew release or
+[00:31:39] merge thousands of pull requests in a single week.
+[00:31:44] So this team has unbelievable
+[00:31:48] speed, quality, and security.
+[00:31:53] and then we have also the after the killer crew
+[00:31:57] then there's a human decides if it ships so a
+[00:32:02] conversation becomes a validated tool so there's two
+[00:32:08] gates protect this loop gate one is a quality in.
+[00:32:13] Triage field noise duplicates and out of
+[00:32:18] scope asks. So only real gaps enter the loop.
+[00:32:22] The get to is trussed out.
+[00:32:26] So nothing promotes without passing
+[00:32:29] the harness and humor review.
+[00:32:31] And the garbage in is stopped early
+[00:32:34] and the risk out is stopped later.
+[00:32:39] now we walk you through the agent loop the step
+[00:32:44] one is an intake process so every request that
+[00:32:48] hits a missing tool becomes a gap we capture
+[00:32:53] the transcript who asked and what they wanted
+[00:32:56] and why it failed there's no ticket no form to
+[00:33:01] fill and the conversation itself is an input
+[00:33:07] the step two is a charge agent not every gap
+[00:33:11] deserves a new tool a new future a new API
+[00:33:14] the cluster duplicates job noises and check
+[00:33:19] scope what comes out is a clean buildable spec
+[00:33:25] the step three is the coding agent so killer crew
+[00:33:31] writes a tool against a spec and the revised code so
+[00:33:35] this is where the time goes about 95% of time is
+[00:33:41] spent in the coding agent they have a narrow agents
+[00:33:44] and the clear drops no agent does everything so this
+[00:33:49] is important to save the cost and have also the high
+[00:33:52] productivity the step four is a harness agent so
+[00:33:59] we have a deterministic tests and not a model opinion.
+[00:34:03] So about 1.5 seconds per tool we spent for the
+[00:34:08] harness agent. If it fails, the agent gets a typed
+[00:34:12] verdict and repairs. If it passes, then it moves on.
+[00:34:17] So this is a step that closes the loop.
+[00:34:21] The step five is promote.
+[00:34:23] So the tool lands as a candidate.
+[00:34:26] The human reviews and the decides the loop proposed
+[00:34:30] and human ships. That is a governance spine every time.
+[00:34:37] So this is more loops so we just explained the
+[00:34:41] agent loop but we have a few more loops so you
+[00:34:44] see the now the inner loop the red in red color so
+[00:34:48] for each tool we have the loop and the repairs
+[00:34:51] till it passes all the tests on harness checks.
+[00:34:56] Then we have the yellow one is the outer loop so
+[00:35:00] every verdict and the repair becomes a lesson.
+[00:35:03] The next one starts smarter.
+[00:35:08] Then we have the grounding loop in purple so that keeps
+[00:35:12] the contract in sync with the rear vice coat. So this
+[00:35:16] is interesting part. This week I have a lot of EBCs
+[00:35:20] with executives and of the companies so the common
+[00:35:23] question is that how can we how how can they build the
+[00:35:27] context layer for the whole companies so and in this
+[00:35:33] case we use a spec studio MCP server so this is a Amazon
+[00:35:38] built internal tool but as AWS customers you can use
+[00:35:42] AWS context that released or GA yesterday. So there's
+[00:35:46] a bunch of new features. I encourage everyone to try
+[00:35:50] it out and build the context layer for your companies.
+[00:35:56] Now the model proposed code decides and
+[00:36:00] the human ships. Every gap becomes a tool
+[00:36:03] and everyone makes the next one better.
+[00:36:06] Now I hand over to Bruno for their proof.
+[00:36:13] Thank you, Janji.
+[00:36:14] Let me bring you back to the
+[00:36:16] fulfillment centers. So as you can
+[00:36:19] understand by now, this is the loop that runs.
+[00:36:22] Again, I told you we are live in 110 sites right now.
+[00:36:28] So as we speak, we have managers, floor managers asking
+[00:36:32] about their plan for tomorrow or many questions.
+[00:36:35] So what I'll do to give you some good example and make
+[00:36:38] sure you get the value of this self-evolving loop.
+[00:36:41] I'll give you some concrete
+[00:36:42] examples that happened recently.
+[00:36:44] Let me speak about Mike. Mike is a floor manager who
+[00:36:49] launched a grocery fulfillment centers in California.
+[00:36:52] And when he's asking his labor planning,
+[00:36:55] he knows that they open new fridges. So
+[00:36:58] they have new work sales, so new fridge.
+[00:37:00] And he's telling Wise,
+[00:37:02] hey, I have new fridge, so
+[00:37:04] you need to review that plan
+[00:37:06] to account for these new work sales.
+[00:37:09] So legacy back then, before WISE, we would have to
+[00:37:13] maintain a config file somewhere, have some
+[00:37:16] governance around it, make sure someone is validating
+[00:37:18] the fact that the new fridges are there and whatnot.
+[00:37:20] So you can see all the burden around that. Now
+[00:37:23] WISE, being smart enough, got this Ask for Mike,
+[00:37:26] build a tool because this is new and make a tool
+[00:37:29] that helps you update your work sales attributes.
+[00:37:33] That's one example happened recently.
+[00:37:36] Another one that I,
+[00:37:38] maybe one of the most excited, because again,
+[00:37:41] back to, I've been in both sides of the doors,
+[00:37:45] right? The one asking and the one building.
+[00:37:48] We leverage WISE, or we capture
+[00:37:51] this new way of direct input
+[00:37:54] from the floor managers to capture domain experts
+[00:37:57] when they are beating our model.
+[00:37:59] So we have this site leader who is in Chicago. His
+[00:38:02] name is Tyler. And he was talking with Wise about his
+[00:38:06] plan and he was telling us how, he was telling Wise,
+[00:38:10] how his way of doing a plan was slightly better
+[00:38:14] because he was accounting for unit pair box. To make it
+[00:38:16] short, unit pair box is a very important variable
+[00:38:19] for Amazon. It's how many units do we have in a box.
+[00:38:22] Because the more units in a box, the less track
+[00:38:24] you need to go to houses, right? So he was
+[00:38:27] explaining to Wise how he's doing this very
+[00:38:29] complex Excel spreadsheet workflow and whatnot.
+[00:38:33] And while SmartEnough got the requirements,
+[00:38:37] fired the self-envolving loop, we engaged the human in
+[00:38:40] the loop, the software engineers, connected with
+[00:38:42] Tyler, and then in a week, less than a week, actually, we
+[00:38:46] got it tested by the domain expert, Tyler. He liked
+[00:38:49] it, and then we scaled it. We scaled it everywhere in
+[00:38:52] less than a week. Again, you could tell me fast is not
+[00:38:55] fast enough. It's never fast enough in my taste, but
+[00:38:58] it's kind of a good improvement. and it's also a direct
+[00:39:02] connection with what I would call a domain expert.
+[00:39:05] And by now, you can get how
+[00:39:08] WISE is getting smarter, right?
+[00:39:11] The more managers use it,
+[00:39:14] the more the self-evolving loop builds code to
+[00:39:16] improve WISE and then the more you are eager to kind
+[00:39:19] of work with it because you get to get better
+[00:39:23] and better answers as well to help run operation.
+[00:39:27] And that's how we've been building this flywheel
+[00:39:32] in a very unique way.
+[00:39:35] I'll go deeper and show you some screenshots of
+[00:39:39] the app. So let me show you how it plays out.
+[00:39:42] This one is from Austin, he's a floor manager.
+[00:39:45] This is the actual screen of what you would
+[00:39:48] see if you open WISE on your laptop, or
+[00:39:49] if you open WISE on your mobile, you would
+[00:39:51] have a different screen, a smaller screen.
+[00:39:53] So Austin runs the fulfillment center that
+[00:39:57] would be able to ship this place, by the way.
+[00:40:00] So he's asking for his labor plan. We call it
+[00:40:02] priority plan because we plan today for tomorrow.
+[00:40:05] I mean, we plan, yeah, we plan today for
+[00:40:06] tomorrow. So he's asking for his priority plan.
+[00:40:09] One of the most important data or
+[00:40:13] variable in a plan is your attendance.
+[00:40:16] If you have scheduled number of employees of 100,
+[00:40:21] if your attendance is 80% or 90%,
+[00:40:24] then you get 10 people difference.
+[00:40:26] So that's a very important variable.
+[00:40:29] So that's what the floor manager
+[00:40:31] would review when they do a plan.
+[00:40:34] And on this one,
+[00:40:36] Austin runs a site in Las Vegas. In
+[00:40:38] Las Vegas, you have a lot of shows.
+[00:40:40] And he's been doing that for four or
+[00:40:42] five years. So he knows that according
+[00:40:44] to certain show or certain events,
+[00:40:47] attendance will go up and
+[00:40:49] down. Formula One is in town.
+[00:40:51] Attendance will go down.
+[00:40:52] The forecast, the machine learning, everything
+[00:40:55] might be smart enough to get there, but it's still a
+[00:40:58] tiny bit not as accurate as what Austin has been
+[00:41:01] doing because he's been doing that for four years.
+[00:41:03] So now he's trying to challenge Wise, saying, hey, do
+[00:41:08] you account for the big event that is coming in town?
+[00:41:11] And on this one, that was very early stage,
+[00:41:14] Wise was not able to look at events.
+[00:41:19] so he's challenging it again I still need to
+[00:41:23] change my attendance because there is this
+[00:41:24] big event and then Y's response I understand,
+[00:41:29] very nice, very polite but I cannot do it
+[00:41:33] and that's where this gets exciting
+[00:41:36] then the feature is captured
+[00:41:40] Bedrock, I mean through Agent Core is capturing
+[00:41:43] features or friction points on the chat experience
+[00:41:49] which then goes to the workflow that
+[00:41:52] Genji presented where we go to the intake
+[00:41:55] this is a tool that does not exist yet
+[00:41:58] so then we'll say self evolving loop is
+[00:42:01] building the code and then we have a domain
+[00:42:04] expert and a software engineer checking the
+[00:42:06] code at least checking the output of the code
+[00:42:09] and then this makes sense
+[00:42:12] so they promote it to production
+[00:42:14] And again, when I say promoted to production,
+[00:42:16] we have to understand, we push a button and it's
+[00:42:19] everywhere in every site's running it. So
+[00:42:21] today it's only one out of 10 sites, but once we
+[00:42:23] scale that to many business unit types in Amazon,
+[00:42:26] it could be everywhere from here to Japan.
+[00:42:31] And the beauty of that is then a few days later,
+[00:42:33] we have a site, a floor manager in Detroit,
+[00:42:37] that is asking for their labor plan. They do that
+[00:42:39] every day because they have to plan for tomorrow.
+[00:42:42] and that's when this gets exciting is now it's
+[00:42:47] in Michigan and college football in Michigan is
+[00:42:50] big when the University of Michigan is playing
+[00:42:52] attendance is lower and that's why I'm not sure
+[00:42:56] you can read that but it's kind of saying okay you
+[00:43:00] have a game so we're going to reduce attendance
+[00:43:02] it's based on some prior data but point being
+[00:43:06] one person asked Wise could not do it
+[00:43:10] the loop built it and every site got it.
+[00:43:28] I think it's an exciting time because
+[00:43:30] as we all here in AWS, first time for me and everyone
+[00:43:35] is building and speaking about building and one
+[00:43:38] thing that is unique through this workflow that
+[00:43:41] we're presenting today is we got to leverage Domain
+[00:43:45] Expert and we got to leverage that is becoming almost
+[00:43:52] theirs because they can influence and then dictate
+[00:43:55] what is the next thing. So we got a quote, very
+[00:43:58] Amazon fashion. We will do a lot of customer review.
+[00:44:03] And one of the quotes is from
+[00:44:04] a site leader in Springsdale.
+[00:44:07] And this is what he told us. He sent that to our
+[00:44:10] team a while ago. I mean, two months ago, I think.
+[00:44:13] My expertise helps define the next feature.
+[00:44:15] I love building the future with you.
+[00:44:17] I think this one is maybe one of the
+[00:44:20] things we got most excited about,
+[00:44:23] building on AWS and getting access to all these
+[00:44:26] primitives, because there is no limit in how much value
+[00:44:31] we can provide to our stakeholders and customers once
+[00:44:34] we understand how to leverage the domain expert. So
+[00:44:43] I will leave you with a call to action.
+[00:44:47] I think it's your turn.
+[00:44:49] Regardless of your industry,
+[00:44:51] being logistics, healthcare, financial services,
+[00:44:54] and all the others that I'm not naming here,
+[00:44:58] you have domain experts.
+[00:45:01] You have domain experts on your shop floor.
+[00:45:05] You have domain experts as your customers.
+[00:45:07] You have domain experts in your offices.
+[00:45:12] and I'm guessing by now if you have not tried to
+[00:45:18] build an agent core to get your agentic workflow
+[00:45:21] but this is one unique opportunity where you can not
+[00:45:24] only capture your subject matter experts that
+[00:45:27] tells you what you're missing but that's helping you
+[00:45:31] to get the system to build it.
+[00:45:34] I think the point I will leave you with is
+[00:45:38] the scenario might change because of your industry
+[00:45:42] but the loop stays the same
+[00:45:47] so that's
+[00:45:50] that's the last
+[00:45:51] point I'm going to ask you
+[00:45:53] to go we don't do Q&A right?
+[00:45:56] no?

@@ -1,0 +1,891 @@
+# What's next in SageMaker AI, how to make data your AI differentiator
+# URL: https://www.youtube.com/watch?v=xZTD_t3Qtug
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] Hey, good morning, everybody.
+[00:00:02] My name is Mike Diamond. I'm a principal
+[00:00:04] product manager with SageMaker AI.
+[00:00:06] And today's session is about how to make data your
+[00:00:10] AI differentiator. And we're going to be sharing
+[00:00:13] with you best practices and SageMaker AI
+[00:00:16] innovations in data preparation and in model building.
+[00:00:21] And with me today, I have two distinguished
+[00:00:24] co-speakers. Turn around, please.
+[00:00:27] So with us is Daya Rangangoda. who's the
+[00:00:31] director of engineering for SageMaker AI.
+[00:00:33] And Daya's team actually built the capabilities
+[00:00:36] that we're going to be sharing with you. And
+[00:00:38] we also have Yash Sheth, who's the co-founder
+[00:00:41] and CTO of Galileo, which is now part of Cisco.
+[00:00:45] And Yash was a design partner of ours, helped us
+[00:00:48] mature the requirements for the capabilities we'll
+[00:00:51] be representing and was an early adopter of them.
+[00:00:55] Okay, so let's start this breakout
+[00:00:57] session with a customer story.
+[00:01:00] Meet Maria.
+[00:01:01] Maria is a customer of Acme Telco, and
+[00:01:04] she's been a customer for nine years.
+[00:01:06] Now, in transparency, Acme is
+[00:01:08] a made-up company, as is Maria.
+[00:01:10] But their situations are representative
+[00:01:13] of the real challenges that
+[00:01:15] SageMaker customers have shared with me.
+[00:01:17] And before Maria flew to Toronto for her
+[00:01:20] daughter's graduation, she bought the travel
+[00:01:22] pass because she was careful and she didn't
+[00:01:25] really want to be charged overages for travel.
+[00:01:28] and then at the end of the month her bill from
+[00:01:30] ACME came and so at 11 o 'clock at night after work
+[00:01:34] she opens up the ACME application and she sees
+[00:01:38] that she's been charged $84 for roaming in Canada
+[00:01:43] so she ACME has recently rolled out their new billing
+[00:01:47] assistant to help with customers and so she asks the
+[00:01:50] assistant why was I charged I bought the travel pass
+[00:01:53] so why was I charged $84 for roaming. And the billing
+[00:01:57] assistant answers confidently, roaming charges apply to
+[00:02:01] all travel outside the U.S., and they are non-refundable.
+[00:02:04] And after nine years of being a loyal customer,
+[00:02:07] Maria canceled.
+[00:02:09] So here's the thing. The answer was
+[00:02:11] wrong. The travel pass covers Canada.
+[00:02:14] And Maria disputed the charge. She spent 40 minutes
+[00:02:17] on hold. However, before launch, The AI engineering
+[00:02:21] team at Acme had tested, and they had over 1
+[00:02:24] ,000 use cases of which the AI assistant had passed.
+[00:02:28] But how many of those test cases
+[00:02:31] asked specifically about roaming?
+[00:02:33] Zero.
+[00:02:34] The team had written the tests themselves
+[00:02:36] based on what they expected, but
+[00:02:38] real customers often ask something else.
+[00:02:42] In Acne's real chat logs,
+[00:02:44] one question in five pertained to an edge
+[00:02:47] case like roaming or proration of bills.
+[00:02:51] In their evaluations, we'd
+[00:02:52] had none of these questions.
+[00:02:55] Which takes us back to the title of this session,
+[00:02:58] which is Data is Your AI Differentiator. And in
+[00:03:02] AI and ML workloads, data does two important jobs.
+[00:03:05] First, data is used to evaluate the performance
+[00:03:08] of your model for specific use cases and
+[00:03:11] scenarios. It shows you where your model fails
+[00:03:15] before your customers like Maria tell you.
+[00:03:18] Second, data is used to optimize and improve. It
+[00:03:22] teaches the model how to close the gap between the
+[00:03:25] goals that you set for the model and the performance
+[00:03:27] you're getting wrong. And here's the thing.
+[00:03:30] In both of these cases, the quality of
+[00:03:33] the data matters a lot more than the
+[00:03:35] quantity for model customization use cases.
+[00:03:39] So let's look at how the AI engineering
+[00:03:42] team at Acme went about this.
+[00:03:44] And this is how most of us do it. In fact, studies
+[00:03:49] consistently show that 80% of model development
+[00:03:52] time is spent on the data preparation stages.
+[00:03:55] So the first thing they had
+[00:03:56] to do was find the right data.
+[00:03:57] So the contact center data was with their contact
+[00:04:01] center vendor. Some of the data was in a table on S3.
+[00:04:05] Some was in a data warehouse, and they had to pull
+[00:04:07] it all together. Then they saw that there was customer
+[00:04:10] information located inside of these files, so
+[00:04:13] they had to go now work with legal to get approval in
+[00:04:16] order to use the data. Then they had to redact the
+[00:04:19] PII, and they had to transform it into their evaluation
+[00:04:23] test cases, and then write their evaluation
+[00:04:26] test scripts, and then the final two weeks of the 14
+[00:04:29] -week exercise was actually spent on model building.
+[00:04:35] So let's imagine a different way to go about this.
+[00:04:39] first think of data preparation and ai model building
+[00:04:42] as a continuous loop and that rather than a linear
+[00:04:46] workflow and that loop is anchored on the goals that you
+[00:04:49] set for your model your quality your latency your cost
+[00:04:53] goals so at the beginning set the goals for your model
+[00:04:56] then prepare your golden evaluation data set so that
+[00:04:59] you could baseline and test your candidate models against
+[00:05:02] it. And then try optimization techniques like RAG
+[00:05:06] and prompt tuning. And you can get lift for them. See
+[00:05:09] if they work for your use cases. If they don't yet
+[00:05:12] hit the goals you've set, then develop training data for
+[00:05:16] your case and apply model customizations and tuning
+[00:05:19] exercises for them. Then compare your candidate models
+[00:05:23] and deploy into production. Then capture those traces
+[00:05:27] and bring them back into your modeling environment.
+[00:05:30] And what if each of these steps now can be done with
+[00:05:33] a consistent set of tools all in a single environment?
+[00:05:38] So let's apply this new methodology compared to what
+[00:05:42] ACME actually did to Maria's and ACME's use case.
+[00:05:46] So first, the thing is to set the goals for your
+[00:05:49] project. And here they wanted the accuracy of the
+[00:05:52] responses, the quality to be 95% across all questions.
+[00:05:56] and for specific segments of edge cases, like the
+[00:05:59] ones we discussed, they wanted it greater than 90%.
+[00:06:03] They also wanted their latency to be less
+[00:06:05] than a second and a half because this is a real
+[00:06:07] -time application and they needed the cost
+[00:06:10] to be $3 for every 1 ,000 chats because they
+[00:06:13] have millions of customers and need to scale.
+[00:06:17] So now you need to prepare your
+[00:06:19] data to get into this workflow.
+[00:06:21] So as I said, we start with the production logs
+[00:06:24] or the actual logs that your customers are using
+[00:06:26] redact the PII from them, and they also pull now from
+[00:06:31] their catalog the relevant policies that refer to
+[00:06:34] the telco plans that the assistant needs to cover.
+[00:06:38] And then instead of having their SMEs now label
+[00:06:43] thousands of examples, as we saw in the previous workflow,
+[00:06:47] they used agents to label those at scale and to do
+[00:06:51] the heavy lifting. And they used the panel of judges
+[00:06:54] in order to output confidence scores based on consensus
+[00:06:59] metrics so that the low -confidence ones went out
+[00:07:02] for human review. And they brought in their subject
+[00:07:05] matter experts from the contact center to review now
+[00:07:09] 100 or less examples rather than the 2,000 full ones.
+[00:07:13] And in that data now, one in five are edge cases
+[00:07:17] because this is pulled from the actual production logs.
+[00:07:21] So now that we have an evaluation
+[00:07:24] test set that's representative,
+[00:07:26] let's evaluate candidate models. In this case, we're
+[00:07:30] evaluating two models, a large frontier model and
+[00:07:34] then a smaller, more cost -efficient open-weight model.
+[00:07:37] And here you can see that both the frontier
+[00:07:41] and the small model miss the 90% goal
+[00:07:44] and that the frontier model, in addition,
+[00:07:46] well exceeds the cost goals that
+[00:07:49] we've set for our application.
+[00:07:52] So the next step in the process, as we said, was to try
+[00:07:55] prompt optimization, try RAG, see if some of the
+[00:07:59] cheaper, easier efforts will raise their performance. And
+[00:08:03] we see it does, in fact. Both the Frontier model and
+[00:08:06] the small open-weight model improve their performance,
+[00:08:10] but the cost now went up significantly. and the Frontier
+[00:08:15] Now model went in the wrong direction and is even
+[00:08:17] more expensive than before because of the additional
+[00:08:20] context that we've added now to every inference request.
+[00:08:26] So now we go to the next step in that
+[00:08:28] loop, which was to try customization.
+[00:08:31] So in this case, what we're going to do is a process
+[00:08:34] called off-policy distillation where we'll use a
+[00:08:38] Frontier model and in a very structured and scientifically
+[00:08:41] sound way, which I'll talk about more in a second,
+[00:08:43] we generate 3,000 training examples using synthetic
+[00:08:49] data generation from the large model and use that training
+[00:08:52] data set to teach a smaller model. For this use
+[00:08:55] case, we would have used supervised fine-tuning, SFT, but
+[00:08:58] another, depending on the use case, you could also
+[00:09:00] use direct preference optimization for scenarios where
+[00:09:03] you have two different options or you could use
+[00:09:05] reinforcement learning or two or more options, I should say,
+[00:09:09] or reinforcement learning where you have automated
+[00:09:12] rewards regardless of the method or technique,
+[00:09:15] then you would want to use hyperparameter optimization
+[00:09:17] to fit the model specifically to your use case.
+[00:09:21] So now if we go back to our baseline here, what we
+[00:09:24] see now is that we have another model here, and this
+[00:09:27] model is the only model of the three that meets
+[00:09:30] both our performance goal for quality for edge cases,
+[00:09:33] getting 93%, and still being
+[00:09:36] well below the bar on cost.
+[00:09:42] okay so in that reimagined journey that we just walked
+[00:09:45] through we used a number of new capabilities and
+[00:09:48] those are the ones we're going to demo here today the
+[00:09:50] first is ai data preparation which we launched last week
+[00:09:53] and is now generally available and ai data preparation
+[00:09:58] consists of six key primitives or building blocks
+[00:10:03] if you will that help across the ai life cycle for
+[00:10:07] preparing data. And I presented a very opinionated
+[00:10:10] workflow, but we built these intentionally that you could
+[00:10:13] use them independently of each other or in any order.
+[00:10:16] You don't have to use them in the order that I just
+[00:10:18] walked through. The first key is synthetic data
+[00:10:21] generation, which we use in order to generate the data in
+[00:10:25] that use case. And here we have developed a methodology
+[00:10:28] that first outputs code artifacts in a very structured
+[00:10:33] way. So you could have deterministic fields as
+[00:10:36] well as LLM produced fields, and you could set the
+[00:10:39] dependencies and the constraints within that data. That
+[00:10:44] capability is supported by two other key primitives
+[00:10:46] here, or building blocks. One is data quality, so that
+[00:10:49] you can assess the data quality using standard as well
+[00:10:54] as custom metrics and rules and data governance rules
+[00:10:57] to see that it meets your organization's criterias
+[00:10:59] before you start to spend on the training techniques.
+[00:11:05] And here we could have looked at issues like
+[00:11:07] balance or PII and made sure we had the right balance
+[00:11:11] between edge cases and non-edge cases. The other
+[00:11:15] kind of key capability that's supported here for
+[00:11:17] synthetic data generation is the data improvement
+[00:11:19] report on the lower left, which is super cool.
+[00:11:22] And the data improvement report takes as its input a
+[00:11:26] model evaluation report, and it looks for all the gaps
+[00:11:30] between the goals you've set for your model and the
+[00:11:32] actual performance. and based on that analysis then comes
+[00:11:36] up with a series of recommendations for the kinds of
+[00:11:39] data and data preparation that you would need in order
+[00:11:42] to close that gap. So the output of that report could
+[00:11:45] have been a recommendation on how to use synthetic data
+[00:11:48] generation in order to generate data for the edge
+[00:11:52] cases that were not there or to collect them. But it shows
+[00:11:55] you exactly where you need to focus your attention.
+[00:11:58] The other two capabilities in that story that we talked
+[00:12:00] about were the auto -labeling where we label at
+[00:12:04] scale and output confidence scores and then use those
+[00:12:08] confidence scores in order to figure out which ones need
+[00:12:12] our human experts. And that's our human annotation
+[00:12:15] capability. And we now have within SageMaker Studio,
+[00:12:18] we have the open community edition of
+[00:12:22] Label Studio, which is one of the
+[00:12:24] leading open source options for labeling.
+[00:12:28] It's now directly available in SageMaker Studio.
+[00:12:30] So if you give your subject matter experts access
+[00:12:35] to SageMaker Studio, they could log in and click
+[00:12:39] on the app. It's on the upper left, and then they
+[00:12:41] will see their workload that's assigned to them
+[00:12:43] and can start working on it, which is super cool.
+[00:12:46] And then the last key capability
+[00:12:48] here is the data transformation.
+[00:12:49] Here we would have used that in this workflow
+[00:12:51] to quickly remove the PII using that capability
+[00:12:55] as well as to transform the data into the
+[00:12:57] SFT format and into the evaluation formats.
+[00:13:03] Okay, so here's a slide I really like.
+[00:13:07] So here's some testing that our team did using
+[00:13:11] these capabilities that I just walked through.
+[00:13:13] And here, if you start with the black bar, the
+[00:13:17] horizontal bar, that is looking at where the
+[00:13:20] frontier models are on specific use cases.
+[00:13:23] The use cases are on the x-axis, and they're
+[00:13:26] standard benchmarks across different domains.
+[00:13:29] And so you could see that in this case we used Claude
+[00:13:31] Sonnet 5.5, and that's the bar that they set. We
+[00:13:34] then took two open-weight models, two small models
+[00:13:38] that are much cheaper to deploy. We used GEMMA 4,
+[00:13:42] the 4 billion parameter, and the QUEN 3.59 billion.
+[00:13:47] and that's represented by the white bars with
+[00:13:50] the blue and orange outlines around them and
+[00:13:52] that's how they performed on the same benchmarks.
+[00:13:54] We then went through using those primitives in order
+[00:13:57] to improve how we could perform and then retrained
+[00:14:04] and you could see that sort of the blue and orange solid
+[00:14:06] bars and in one, two, three, five of the seven use
+[00:14:10] cases you could see we were able to meet or exceed
+[00:14:13] the performance of the Frontier and the two that we
+[00:14:16] weren't able to do that, those are more coding-based use
+[00:14:19] cases and the open-weight models that we started with
+[00:14:22] were not specifically designed for coding, but you
+[00:14:25] could see that they still doubled their performance.
+[00:14:28] There's a number of science innovations within
+[00:14:31] these capabilities that I won't have time to walk
+[00:14:34] through, but you could see them on the right. I talked
+[00:14:35] about some of them, which is having a very
+[00:14:37] structured and scientifically sound method for generating
+[00:14:41] data, different than just asking an LLM to do
+[00:14:43] it, But using both contextual files, seed files,
+[00:14:48] having a structured specification in order to look
+[00:14:51] at the constraints and define the constraints,
+[00:14:53] and then to output a code artifact pipeline so that
+[00:14:57] you have something that's rerunnable and that's
+[00:14:59] governable and that you could scale out, which is what
+[00:15:02] we used. And the other key one I'll highlight here
+[00:15:04] quickly is the model improvement recommendation report,
+[00:15:10] the last bullet there, which we used in order to
+[00:15:12] identify the specific scenarios where the models needed
+[00:15:16] the most help and then to use data preparation in
+[00:15:18] order to address those specific scenarios and gaps.
+[00:15:23] Okay, with that, for a couple of other key
+[00:15:26] innovations and to demo these capabilities,
+[00:15:28] I'm going to turn it over to Daya. Thank
+[00:15:40] you, Mike.
+[00:15:42] Those were some amazing innovations
+[00:15:44] there. I mean, great numbers to see.
+[00:15:48] It clearly says how high-quality data
+[00:15:52] plays a very important role in lifting
+[00:15:56] small language models capabilities.
+[00:15:59] So, often, to build high -quality data, you need to
+[00:16:04] start with the data sources, such as, in this case,
+[00:16:08] the story that Mike narrated, the billing policies,
+[00:16:13] chart logs that Tacna Corporation received.
+[00:16:16] So, to easily find such data, we integrated
+[00:16:21] Glue Data Catalog directly into
+[00:16:23] SageMaker, and it is generally available now.
+[00:16:27] In addition to the data, we have also
+[00:16:33] integrated an extended glue data catalog
+[00:16:36] to support AI assets such as models,
+[00:16:41] evaluators,
+[00:16:42] data sets, and feature groups.
+[00:16:49] so when you work with SageMaker the artifacts that
+[00:16:55] are generated that includes models, data sets
+[00:16:58] they're automatically added and cataloged so that
+[00:17:02] you can find all your data all your AI assets at
+[00:17:06] one place search them, govern them and manage them
+[00:17:12] so next Next,
+[00:17:15] once you build this data, find the data,
+[00:17:18] then you need to be able to use this data,
+[00:17:21] prepare it to build high-quality models.
+[00:17:24] So to do that, we launched SageMaker AI Optimizer.
+[00:17:30] So we rethought how we can build
+[00:17:33] and deploy models in production.
+[00:17:35] And the outcome is SageMaker AI Optimizer.
+[00:17:39] Here, you define your goal once, and then the agent
+[00:17:44] -guided experience takes you through the journey
+[00:17:48] of preparing the data, which includes evaluation
+[00:17:52] data and training data, evaluating the models, and
+[00:17:59] then optimizing the models, and deploying the models
+[00:18:02] in production and monitoring it in production.
+[00:18:06] You can access AI Optimizer from Optimizer Studio
+[00:18:13] where SageMaker AI Optimizer agent is the default.
+[00:18:17] You also have an option of selecting
+[00:18:20] cloud code or codex from the same place.
+[00:18:24] Outside the studio, you can load up Optimizer
+[00:18:27] skills from your coding agents or your favorite
+[00:18:31] IDEs, or you can access the APS directly.
+[00:18:37] So next, I'm going to show you how
+[00:18:42] ACME Corporation fixes the
+[00:18:44] problem that Maria experienced.
+[00:18:48] So before that,
+[00:18:51] meet Daniel.
+[00:18:52] Daniel is a character here. He's an applied
+[00:18:55] scientist at ACME and he owns fixing the
+[00:19:00] building assistant. that didn't work properly.
+[00:19:04] Let's see how he does it.
+[00:19:11] Here I'm going to give you a demo of the
+[00:19:14] optimizer and how Daniel walks through the
+[00:19:22] product to fix a billing assistant problem.
+[00:19:27] So Daniel lands in the homepage of optimizer.
+[00:19:32] So here he starts expressing his problem.
+[00:19:35] He wants to fix the billing assistant behavior in
+[00:19:40] production. So he wants to handle all the edge cases.
+[00:19:45] So once the problem is expressed in natural language,
+[00:19:50] the agent recommends or comes up with a plan.
+[00:19:53] The plan talks about defining the use cases and
+[00:19:57] setting the goal that we mentioned at the beginning
+[00:19:59] and different steps for preparing the data,
+[00:20:04] labeling the data,
+[00:20:05] and then optimizing the prompts.
+[00:20:09] And once the cheaper techniques are applied,
+[00:20:13] then you decide whether you want to
+[00:20:15] further fine-tune the model or not.
+[00:20:17] So Daniel is happy with the plan. He
+[00:20:20] approves the plan. He can iterate as well.
+[00:20:23] And then the first step is to defining the use
+[00:20:27] case. So agent recommends the use cases here
+[00:20:31] based on the problem statement that was defined.
+[00:20:34] and Daniel is happy with the use case
+[00:20:37] specified so he approves the use case
+[00:20:40] and the next step is defining the goal.
+[00:20:43] Here he sets his goal
+[00:20:46] the goal here is he wants very high accuracy
+[00:20:49] of 95% for the questions that are asked and
+[00:20:53] he really wants to do well with age cases
+[00:20:56] and there is latency as well as the
+[00:20:59] token budget for achieving his goals
+[00:21:03] so he approves the plan
+[00:21:08] so this
+[00:21:09] goal becomes
+[00:21:12] the anchor around which the next
+[00:21:15] set of the journey is carried out it could be
+[00:21:19] baselining or evaluation, you can see the goal is defined
+[00:21:22] on the left side so when the plan was approved
+[00:21:25] it automatically creates a project with updated
+[00:21:29] information architecture where all the experiments,
+[00:21:32] leaderboard, and everything is tracked. Project
+[00:21:34] becomes the container for managing and organizing
+[00:21:37] all the work that Daniel is going to do here.
+[00:21:41] So the next step is to find the data.
+[00:21:44] So here is where he searches the
+[00:21:46] catalog for the relevant data sources.
+[00:21:50] So agent pulls up the necessary
+[00:21:53] data that he can work with.
+[00:21:55] It has pulled up building policies and support
+[00:21:58] catalogs, and there are other additional
+[00:22:00] metadata that you can see here, the
+[00:22:02] classification of the data and other data details.
+[00:22:06] So he decides to use these
+[00:22:09] assets for preparing the data.
+[00:22:13] So catalog is available on the left side in the navigation
+[00:22:17] bar, and he can browse through the catalog, and
+[00:22:20] he can search the assets, and he's searching for support
+[00:22:23] chart here, and once you get into the detail page,
+[00:22:27] you can see all the details, and even the lineage graph
+[00:22:30] is available here for tracing the source of the data.
+[00:22:40] So once the data is searched in the catalog,
+[00:22:44] the next step is to use this assess
+[00:22:46] to prepare evaluation data. So now it takes
+[00:22:50] through the journey that Mike defined.
+[00:22:54] So here we are validating the data first. Data
+[00:22:58] quality checks are applied. So agent
+[00:23:01] recommended to evaluate the data quality, it ran
+[00:23:05] the data quality report, and you can see here
+[00:23:08] the report mentioning 31 % of the rows containing
+[00:23:12] personal information and duplicates and near duplicates.
+[00:23:16] And the next step would be to actually to
+[00:23:19] clean up the data. That includes redacting personal
+[00:23:23] information and removing the duplicates.
+[00:23:27] So once the data is cleaned up
+[00:23:29] using the transformation APIs,
+[00:23:31] the agent next recommends auto-labeling the data.
+[00:23:35] You need ground truth for evaluating or for training.
+[00:23:40] The auto-labeling step kicks in.
+[00:23:43] Auto-labeling goes ahead and
+[00:23:45] auto-labels most of the data.
+[00:23:47] The data that couldn't be labeled and
+[00:23:50] we had less confidence that gets
+[00:23:52] manually labeled via Label Studio here.
+[00:23:56] Label Studio is the community edition, and
+[00:23:59] that is integrated with Studio, and it lets
+[00:24:03] the experts in the organization to come and
+[00:24:05] annotate the data to build the ground truth.
+[00:24:11] So once the ground truth is built, yeah, I
+[00:24:13] mean, the rows that need to be labeled, they're
+[00:24:18] all available in Label Studio for labeling.
+[00:24:22] So here, the next step is to make sure that the
+[00:24:26] data that is prepared, it has right class
+[00:24:29] balances. So here, Daniel is making sure that the
+[00:24:33] edge case conditions such as roaming and then
+[00:24:36] proration plan changes, they're all accurately
+[00:24:39] captured and balanced as part of this data.
+[00:24:43] so the next step after the evaluation data
+[00:24:46] he's happy with the data is to shortlist the
+[00:24:49] candidate models for evaluation of the shelf
+[00:24:52] models you want to take a look at hey how my
+[00:24:55] bedrock model performs it's a frontier model
+[00:24:59] and we also have SageMaker Jumpstart which is
+[00:25:02] unified model hub that has the catalog of
+[00:25:05] all the latest and greatest open-weight models
+[00:25:09] so here in this case system is recommending
+[00:25:13] evaluating clots on it, 5.5, as
+[00:25:16] well as QAN 9 billion parameter model.
+[00:25:19] So Daniel confirms they're good, and it
+[00:25:23] runs evaluation on those two candidates.
+[00:25:28] We call it as baselining to figure
+[00:25:30] out where you stand to begin with.
+[00:25:34] and after the evaluation job jobs run the baseline
+[00:25:39] results are available here so the results that
+[00:25:44] you see here are compared against the criteria so
+[00:25:47] Claude Sonnet has 90% quality here in this case
+[00:25:51] representative case rather against the goal of 95
+[00:25:54] % and it's not doing so well with the edge cases
+[00:25:58] and latency budget is pretty high, whereas QN
+[00:26:04] 9 billion parameter model, accuracy and quality
+[00:26:08] is low, but it's doing well with the latency.
+[00:26:13] So the next step that the system recommends
+[00:26:17] is to optimize the prompts. It's a
+[00:26:22] cheaper optimization technique before you
+[00:26:24] undertake expensive fine-tuning techniques.
+[00:26:29] so it runs
+[00:26:31] APO or autoprompt optimizations and you can see
+[00:26:36] that the quality of Claude Sonnet model goes
+[00:26:40] up latency degrades QAN sees minor uptick but
+[00:26:47] still they're below the expected budget
+[00:26:50] expected goal that was set at the beginning so
+[00:26:54] the next natural step here would be to
+[00:26:57] recommend customizing or fine-tuning the model.
+[00:27:02] And it gives out a plan again,
+[00:27:04] saying that you need to generate the data set
+[00:27:07] again, meaning for training, and then tune
+[00:27:11] the hyperparameters and deploy the model and
+[00:27:13] monitor the model in production once it is
+[00:27:15] deployed, assuming it meets the quality bar.
+[00:27:23] So for customization, it recommends SFD,
+[00:27:27] or supervised fine -tuning, which is off
+[00:27:29] -policy distillation, which uses a frontier
+[00:27:35] model for generating high-quality answers
+[00:27:38] and then uses them for training data sets,
+[00:27:42] building training data sets.
+[00:27:45] So you can see that training data set
+[00:27:47] is built here, and now the next step
+[00:27:50] would be to perform hyperparameter sweep.
+[00:27:53] So for hyperparameter sweep, the system uses
+[00:27:57] Bayesian optimization, which is a very efficient
+[00:27:59] way to optimize your model out of the box.
+[00:28:05] So it starts sweeping through the parameters,
+[00:28:09] runs all the trials as different training runs.
+[00:28:16] And yeah, of course, it takes a long time, and
+[00:28:19] Daniel has more time to do whatever he wants to do.
+[00:28:22] So now all the experiments that were run
+[00:28:26] automatically are tracked here in the experimentation
+[00:28:28] tab, as you can see on the left side.
+[00:28:32] And the trials that are finishing,
+[00:28:34] the quality scores are available here.
+[00:28:38] And in this representative use case,
+[00:28:41] QAN 9 billion parameter model, which is fine
+[00:28:44] -tuned with high-quality training data set, is
+[00:28:47] meeting the goal across all the dimensions.
+[00:28:59] So, yeah, as I said, all the experiments
+[00:29:03] that are run are available here on the
+[00:29:04] left side, and you can start digging deep
+[00:29:07] into the trial run of your choice as well.
+[00:29:11] And every evaluation run, it appears in the leaderboard
+[00:29:14] here. And as you can see here in the leaderboard,
+[00:29:18] all the evaluation runs against different models,
+[00:29:22] which are quite fine-tuned and then prompt-optimized
+[00:29:25] models as well as the stock models that appear in
+[00:29:28] the order. They're sorted against different criteria.
+[00:29:32] So this leaderboard, there's one leaderboard anchored
+[00:29:35] to the project. So this keeps getting updated
+[00:29:40] as Daniel walks through a different journey,
+[00:29:44] including evaluating the model, training the model,
+[00:29:47] optimizing the model. And then probably after
+[00:29:49] he deploys it, he again continues to do this
+[00:29:53] job. It's a new model that comes into picture.
+[00:29:55] The leaderboard refreshes after that.
+[00:30:08] Yeah.
+[00:30:09] So here we have the candidate model for deployment,
+[00:30:12] which is QAN, a 9 billion parameter fine-tuned
+[00:30:15] model, and that will be deployed, and the agent
+[00:30:18] recommends deploying the model in the shadow mode.
+[00:30:21] You don't want to push the model directly into
+[00:30:23] production. You want to see how the model first runs
+[00:30:27] in production. Even before that, Daniel is able to
+[00:30:31] review the evaluation results over the evaluation
+[00:30:34] data set. He can go take a look at how different
+[00:30:37] prompts answered and what led to that answer.
+[00:30:39] And he can compare different evaluation runs here.
+[00:30:43] Here in this case, you're looking at Quinn
+[00:30:46] stock model versus Quinn fine-tuned model and
+[00:30:50] how the results compare, building accuracy
+[00:30:53] and basically different evaluation criteria.
+[00:30:59] So it gives a pretty good indication,
+[00:31:02] signals to Daniel that, okay,
+[00:31:05] the optimized model, the fine-tuned model is ready
+[00:31:08] to deploy. So he goes ahead and pushes it to
+[00:31:12] production in shadow mode. So here in this case,
+[00:31:16] 20% of the traffic is mirrored.
+[00:31:20] Or, of course, it is configurable, it is representative
+[00:31:23] use case. So here he wants to make sure that
+[00:31:26] production data works well with the fine-tuned model.
+[00:31:30] And here he confirms that shadow test
+[00:31:34] results are looking pretty good here.
+[00:31:36] They're meeting the criteria that was set up front,
+[00:31:40] and he can compare the results against the
+[00:31:43] incumbent model, which is Claude Sonnet model here.
+[00:31:45] And he's happy with the results, and this gives him
+[00:31:49] confidence that he can promote it to production.
+[00:31:53] And he can compare the results of the fine
+[00:31:57] -tuned model with the production variant.
+[00:32:00] He gets all the details in the tab here, and there
+[00:32:02] are graphs also available to track various metrics.
+[00:32:13] Once the model is confirmed to be doing
+[00:32:17] well with mirrored production traffic
+[00:32:20] data, he promotes it to production.
+[00:32:23] And once the model is promoted to production, it
+[00:32:25] starts running in production, and he's able to
+[00:32:27] create monitoring configuration on top of that.
+[00:32:30] As part of the monitoring configuration,
+[00:32:34] the monitoring process,
+[00:32:38] it collects all the trace logs from the
+[00:32:43] production store that are captured and then
+[00:32:48] it runs evaluation on an ongoing basis.
+[00:32:53] Because the production data changes
+[00:32:57] and the data that was used for offline
+[00:33:00] training won't remain static, it keeps
+[00:33:03] changing and that needs to be updated.
+[00:33:06] So here in this case, after the monitoring is set up,
+[00:33:11] the performance is seen to be
+[00:33:13] at 88% versus 95% expectation.
+[00:33:16] So clearly there is something amiss.
+[00:33:18] So the system recommends and comes up with
+[00:33:21] why there was a gap. There were 33 rows
+[00:33:25] wherein they correspond to unlimited plant
+[00:33:29] traces, which is the new data that came in.
+[00:33:34] And Daniel has an option to add those 33 traces back
+[00:33:38] to the evaluation data set again and to run the loop.
+[00:33:43] So you saw how Daniel was able to prepare
+[00:33:47] high-quality data and set the goal
+[00:33:51] and then use that goal at every step.
+[00:33:53] He was able to build evaluation data, training data,
+[00:33:59] and then fine-tune a model, small model, that
+[00:34:03] met the criteria at a fraction of the cost.
+[00:34:08] And when something changed in production,
+[00:34:11] monitoring flagged what changed and is
+[00:34:16] able to take corrective action after that.
+[00:34:20] Okay, so this is just a representative
+[00:34:25] use case. Acme was a made-up company.
+[00:34:28] So now we have a real one here.
+[00:34:32] And it's my pleasure to introduce Eshet,
+[00:34:36] CTO of Galileo, which is part of Cisco Now.
+[00:34:39] Eshet is a team of our design partners,
+[00:34:42] and we work with them closely.
+[00:34:45] and most of what you saw here
+[00:34:49] is an outcome of our partnership with Esh as they
+[00:34:53] gave feedback to us and we kept working on it.
+[00:34:56] And today Esh is going to share how SageMaker
+[00:34:59] capabilities are used in EvalTuner, which is a flagship
+[00:35:05] observability product of Splunk, Galileo, Cisco.
+[00:35:09] Thanks, Deja.
+[00:35:11] Awesome.
+[00:35:12] All right. A quick raise of hands.
+[00:35:17] I mean, one of the things that, you know,
+[00:35:21] what we focus on is agent resilience.
+[00:35:24] And, you know, once we actually fine-tune, you know,
+[00:35:28] the model, the prompts, you know, get our agents,
+[00:35:31] you know, up and running in a satisfactory manner,
+[00:35:33] how do we actually make them resilient in production?
+[00:35:38] And the three core pillars of what
+[00:35:41] my team focuses on are observity,
+[00:35:46] tokenomics, and security.
+[00:35:51] And all three of these are quite top
+[00:35:55] of mind. From an observity perspective,
+[00:35:57] we constantly need to measure how these
+[00:36:01] agents are performing in production.
+[00:36:04] Even if we do offline accuracy evals,
+[00:36:08] that doesn't make it certain that these
+[00:36:12] agents are going to perform in the
+[00:36:14] same way in the long run in production.
+[00:36:18] Some of you might be wondering
+[00:36:19] why is tokenomics here?
+[00:36:21] But, you know, what we've seen so far
+[00:36:24] is, you know, from the last year,
+[00:36:25] we've been hearing from our customers
+[00:36:28] where, you know, runaway cost is a problem.
+[00:36:33] Not optimizing the model on a cost-accuracy basis
+[00:36:38] is a problem. You know, a lot of us actually just
+[00:36:42] pick the best model because we want to build the best
+[00:36:44] product and ship it in the fastest possible way.
+[00:36:46] And there's nothing wrong with that because, you
+[00:36:49] know, faster time to market is everything these days.
+[00:36:52] But once you will need to optimize your agents,
+[00:36:55] that's where understanding of how our tokens
+[00:36:58] are being utilized by our agents makes sense.
+[00:37:01] And security, right?
+[00:37:04] This needs no explanation. but one of the key
+[00:37:07] things that we need to do is actually have the
+[00:37:10] right guardrails and controls in production.
+[00:37:13] If an agent is accessing data,
+[00:37:16] doing some tasks,
+[00:37:18] making payments,
+[00:37:20] doing anything that is actually going to deal
+[00:37:23] with data systems outside of its own perimeter,
+[00:37:28] we need to make sure that it's contained.
+[00:37:31] As well as these agents shouldn't be exploited
+[00:37:35] from the outside, from a user, from another agent,
+[00:37:38] from an API call.
+[00:37:40] And after five years of working on this,
+[00:37:43] we started at Galileo, we started solving
+[00:37:46] this problem five years ago in 2021.
+[00:37:48] And now as part of Splunk and Cisco,
+[00:37:51] we are actually scaling this quite a bit.
+[00:37:54] But what we've learned so far is that evals are
+[00:37:58] the foundation for all three of these pillars.
+[00:38:02] So coming back to the raise of hands question,
+[00:38:05] how many of you do evals for your agents?
+[00:38:12] All right, okay, that's awesome.
+[00:38:14] A year ago at reInvent when I asked this
+[00:38:16] question, this is about 50%, now it's
+[00:38:18] almost 80, 80, 90%, which is awesome.
+[00:38:25] And what we are also seeing
+[00:38:27] that as evals are deployed,
+[00:38:29] it's not just one or two metrics. It's
+[00:38:32] not just one or two statistical numbers.
+[00:38:34] You know, there's evals across
+[00:38:36] safety, security, behavior, policy,
+[00:38:39] and it gets a lot to actually scale this.
+[00:38:43] So what we've done is at Splunk, we just announced
+[00:38:47] our eval G1 model, which is a purpose-built SLM.
+[00:38:51] And this is not a first iteration, by the way.
+[00:38:53] At Galileo, we had three other iterations before
+[00:38:55] this. In 2023, we launched our first iteration of
+[00:38:59] our Lunar model, which is the EVAL decision model.
+[00:39:02] And now EVAL G1 is our flagship model that beats
+[00:39:09] models like other system models in the market, as
+[00:39:12] well as is able to achieve LLM-level performance at a
+[00:39:19] fraction of a cost and a fraction of the latency.
+[00:39:24] What does that lead us to? We can actually
+[00:39:27] convert our evals into high-performing
+[00:39:29] guardrails that run in under 300 milliseconds.
+[00:39:32] So the agent that we just optimized in the previous
+[00:39:35] demo can actually be guardrailed live as users are
+[00:39:39] using it. By the way, this is running in production right
+[00:39:44] now for trillions of tokens a month per customer.
+[00:39:51] You know, these models, these guardrail
+[00:39:55] systems are protecting some of the, you know,
+[00:39:58] some of the Fortune 100 enterprises and
+[00:40:00] their agents with millions of users a day
+[00:40:04] and at super, super low latency.
+[00:40:10] But how do we get here? Like, this is, it
+[00:40:12] seems magical, but it's like, it's not magic.
+[00:40:17] there's a process of getting here and with the
+[00:40:23] evaluation tuner within our product we made it
+[00:40:26] dead easy for anyone to actually go from an LLM
+[00:40:31] as a judge to a high accuracy, low latency,
+[00:40:35] low cost eval or guardrail in four simple steps
+[00:40:40] once we have the LLM as a judge
+[00:40:44] we label the data We generate more training data.
+[00:40:49] We train the, we fine-tune
+[00:40:53] or train the eval on the SLM.
+[00:40:55] And we then register it with the APIs automatically.
+[00:41:00] No manual DevOps work needed for
+[00:41:05] it to be served in your agents.
+[00:41:09] this is also available on the cloud or on
+[00:41:15] -prem as well and we've been working with
+[00:41:19] the SageMaker team as Daya mentioned and
+[00:41:22] we actually heavily leverage SageMaker's
+[00:41:26] AI data preparation APIs as well as
+[00:41:30] serverless fine-tuning for our cloud offerings
+[00:41:34] now let's not waste too much
+[00:41:37] time and dive right into a demo.
+[00:41:40] You know, I'm going to play this here, but
+[00:41:44] I actually wanted to show this to you live.
+[00:41:48] But from a logistical standpoint, what we're seeing
+[00:41:51] here is Splunk's agent observability product
+[00:41:54] with the eval tuner. What you see here is we're
+[00:41:57] able to convert LLM as a judge evals into SLM as
+[00:42:01] a judge evals all within the platform. You know,
+[00:42:06] let's start looking at this support resolution
+[00:42:10] eval now. So what support resolution does
+[00:42:14] here is it's for a customer support agent,
+[00:42:17] and we'll see how the LLM as a judge is defined here.
+[00:42:24] It's super simple, and our help me write capability
+[00:42:27] also takes the stress out of the problem of
+[00:42:30] engineering the perfect eval. You just say what you want,
+[00:42:33] and it creates a nice judge as a starting point.
+[00:42:36] You can access all the models in your entire realm,
+[00:42:41] including all the bedrock models for your evals.
+[00:42:44] And then you can actually go down the fine-tuning path.
+[00:42:47] But first, we can actually test your eval judge here
+[00:42:51] itself on one or two prompts or pull in logs from your
+[00:42:55] agent, and then tune the eval into various versions.
+[00:43:00] Once we're happy with the version of
+[00:43:02] the eval, then we start fine-tuning.
+[00:43:05] Let's look at one of the fine-tuning jobs here.
+[00:43:08] In here, you see that the
+[00:43:10] accuracy of the eval itself,
+[00:43:14] not the agent, the eval, went from 88.88
+[00:43:17] F1 to a 0.98, which is, in this case, it's
+[00:43:21] a classification task. It's 98% accuracy.
+[00:43:25] 98% accuracy allows us to actually use these
+[00:43:28] evals as guardrails. not the 88% did not.
+[00:43:32] The 88% also gave us a 12 % false positive rate on
+[00:43:36] getting bad alerts if you use them for observability.
+[00:43:40] And in here, we also make it really simple for you to
+[00:43:44] see where the eval is doing well and where it's not.
+[00:43:49] I can actually look at some of the false positive
+[00:43:51] runs here to even look at what's going on.
+[00:43:55] And in this case, after the fine-tuning is done,
+[00:43:58] we can look at where it's still going wrong, right?
+[00:44:03] But that's how we actually get to the 0.98% accuracy.
+[00:44:08] But we made it super easy in a four-step
+[00:44:11] process so that even a non -technical user, like we
+[00:44:14] have many, many customers who have non-technical
+[00:44:18] users using this. So you just select the eval here,
+[00:44:21] and we use the SageMaker AI Dataprep generation
+[00:44:26] APIs to generate a small sample of data
+[00:44:30] that would be used to fine-tune the eval
+[00:44:34] and give you a sense of like, okay, what does the
+[00:44:36] data look like? If you're not happy with the data,
+[00:44:39] you can go back and change the eval definition
+[00:44:44] or we can go to the next step
+[00:44:46] and actually train the model.
+[00:44:49] When we kick off training,
+[00:44:51] it generates an entire data set. In this
+[00:44:54] case, it's generated a 2,000-row data set on
+[00:44:57] top of some of the seed data from your agent.
+[00:45:01] And it kicked off a serverless fine
+[00:45:04] -tuning job behind the scenes for you.
+[00:45:07] In this case, you can also download the data set
+[00:45:10] and keep it. It's also all cataloged within the
+[00:45:14] platform. It's available in SageMaker as well.
+[00:45:18] And after the task is run, you get to see all
+[00:45:23] the data sets, the eval held out set the test set
+[00:45:26] the training set and even the fine-tuning logs
+[00:45:31] and so that's how we get to in very quick steps
+[00:45:36] and all of this literally is done within hours
+[00:45:39] not days not weeks not months no human manual
+[00:45:45] labeling needed we've actually developed a lot
+[00:45:49] of intelligence in here to have an amazing auto
+[00:45:52] -labeling cycle leveraging SageMaker as well.
+[00:45:57] And that's how we, you know, we get through eval,
+[00:46:00] testing, training, and then having this result. You
+[00:46:04] see this eval is also registered already for you to
+[00:46:07] start using this. So this is, you know, This is
+[00:46:12] the eval tuner, and next I want to actually show you
+[00:46:16] the impact that it's actually getting. This is a
+[00:46:22] real case study from a financial services organization,
+[00:46:26] one of the Fortune 100 customers that we have.
+[00:46:30] For one single agent, they're able to save
+[00:46:36] anywhere between $1.5 to $4 million in evals.
+[00:46:41] With our fine-tuned eval models, our SLMs, the eval
+[00:46:48] G1 model, we are able to get 100% absorbrity.
+[00:46:53] And it's not a joke. Getting 100% absorbrity is a
+[00:46:57] must-have for any agent in production because otherwise
+[00:47:03] audit, debugging, troubleshooting is a mess.
+[00:47:06] And then guardrails are absolutely critical.
+[00:47:10] out of about 18 different evals,
+[00:47:15] this particular agent had about six guardrails,
+[00:47:19] everything from prompt injection jailbreak to PII
+[00:47:23] toxicity to hallucinations to even action completion.
+[00:47:27] And if the agent did not complete the
+[00:47:29] action properly, then you shouldn't be calling
+[00:47:32] it as a win. It must be guardrailed.
+[00:47:36] and so these are super, super
+[00:47:39] critical for the entire organization
+[00:47:43] this saves them about $30 million at least a year
+[00:47:50] and we've you know, so I know some of you might
+[00:47:53] be thinking that this is very large scale efforts
+[00:47:56] but even for a single agent the way to think about
+[00:48:00] this is if you don't run evals using these SLMs
+[00:48:04] And all of this is available on Splunk
+[00:48:07] .com. You can start using it today.
+[00:48:09] But if you don't use these SLMs to scale your evals,
+[00:48:12] the token cost actually becomes at least 6 to
+[00:48:15] 8x of what you were spending on the agent itself.
+[00:48:21] So just want to leave you with that. And so
+[00:48:23] this is the way we actually fine-tune evals
+[00:48:28] and get them into production. And with that, I
+[00:48:32] will hand it back to Mike to close out the session.
+[00:48:40] Thank you, Yash.
+[00:48:41] Thanks, Mike.
+[00:48:45] Okay, just a couple of quick wrap-ups,
+[00:48:48] and then we'll have some time for Q&A.
+[00:48:50] So some of the things we talked about
+[00:48:52] across the three speakers here, so
+[00:48:54] some things to take back to your team.
+[00:48:56] First, start by setting the goal first.
+[00:48:59] Second, test on real data.
+[00:49:03] And then use, fill in the gaps with generated data.
+[00:49:07] Try optimization before you train.
+[00:49:10] Look at RAG, look at prompt tuning,
+[00:49:13] see which lift you can get with that.
+[00:49:16] Spend human judgment where it changes the outcome
+[00:49:19] most. We talked about using auto-labeling at
+[00:49:22] scale and using things like confidence scores and
+[00:49:25] consensus metrics in order to use your subject
+[00:49:28] matter experts efficiently, and now SageMaker has
+[00:49:31] that capability with Label Studio Community Edition
+[00:49:34] embedded within it. And then keep the loop running.
+[00:49:37] Bring in your traces, automate that process,
+[00:49:40] just like Daya showed, monitor where the degradations
+[00:49:44] are, and then start the loop all over again.
+[00:49:48] Okay.
+[00:49:49] So, some calls to action.
+[00:49:51] SageMaker AI Optimizer, the new user
+[00:49:54] interface, agentic user interface, that
+[00:49:57] Daya demoed is now generally available.
+[00:50:00] And if you follow the QR code there,
+[00:50:02] you could try it out with your teams.
+[00:50:04] If you log into SageMaker Studio, it's in the
+[00:50:07] apps section on the upper left corner. And
+[00:50:09] you could just click on it and start using it.
+[00:50:11] Try AI data preparation. AI data preparation is
+[00:50:15] available within AI Optimizer. It's also a series of
+[00:50:18] APIs that your team can integrate into whatever
+[00:50:22] development environment where they work. And there's a
+[00:50:24] set of AI and the AI and ML skills can be used there
+[00:50:29] locally, too, through the agent toolkit for AWS.
+[00:50:33] And try catalog that Daya talked about and demoed.
+[00:50:37] That's available now inside of SageMaker Studio,
+[00:50:40] allowing you to access your Glue catalog
+[00:50:42] and to bring in all of the relevant assets.
+[00:50:45] And then on the lower left there,
+[00:50:47] try out the Splunk agent observability platform.
+[00:50:52] Two quick notes before Q&A, and if
+[00:50:54] you guys want to come up, please.
+[00:50:57] One, if you want to see the demo of AI
+[00:50:59] Optimizer, please come into the expo.
+[00:51:02] We're at booth 361, and we have a demo running there.
+[00:51:05] So you're welcome to come by. Please do come by.
+[00:51:07] And then please fill out the
+[00:51:09] survey in the mobile app,
+[00:51:12] the AWS Events app for the session,
+[00:51:13] please. That really helps us out.
+[00:51:15] Thank you. Thank you for being here. Thank you.

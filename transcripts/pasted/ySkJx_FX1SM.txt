@@ -1,0 +1,1117 @@
+# The Art of the Impossible: How Amazon Builds on AWS
+# URL: https://www.youtube.com/watch?v=ySkJx_FX1SM
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:01] Welcome everyone.
+[00:00:03] Can everyone hear me okay?
+[00:00:05] Cool, awesome.
+[00:00:06] Yeah, so this is AMZ301, and if you're here,
+[00:00:10] you're learning about the art of impossible,
+[00:00:12] how Amazon shapes what's possible with AWS.
+[00:00:16] And we're gonna cover some cool stories
+[00:00:18] from Prime Video and Pharmacy, and how they've
+[00:00:21] been using AWS Agenting AI development
+[00:00:24] to solve some of the interesting use cases.
+[00:00:27] And these are not the only ones, there's a
+[00:00:29] lot more. But these are some of the more
+[00:00:30] interesting ones that we have seen across Amazon.
+[00:00:33] And to start off with, I'm Tulip Gupta. I'm
+[00:00:35] a Principal Solutions Architect with AWS
+[00:00:37] Strategic Accounts, and I support Amazon on their
+[00:00:40] journey towards adopting AWS technologies.
+[00:00:43] I have with me, Naresh, who's a Principal SD at Prime
+[00:00:45] Video. As Sujata, a Director of Software Development
+[00:00:48] at Amazon Pharmacy, who are going to come in
+[00:00:51] later, tell their stories, and introduce themselves.
+[00:00:55] So here's the plan for the session. First,
+[00:00:58] Naresh will take you through Prime Video's
+[00:01:00] AI Discovery Assistant, how Prime Video
+[00:01:03] enhanced customer content with agentic search.
+[00:01:07] And then Sujata will talk through Amazon Pharmacy's
+[00:01:10] Multi-Agent Assistant, which resolves most
+[00:01:13] contacts autonomously in a regulated HIPAA compliance
+[00:01:18] setting. And both stories use the same lens.
+[00:01:22] Problem, challenges, solution, our AWS helped,
+[00:01:26] outcome, and lessons learned.
+[00:01:27] And at the end, I'll come together and draw the
+[00:01:30] pattern across and share all the lessons learned
+[00:01:32] from both the teams. So you leave with patterns
+[00:01:34] you can apply to your own agenting AI development.
+[00:01:38] But before I get started,
+[00:01:40] let's see how many of you know answers to
+[00:01:42] this question. How many countries is Prime Video
+[00:01:44] available in? Any guesses? A, B, C, or D?
+[00:01:49] So, whoever gets to see, congrats, it's 200 plus.
+[00:01:54] So, Prime Video is available in 240 plus
+[00:01:57] countries and territories worldwide and growing.
+[00:01:59] And you're going to hear Naresh's story later
+[00:02:02] on and how they have been scaling themselves.
+[00:02:04] So, you can imagine the scale
+[00:02:06] at which Prime Video operates.
+[00:02:09] So, today you'll hear two stories and
+[00:02:11] from two very different Amazon businesses.
+[00:02:14] So Prime Video wants to be the
+[00:02:16] global entertainment destination.
+[00:02:18] The scale is already there.
+[00:02:20] More than 200 million customers and a large and
+[00:02:23] diverse repository of content across movies, TV,
+[00:02:27] sports, news, live TV. Including premium live
+[00:02:30] sports like Thursday Night Football, NBA, NASCAR.
+[00:02:34] But the more there is to watch,
+[00:02:36] the harder it is to choose.
+[00:02:38] So the team asked, what if something to watch
+[00:02:41] felt like asking a friend who knows every one
+[00:02:44] of those titles? And we have always run into
+[00:02:46] these kind of situations, right? Where I'm like,
+[00:02:47] I don't know what to watch and I want to figure
+[00:02:49] it out. So that's what the story is about.
+[00:02:51] And then Amazon Pharmacy is a digital first pharmacy
+[00:02:54] in all 50 states with nationwide delivery and
+[00:02:58] pharmacists available 24 by 7. And behind every
+[00:03:02] contact is a patient waiting on medication. The
+[00:03:05] question there, what if every patient got an
+[00:03:08] instant, accurate answer on any channel at any hour?
+[00:03:12] So we have entertainment and health care.
+[00:03:14] Very different stakes, but
+[00:03:16] the same underlying ambition.
+[00:03:20] So same challenge, AI that acts and not just answers.
+[00:03:23] So let's see what these two stories have in common.
+[00:03:26] Both businesses outgrew deterministic experiences.
+[00:03:29] Streaming services group customers into cohorts and
+[00:03:32] show everyone the same static rows. but one person is
+[00:03:36] in the same customer say on Monday you know had a
+[00:03:39] rough day and I want an action movie where I don't
+[00:03:41] want to think about and on Tuesday a friend comes over
+[00:03:44] and I want to watch you know sports a recorded of
+[00:03:46] sports and then on Wednesday is bedtime with the kids
+[00:03:50] you know I'm tired and I want something short and
+[00:03:52] calm so you can see the same person has different profile
+[00:03:56] and very different needs and all of us have been
+[00:03:57] in this situation so a prime video kicked off discovery
+[00:04:01] assistant. A reimagining of streaming that uses
+[00:04:04] LLMs to change how customers discover what to watch.
+[00:04:09] Pharmacy has the same shape
+[00:04:11] of problem with higher stakes.
+[00:04:13] One customer is in chat because a prescription transfer
+[00:04:16] is stuck. Another is at checkout asking why insurers
+[00:04:20] rejected a claim and what they'll actually play. A
+[00:04:24] third is calling maybe in their 60s and can't find how
+[00:04:27] to reorder in the app. So each touches a different
+[00:04:30] system and needs a different action and has to reach a
+[00:04:33] pharmacist the moment it turns clinical. In both cases,
+[00:04:37] answering isn't enough. The assistant has to act. So
+[00:04:40] with that, I'll hand it over to Nourish to start out
+[00:04:42] with how Prime Video built AI Discover Assistant and
+[00:04:44] then Sujata will show how pharmacy built its assistant.
+[00:04:49] Thank you, Chalip.
+[00:04:51] So hello, everyone. To kick things off, how many of
+[00:04:53] you actually watch Prime video oh that's quite a bit
+[00:04:57] well I'm sure you'll relate to this problem where
+[00:04:59] you're coming back home on a monday night tired after
+[00:05:01] work or maybe on a sunday afternoon you put on the app
+[00:05:04] and it's really hard to figure out what to watch
+[00:05:06] right well I'm nourish I'm a principal engineer at prime
+[00:05:08] video and I'm gonna talk a bit about this problem
+[00:05:10] and how we're approaching it at prime video to solve
+[00:05:12] it so to kick things off uh as tulip mentioned prime
+[00:05:17] video runs at an incredible scale so we have we operate
+[00:05:20] in over 240 countries and territories available in
+[00:05:23] over 30 languages and we're accessible to over 200
+[00:05:26] million Prime-eligible customers. And this is not
+[00:05:29] counting the different subscription tiers that we have.
+[00:05:32] We are available on mobile devices, on PCs,
+[00:05:35] through the web, on your living rooms,
+[00:05:38] through hundreds of different smart TV brands,
+[00:05:41] through Fire TVs, through gaming consoles.
+[00:05:42] Prime Media is available through a number
+[00:05:44] of different device access points as well.
+[00:05:46] On the content types, we have an ever-growing
+[00:05:49] catalog. We have tons of movies, TV shows, channels,
+[00:05:54] tons of growing awesome third-partner content.
+[00:05:57] We also have live sports and ever-growing...
+[00:06:01] We just announced games recently this year,
+[00:06:03] and our content catalog is ever-growing.
+[00:06:05] With international content available in dub formats,
+[00:06:08] you can imagine the content that you
+[00:06:11] have at your fingertips is just a lot.
+[00:06:13] That brings a very unique problem to
+[00:06:16] Prime Video, where finding content to
+[00:06:18] watch is hard and it can feel like work.
+[00:06:21] If you think about how streaming apps work today,
+[00:06:24] when you come into the app, you're faced with
+[00:06:26] a grid of carousels and these are personalized
+[00:06:28] to you as your behavior on the platform grows.
+[00:06:30] And our customers love this laid-back experience
+[00:06:33] where you just get to browse through
+[00:06:34] carousels and figure out what you want to watch.
+[00:06:36] But the problem is that the customer's
+[00:06:38] intent is invisible to us. What mood
+[00:06:40] you're in when you come into the app,
+[00:06:43] how much time you have on your hands, how
+[00:06:44] many people are with you on the couch watching
+[00:06:46] with you, All of this is invisible to us,
+[00:06:48] and that makes it harder to try to match the
+[00:06:50] content that you're actually looking for.
+[00:06:52] On top of that, as builders on the back
+[00:06:54] end, we also have to deal with a large
+[00:06:56] diversity of different usage patterns.
+[00:06:59] Customers, as you can imagine, it's very easy to
+[00:07:01] type on a mobile phone or a browser, but we've
+[00:07:04] all seen how challenging it is to fumble with your
+[00:07:06] remote and try to type something out on a TV.
+[00:07:08] A lot of our customers use voice as well, and
+[00:07:10] that forms a large part of our experience.
+[00:07:14] Finally, we've had traditional search for
+[00:07:17] decades, and traditional search has worked
+[00:07:19] really well for specific searches, but it
+[00:07:21] tends to lack depth and taste. For example,
+[00:07:24] if I have a broad search term like comedy movies, I
+[00:07:28] might personally like slapstick comedy, but a
+[00:07:30] different individual might prefer intellectual humor. So
+[00:07:32] trying to cater to all of these different types of
+[00:07:35] content and the intent of the customer is something
+[00:07:37] that traditional search generally falls short of.
+[00:07:40] All right, so let's kick this off with a little
+[00:07:44] trivia quiz. Who here can tell me what this
+[00:07:46] phrase refers to? Like, is it A, B, C, or D?
+[00:07:50] Any guesses?
+[00:07:53] A?
+[00:07:54] That's right.
+[00:07:55] It is A, Reacher. So this is a phrase that
+[00:07:58] talks about Reacher, which is an awesome
+[00:08:00] show, by the way. You should check it out.
+[00:08:02] So congrats to whoever guessed Reacher.
+[00:08:05] So to talk a little bit about what the
+[00:08:07] solution needed to be for this problem,
+[00:08:09] We want to support a wide range of different query
+[00:08:11] types. So customers, a lot of customers know what
+[00:08:14] they want when they come into the platform. So they
+[00:08:16] just search exactly for the title that they're
+[00:08:18] looking for. But a lot of people also don't really
+[00:08:20] know. Sometimes like that trivia question, you know
+[00:08:22] what you're looking for, but you can't quite place
+[00:08:24] the name of the show that you're thinking about.
+[00:08:26] Sometimes customers want to watch specifically
+[00:08:30] comedy movies from the 90s or they're
+[00:08:31] interested in finding out Oscar winning movies
+[00:08:34] from 2026. We wanted to support all these wide
+[00:08:37] ranges of query types that customers had.
+[00:08:39] Secondly, we also knew that with the diversity
+[00:08:42] of usage patterns that we have and the different
+[00:08:44] UX scenarios that we wanted to cover, we wanted
+[00:08:46] to have an extensible system that we built that
+[00:08:49] could handle different types of context, whether
+[00:08:51] it's context in national language or it's context
+[00:08:54] in the form of vectors and features that come in
+[00:08:56] through different representations of our data.
+[00:08:59] And finally, we also obviously wanted the system
+[00:09:02] solution to be grounded in Prime Media's catalog
+[00:09:04] and its offer information, and also be safe and hold
+[00:09:08] up to our responsible AI standards that we have.
+[00:09:11] So let's take a look at the architecture that we
+[00:09:15] went about. This is a pretty simplified sort of 10
+[00:09:18] ,000-foot view of the architecture, but you can
+[00:09:20] see that the different access points on Prime Media
+[00:09:22] apps are on the left, and there's a little box
+[00:09:25] over there that represents all the different sort
+[00:09:28] of middleware that shapes the experience. But what
+[00:09:30] I want to focus on is the central box there, which
+[00:09:32] is what I call the agentic search orchestrator.
+[00:09:35] So this orchestrator is key to our workflow,
+[00:09:38] and it has a number of different dynamic
+[00:09:40] workflows that we incorporate inside it.
+[00:09:42] The dynamic workflow enables modularity on
+[00:09:44] one hand, but it also allows us to cater to
+[00:09:46] different UX scenarios and different use cases.
+[00:09:48] We specifically have different sort of agentic
+[00:09:52] workflows that have different levels of
+[00:09:54] agency that are given to the LLM. So it ranges
+[00:09:57] from a single LLM call to a full React loop as
+[00:10:00] well, depending on how exotic the query is.
+[00:10:02] and how many steps it needs to
+[00:10:03] actually take to fulfill the answer.
+[00:10:08] The different dynamic workflows also allows us
+[00:10:10] to experiment a lot. So we have this challenge
+[00:10:14] where we need to make sure that we're calibrated
+[00:10:16] on the right operating point across the cost,
+[00:10:18] latency, and quality dimension, and having
+[00:10:20] different dynamic workflows allows us to sort of
+[00:10:22] find that optimal operating point over there.
+[00:10:25] The orchestrator also heavily relies on bedrock
+[00:10:27] for both Frontier as well as task-specific LLMs
+[00:10:30] across the different workflows that we have.
+[00:10:32] Over at the top is our memory layer, which
+[00:10:36] represents both our long and short-term memory.
+[00:10:38] The memory system is used to inject the right level
+[00:10:41] of context into the orchestrator, whether it's in
+[00:10:44] the natural language form, like I mentioned earlier,
+[00:10:47] or in the form of personalization features and vectors
+[00:10:49] that we use for different ranking models as well.
+[00:10:52] The memory layer is pretty critical in that it
+[00:10:55] helps the orchestrator know what to remember about
+[00:10:57] different interactions, but also importantly,
+[00:10:59] sometimes more important about what to
+[00:11:01] forget about the entire interaction.
+[00:11:04] We also have some caches for point
+[00:11:06] optimizations along the entire journey
+[00:11:08] of the experience for the customer.
+[00:11:10] Over at the right, you see various sources
+[00:11:14] that we use for grounding and enrichment.
+[00:11:16] It has access to our entire catalog, and we use
+[00:11:18] OpenSearch for both lexical, semantic, and a hybrid of
+[00:11:21] the two to allow us to discover titles from various
+[00:11:24] different query patterns. We also have access to the
+[00:11:27] web to ground any responses with live content, things
+[00:11:32] that are not yet reflective in our catalog, and allows
+[00:11:35] us to tap into the broader entertainment domain.
+[00:11:41] we also use SageMaker to host a number of embedding
+[00:11:44] as well as ranking models and that allows us to
+[00:11:47] apply just-in-time personalization as well to make sure
+[00:11:49] that the responses that we show are grounded and
+[00:11:54] personalized appropriately to the customer these
+[00:11:58] rankers cover both query aware rankers as well as
+[00:12:01] propensity-based rankers that allow us to sort of mix and
+[00:12:04] match depending and how relevant the responses need
+[00:12:06] to be to the query itself versus how it needs to
+[00:12:09] be in terms of how relatable it is to the customer.
+[00:12:12] Down below, you see our entire offline workflow,
+[00:12:16] which covers both continuous training of different
+[00:12:19] models that we have through SageMaker as well as a
+[00:12:21] number of different offline workflows. And we also
+[00:12:23] do a large amount of pre -computation of results.
+[00:12:26] Now, where pre-computation helps is that it both allows
+[00:12:29] us to not have any latency constraints because anything
+[00:12:32] that's on the online system has to be delivered
+[00:12:34] fast because there's a human waiting on the other side.
+[00:12:36] But when it's offline, you can effectively do a lot
+[00:12:40] more agentic loops and a lot more exploration to make
+[00:12:43] sure that you have the right quality guardrails apart
+[00:12:45] from just the efficiency that comes with pre-computes.
+[00:12:49] So overall, this system allows us to power a number
+[00:12:52] of different UX scenarios. But when you have effectively
+[00:12:55] an unbounded input space of queries that come in,
+[00:12:58] non-deterministic and stochastic processing nodes
+[00:13:00] in between, and also an unbounded output space,
+[00:13:03] how do you make sure that you can guarantee
+[00:13:05] reliable performance and make sure that you live up
+[00:13:07] to the quality of the product that you expect?
+[00:13:11] Evals, evals, evals. I can't say this enough,
+[00:13:14] but having statistically significant and
+[00:13:16] trustworthy evals are one of, if not the
+[00:13:19] most important part of any LLM application.
+[00:13:21] We employed a number of different strategies to do
+[00:13:23] evals, and one of the... I typically like to divide
+[00:13:27] them into what I call feature-forward evals, which
+[00:13:31] ensures that you make sure that the system is responding
+[00:13:34] correctly at the right accuracy levels, as well as
+[00:13:37] trust and safety or guard rail evals where you're
+[00:13:39] measuring that the system does not do what you don't
+[00:13:41] want it to do, also at the required accuracy levels.
+[00:13:43] And these are fulfilled by a wide range of data sets
+[00:13:48] and metrics that we have to come up with and make sure
+[00:13:51] that they have sufficient data distributions that allow
+[00:13:53] you to have different views of your effectively
+[00:13:57] unbounded query space So you're able to get a read of how
+[00:14:00] your product performs in these different dimensions.
+[00:14:04] Our data sets typically range from a few
+[00:14:07] hundreds to sometimes it grows up to tens of
+[00:14:09] thousands. And there are different data sets and
+[00:14:11] metrics that we employ to make sure that we
+[00:14:13] are providing a suitably high quality system.
+[00:14:16] We also, for the LLM judges that we do use in our
+[00:14:20] system, we do go through extensive human calibration.
+[00:14:22] because as much as powerful as large language
+[00:14:25] models have become over time, you really need
+[00:14:27] to make sure that they're calibrated to your product
+[00:14:29] intent and make sure that they're complying with
+[00:14:30] the way that you want to measure your product.
+[00:14:33] Finally, we also have a ton of different online
+[00:14:36] monitoring systems, both large language model
+[00:14:38] powered as well as traditional models and
+[00:14:40] heuristics and code that monitor the online systems
+[00:14:44] to make sure we cover things like model
+[00:14:45] drift or other kinds of monitoring that we need.
+[00:14:48] So I'm going to go a little bit deeper into e-mails.
+[00:14:53] evals, it's a pretty broad term and
+[00:14:55] different teams approach it differently.
+[00:14:59] We typically tend to be very domain and
+[00:15:01] use case specific but we generally
+[00:15:03] follow these three steps in our process.
+[00:15:05] Number one, you really need to make sure
+[00:15:07] that you have the right data sets defined,
+[00:15:09] the right metrics defined.
+[00:15:11] With LLM judges, you typically have to effectively
+[00:15:13] invent your own metrics. So it's really important
+[00:15:15] to make sure that you're defining them well
+[00:15:17] calibrated with your product and technology teams.
+[00:15:19] It's also really important to make sure that you're
+[00:15:22] covering cost, quality, and cost and latency in
+[00:15:24] addition to quality as part of your definition of
+[00:15:27] what you're considering the bar for your product.
+[00:15:30] Because with large language models and the
+[00:15:32] cost associated with it, especially at
+[00:15:34] primary scale, that becomes a pretty core
+[00:15:36] part of our actual product requirements.
+[00:15:39] When you get to the implementation stage, it is
+[00:15:42] really important to make sure that you build your
+[00:15:43] evaluation harnesses to make them very easy to run.
+[00:15:46] Being able to run them repeatedly and as many
+[00:15:49] times as is needed is crucial to make sure that
+[00:15:51] people actually do the due diligence of
+[00:15:53] running these at the required rate that you want.
+[00:15:56] As I mentioned, human calibration is really important,
+[00:15:58] but one of the things that we noticed through our
+[00:16:00] journey is that as awesome as LLM judges are, we also
+[00:16:04] ended up relying on deterministic evaluators a lot more
+[00:16:07] than LLMs as judges because with LLM judges, depending
+[00:16:10] on how you implement them, they can fall short in terms
+[00:16:12] of how consistent they are each time you run them.
+[00:16:15] So anytime that you actually can get away with
+[00:16:18] using a deterministic or even a traditional model
+[00:16:20] to run your evals, it ends up being a lot better
+[00:16:23] than LLM judges. Where you do need LLM judges,
+[00:16:27] we ended up breaking down each evaluation task into
+[00:16:30] sub-problems and making sure that you give LLMs very
+[00:16:33] task-focused evaluation scores. That way it ends up
+[00:16:36] being more repeatable and consistent in their outputs.
+[00:16:39] And finally, when you get to the operationalization
+[00:16:42] stage, And your job effectively is not done
+[00:16:46] once you launch a product. Once you have a product
+[00:16:48] live and running, you'd only have to make sure
+[00:16:50] that you're operationalizing it well and continue
+[00:16:52] to run evals and monitor the online system.
+[00:16:55] The first bullet talks about
+[00:16:57] building that organizational muscle.
+[00:16:59] Because these LLM rubrics are effectively constructed
+[00:17:03] and they don't have a sort of objective
+[00:17:05] ground truth or a baseline, it's really important
+[00:17:07] to build that organizational muscle and make sure
+[00:17:10] that your product and tech teams are calibrated
+[00:17:11] on what good looks like and what bad looks like.
+[00:17:14] One data set might have a three out of five
+[00:17:18] as a really good score, and a different
+[00:17:20] data set and metric might require a 4.5 on
+[00:17:22] average out of five to be considered good.
+[00:17:26] Secondly, it's also important to constantly
+[00:17:29] compare your metrics and eval results with
+[00:17:31] anecdotes in your lived experience of the product.
+[00:17:33] Those things can drift apart, and when you have
+[00:17:36] large data sets with large aggregations of these
+[00:17:39] metrics, it's really easy to lose sight of the
+[00:17:42] lived experience that your customers have with the
+[00:17:43] product. So making sure you're continually comparing
+[00:17:46] anecdotes and using the product yourself and
+[00:17:48] comparing them and challenging them against the
+[00:17:50] aggregations, that's been really helpful for us.
+[00:17:53] And finally, because of the
+[00:17:54] iterative process that's involved,
+[00:17:56] we found that a lot of the metrics that we defined
+[00:17:59] early on in the process turned out to be not that
+[00:18:01] useful when we operationalized it or needed some
+[00:18:04] tweaking so that we actually could match that to
+[00:18:06] the metrics and quality sort of scores that we cared
+[00:18:10] about. So in that case, it's totally okay to go
+[00:18:12] back to step one and refine or sometimes just
+[00:18:14] completely redefine the metrics or decide that metric
+[00:18:16] A is not as useful as we thought. So we're just
+[00:18:18] going to shift it or focus on these metrics instead.
+[00:18:23] So how did we use AWS in this process?
+[00:18:27] All of Prime Video runs on AWS at the scale that we
+[00:18:29] do across all the traffic that I mentioned earlier.
+[00:18:32] But specifically focused on agentic AI, we use a
+[00:18:35] number of different services for orchestration.
+[00:18:37] As I showed earlier, we host our agents on ECS, but
+[00:18:41] we also use AgentCore for a number of other offline
+[00:18:43] agents and AgentCore memory as well. But our offline
+[00:18:46] workflows cover things like, or use orchestration
+[00:18:49] workflows like managed workflows for Apache Airflow,
+[00:18:54] and a number of different orchestration systems.
+[00:18:57] For reasoning, we use AWS Bedrock, and that's really
+[00:19:00] been a game changer for us in terms of the selection
+[00:19:03] of models that we have. We're continuously benchmarking
+[00:19:06] our system with different models as they come
+[00:19:08] out, whether it's frontier models as well as customized
+[00:19:11] task-specific models. And Bedrock's ease of switching
+[00:19:15] between models and the selection of models that
+[00:19:17] we have has been really important and helpful for us.
+[00:19:20] All of our custom models, whether it's proprietary in
+[00:19:23] -house trained models or fine-tuned and embedding
+[00:19:26] -based models, are all trained and hosted on SageMaker.
+[00:19:30] We generally ended up preferring SageMaker
+[00:19:32] where we needed a lot more control over the
+[00:19:33] hardware. and be able to customize and optimize
+[00:19:36] the runtimes specific to the hardware based
+[00:19:39] on the latency requirements for our use case.
+[00:19:43] I can't repeat this enough, but trust
+[00:19:45] with the guardrails and LLM judges,
+[00:19:48] the amount that we use from AWS, whether it's
+[00:19:52] the LLMs and the inference layers themselves
+[00:19:54] or the workflows and automations that we ran
+[00:19:56] to ensure that we actually ship high-quality
+[00:19:59] products, that was really important for us.
+[00:20:02] And finally, on the retrieval for agentic search,
+[00:20:06] OpenSearch ended up being a foundation
+[00:20:08] layer for all of our retrieval techniques.
+[00:20:10] We have a large number of different document types
+[00:20:12] that we need to retrieve, and the combination that
+[00:20:14] OpenSearch provides across lexical as well as
+[00:20:17] semantic and our hybrid retrieval approach ended up
+[00:20:20] being pretty powerful for our agents to operate on.
+[00:20:25] So that brings me to our lessons learned.
+[00:20:27] I'm going to quickly skim through this, But step one,
+[00:20:31] I think evals are the new PRD. So you still need a
+[00:20:35] product requirements document, but without actually
+[00:20:37] representing evals as a mark of what the quality of your
+[00:20:40] product is, it really becomes incomplete. And you
+[00:20:43] have to start from the beginning to make sure that you
+[00:20:45] represent your product and the goals of your product
+[00:20:48] in the right sort of eval and data set terminologies.
+[00:20:52] Secondly, it's also important to
+[00:20:54] prototype before your requirements lock.
+[00:20:56] Early on in our project, We ended up needing to
+[00:20:59] converge across the engineering teams, the science teams,
+[00:21:02] the product teams, and the UX teams. And using use
+[00:21:05] -and-throw prototypes really helped to bring the lived
+[00:21:08] experience early on so that we could discard what
+[00:21:11] didn't work and then decide to take to the next stage
+[00:21:13] of maturity and scale that we needed to invest in.
+[00:21:17] Number three, hopefully it's not a controversial
+[00:21:18] thing, but not everything needs an LLM.
+[00:21:21] LLMs allowed us to do previously unimaginable things
+[00:21:23] with our agentic search approach and the kinds of results
+[00:21:27] that we're seeing has been pretty incredible. But a
+[00:21:30] lot of times, traditional models and deterministic code
+[00:21:33] or correct by construction techniques can go a long
+[00:21:35] way in both being efficient as well as being reliable.
+[00:21:38] So best to sort of, for your own
+[00:21:42] specific tasks as you take this away,
+[00:21:43] apply whatever works well for your use
+[00:21:46] case and don't just assume that LLMs
+[00:21:48] are going to be good at everything.
+[00:21:50] And finally,
+[00:21:51] it's important alongside the bullet number two,
+[00:21:55] It's important to think about, as you go through
+[00:21:57] the different iterations in your product, it's
+[00:21:58] important to think about building this as a backbone.
+[00:22:01] A lot of the iterations that we had, we also had
+[00:22:05] a line of sight towards what the durable needs
+[00:22:07] and investments were. And making sure we invested
+[00:22:10] in that allowed us to sort of compound the gains
+[00:22:12] down the road and move a lot faster along the way.
+[00:22:15] So it's still day one in our overall journey with this.
+[00:22:18] And beyond content discovery, we work in a number
+[00:22:21] of different agentic actions and so on. but I will leave
+[00:22:25] this here for now and I'll look forward to some
+[00:22:27] announcements in the near future and I will hand this over
+[00:22:29] to Sujata to talk about Amazon Pharmacy. Thank you.
+[00:22:36] Can you all still hear me?
+[00:22:40] All right.
+[00:22:41] Thanks, Naresh.
+[00:22:42] Now we'll move on from entertainment
+[00:22:44] to something even more personal,
+[00:22:46] healthcare.
+[00:22:48] The stakes are so different though
+[00:22:50] for each of these businesses.
+[00:22:52] a stream that is buffering is annoying but a delivery
+[00:22:56] of a medication late is a whole different matter
+[00:22:59] so let's see how these same principles apply when
+[00:23:03] the with the same principles apply when the product
+[00:23:06] is someone's health so the next few minutes I'll
+[00:23:09] walk you through what we built the problems we
+[00:23:11] solve for customers the multi -agent architecture that's
+[00:23:14] running in our production today and how we handle
+[00:23:17] guardrails and evaluations you'll see the actual
+[00:23:20] aws services we used, the design trade-offs we made,
+[00:23:23] and the lessons we'd pass on to anyone building
+[00:23:26] agents in a regulated space. I'm Sujata Guttikunda,
+[00:23:29] and I lead engineering teams in Amazon Pharmacy.
+[00:23:31] So a little bit context on Amazon Pharmacy. A show
+[00:23:35] of hands, how many of you have used Amazon Pharmacy?
+[00:23:40] Awesome.
+[00:23:42] Amazon Pharmacy is a digital-first nationwide
+[00:23:46] pharmacy, and we focus on three things.
+[00:23:49] Convenience, access, and affordability.
+[00:23:52] And here's why they matter.
+[00:23:55] Nearly one in three prescriptions
+[00:23:57] in the U.S. never gets filled.
+[00:23:59] Cost, access, and plain convenience can all come
+[00:24:03] in the way. So we've been chipping away at each of
+[00:24:06] them. We are expanding same-day delivery, making
+[00:24:09] prices visible up front to our customers, and helping
+[00:24:12] people save money on medication products by
+[00:24:16] innovative programs like RxPass, RxCoupon, and PrimeRx.
+[00:24:21] Our pharmacists are available 24 by 7, and the
+[00:24:24] whole experience works end -to-end in Spanish, too.
+[00:24:28] To date, our customers have saved
+[00:24:30] more than over half a billion dollars
+[00:24:32] using our automated coupons program.
+[00:24:34] So what does customer problems actually look like?
+[00:24:39] About 75% of non-clinical
+[00:24:42] contacts fall into four buckets.
+[00:24:44] The first is the prescription status.
+[00:24:46] Customers often have questions on how to transfer a
+[00:24:49] prescription from one pharmacy to another or getting
+[00:24:52] a renewal from their physician or processing delays.
+[00:24:56] The second is a pricing and insurance.
+[00:24:58] We all have faced the issue, how much does my insurance
+[00:25:01] pay versus how much do I pay for as a copay or
+[00:25:04] applying a coupon or a claim denials. The third is ordering
+[00:25:08] and shipments, the status of my order or a late or
+[00:25:12] a lost package and the fourth is accounts management
+[00:25:15] passwords pins OTPs child care caregiver profiles and
+[00:25:21] so on if you think about it none of these are hard by
+[00:25:25] themselves what makes it hard is a plumbing behind
+[00:25:28] them before agents one single customer question meant
+[00:25:33] searching five or more disconnected systems and stitching
+[00:25:37] an answer together by hand. A billing specialist
+[00:25:41] would spend more than 30 minutes trying to research why
+[00:25:44] a claim is denied. So one rule holds no matter what.
+[00:25:48] Anything clinical always goes to a licensed
+[00:25:50] pharmacist. The AI never makes a call.
+[00:25:53] And here's how we decided to solve it.
+[00:25:57] We did not build one big monolithic agent. Rather,
+[00:26:00] we built purpose-specific agents and two them carry
+[00:26:03] the most of the load the pharmacy assistant is
+[00:26:07] customer facing and handles the regular medication
+[00:26:10] questions order status and and regular other reasons
+[00:26:14] and several it reasons through several systems
+[00:26:17] in a single turn and the billing agent works behind
+[00:26:20] the scenes on the insurance related issues it
+[00:26:23] handles claims denials formary rules and prior
+[00:26:26] authorizations It also can refile claims and prior odds.
+[00:26:30] So what's nice about both of these
+[00:26:32] agencies, they follow the same pattern.
+[00:26:34] We call it RACE. It's reason,
+[00:26:37] act, collaborate, and escalate.
+[00:26:40] Now you might ask, if the agents are so
+[00:26:42] good, why don't we automate all of it?
+[00:26:45] And this is where healthcare
+[00:26:47] differs from other industries.
+[00:26:49] We cannot just optimize for throughput.
+[00:26:51] So there are four things that make this hard.
+[00:26:54] Safety comes first.
+[00:26:56] one wrong decision can harm a patient and agents
+[00:27:01] must be highly reliable and know when to escalate
+[00:27:05] to a clinician and as we already spoke data is
+[00:27:08] fragmented patient records it across many systems that
+[00:27:12] don't talk to each other and agents can only see
+[00:27:14] part of the picture can come to a wrong conclusion
+[00:27:18] and privacy is non -negotiable in health care we
+[00:27:20] cannot talk about health care without HIPAA or PHI.
+[00:27:23] Agents handle highly sensitive data and
+[00:27:27] every permission and every action must be
+[00:27:29] controlled, audited, and HIPAA compliant.
+[00:27:33] Workflows are complex in healthcare
+[00:27:34] and also trust must be earned.
+[00:27:37] Agents need rigorous validation and monitoring
+[00:27:40] before clinicians can trust them. And here are the
+[00:27:43] two real examples. A customer may call and ask,
+[00:27:46] why is my medication so expensive? And it could be
+[00:27:49] any number of reasons. It could be an insurance
+[00:27:52] coverage issue, a formulary rule, or a prior auth.
+[00:27:56] Or a claim denial can come back with an alphanumeric
+[00:28:00] code and it's hard to disambiguate it. It
+[00:28:02] could be a prior auth again or a step therapy or
+[00:28:06] something else. So here are the closing line. AI
+[00:28:11] agents can transform healthcare, but only if
+[00:28:13] they're safe, connected, and secure. And if there's
+[00:28:16] one line you want to take away from this slide,
+[00:28:18] it is always compliance comes first in healthcare.
+[00:28:22] So here is the production architecture
+[00:28:25] that's running in our system.
+[00:28:27] So the ingress, the patients come through chat
+[00:28:30] or voice and chat, customers can come through
+[00:28:34] help hub or customers can come through the
+[00:28:36] shopping journey and when voice calls come in
+[00:28:39] through Amazon Connect in English or Spanish.
+[00:28:41] Connect verifies the caller and routes the call to the
+[00:28:44] voice agent. On the web, AWS WAF filters out the bots
+[00:28:49] and malicious traffic before reaching to an agent.
+[00:28:53] Orchestration with models chosen for their latency
+[00:28:56] budgets. The orchestrator agent on Amazon Bedrock
+[00:29:00] clarifies the intent, manages the context, and decides
+[00:29:04] which specialist to call. We choose each model
+[00:29:07] for its latency requirements. In chat, larger reasoning
+[00:29:11] model handles multi-step reasoning and for tool
+[00:29:13] use. On the voice side the smaller models keep
+[00:29:17] each turn quick because response time shapes the whole
+[00:29:20] experience. Bedrock guardrails screen inputs and
+[00:29:24] outputs and filter out the PII for unsafe content.
+[00:29:28] The real-time voice pipeline and session states. LiveKit
+[00:29:33] on EC2 carries the real -time audio and voice models
+[00:29:37] connect speech to text and text to speech voice runs
+[00:29:41] inside the nitro enclaves so the audio never leaves
+[00:29:44] our network and the dynamo DB holds a short-term memory
+[00:29:47] for conversations and the elastic cache holds a live
+[00:29:50] call state so delegation to the specialist agents
+[00:29:55] as I said the orange box is our orchestrator built on
+[00:29:58] bedrock and these are our specialist agents the billing
+[00:30:00] agents or the pharmacist agent and the clinical
+[00:30:03] evaluations the orchestrator delegates to the specialist
+[00:30:06] agents when there's a specific question on a billing.
+[00:30:09] And recall what Naresh just said. We don't need to use
+[00:30:12] LLMs for everything. LLM calls are expensive. So what
+[00:30:16] we did in billing agent was we pre-fetch the claims
+[00:30:19] data and host it. And if there is only a need for an LLM
+[00:30:22] call, we make the call to the LLM. That reduced the
+[00:30:25] latencies from 14 seconds to 4 and token usage by 70%.
+[00:30:32] And when a customer is in distress or a legal or a clinical
+[00:30:37] question, it's always sent to a human agent through
+[00:30:40] a connect. And the last line is the measure and
+[00:30:43] observability and measure. So EKS traces the customer calls
+[00:30:49] and stores in, we stream through Kinesis through S3,
+[00:30:53] and then we have leak formations
+[00:30:55] and leak data leaks there.
+[00:30:58] So evals, evals, evals. Again, recall what Naresh
+[00:31:01] said. So here's an interesting fact. In healthcare,
+[00:31:04] being 95% accurate isn't automatically safe
+[00:31:07] because the last 1% is someone's prescription. So we
+[00:31:12] built three layers. The first is a guardrails.
+[00:31:14] Agents answer only from verified data. Low confidence
+[00:31:18] outputs always go to a human review. Each agent
+[00:31:21] gets the least privileged access to the PHI and every
+[00:31:24] action is audited. The second is the agent evaluation.
+[00:31:28] We grade each agent by their own job. For the
+[00:31:31] assistants, there's a final contact resolution or the
+[00:31:34] CSAT scores and for the claim resolution or the denial
+[00:31:38] overturns for the billing agent. Across both, we
+[00:31:41] track escalations, hallucinations and override rates.
+[00:31:44] LLM access judge gives us scale and pharmacist labeling
+[00:31:48] gives us medical ground truth the third is humans
+[00:31:51] in the loop which we designed in from day one agents
+[00:31:55] pause before sensitive actions humans can approve
+[00:31:58] individual tool calls and complex cases to the specialist
+[00:32:01] reviews again cannot iterate in healthcare compliance
+[00:32:06] is an architecture decision not a feature so how did
+[00:32:10] aws help us aws gave us more than model endpoints it
+[00:32:13] gave us a whole ecosystem to build, deploy, and scale
+[00:32:16] the agents. The top row is a pharmacy AI assistant.
+[00:32:21] Amazon Bedrock is a reasoning layer with larger
+[00:32:24] models for chat and faster models for voice.
+[00:32:27] Amazon Connect is both the front door and the path to
+[00:32:30] a human. We have voice models on SageMaker hosted in
+[00:32:34] our own account so the audio never leaves our network.
+[00:32:37] Fargate and Lambda run the agents and tools,
+[00:32:40] DynamoDB and Elastic Cache hold up memory. The
+[00:32:43] bottom row is behind the scenes where we use Amazon
+[00:32:47] Textract to read prescriptions and insurance
+[00:32:49] forms. And yes, fax is still live in healthcare.
+[00:32:53] And Comprehend Medical pulls out the
+[00:32:56] drugs and dosages and conditions.
+[00:32:58] Step functions orchestrate the multi-step claim
+[00:33:01] workflows and we use Redshift to measure it all.
+[00:33:05] and that's how we were able to deploy or build these
+[00:33:08] agents for three months instead of nine so here
+[00:33:12] are the four lessons to take home first design your
+[00:33:17] around workflows and not models when you start with
+[00:33:20] the workflows you break the process into steps and
+[00:33:23] match each step to what it actually needs and not to
+[00:33:26] optimize for what the model can solve second instead
+[00:33:30] of building one giant monolithic agent again build
+[00:33:33] multiple agents of shared intelligence one
+[00:33:36] orchestrator and multiple domain agents and shared data
+[00:33:39] lets each agent will evolve without breaking others
+[00:33:43] third make human oversight part of the design agents
+[00:33:46] automate what they can verify and escalate what
+[00:33:49] they cannot with full context again fourth
+[00:33:52] compliance is an architecture decision guard Podrails,
+[00:33:56] isolation, escalation rules come first, not last.
+[00:33:59] The next frontier of AI healthcare isn't
+[00:34:03] just conversational. It's operational.
+[00:34:05] Agents as reason collaborate
+[00:34:07] and escalate when needed.
+[00:34:09] Thank you. With that, I'll hand it back to Tulip.
+[00:34:14] Thank you, Sujata.
+[00:34:16] Let me just take one.
+[00:34:20] So you heard from both of them. and basically
+[00:34:25] like how Amazon Pharmacy and Prime Video
+[00:34:27] had different stories, different domains, but
+[00:34:30] they had some sort of a similar lessons to
+[00:34:32] share. So let's just draw the pattern here.
+[00:34:34] So if we had to draw the parallels explicitly,
+[00:34:37] so on one side, you have content discovery,
+[00:34:40] helping more than 200 million customers,
+[00:34:42] finding something worthwhile to
+[00:34:44] watch across a diverse catalog.
+[00:34:45] On the other hand, we have a highly
+[00:34:48] regulated healthcare context with PHI in
+[00:34:51] every turn, and a hard clinical boundary.
+[00:34:54] And a cost of a mess is measured in patient's
+[00:34:57] health, while the cost of a mess with
+[00:34:58] Prime Video is a customer who closes the app.
+[00:35:01] So you have very different
+[00:35:02] stakes and very different scale.
+[00:35:04] Yet look at the middle column.
+[00:35:06] There's something in common.
+[00:35:07] Natural language in and real action out.
+[00:35:10] Specialized agents behind one orchestrator.
+[00:35:13] Amazon bedrock as the reasoning layer.
+[00:35:16] Evals and human ground truth define good. and a
+[00:35:20] graceful handoff when the agent shouldn't decide.
+[00:35:24] So same playbook and as we'll
+[00:35:26] see, the same AWS building blocks.
+[00:35:30] But before we kind of jump into the whole pattern,
+[00:35:33] let's see how many of you know
+[00:35:35] the answers to this question.
+[00:35:36] How much did RxCoupons save customers on medication
+[00:35:40] cost? A, B, C, or D, any guesses out here?
+[00:35:45] It's actually C.
+[00:35:46] And it's 500 million, so that's a lot.
+[00:35:49] And if you, Sujata kind of covered it as well
+[00:35:52] as the scale they operate. So that's how the
+[00:35:55] scale at which they operate on pharmacy side.
+[00:35:58] So if we had to recap two journeys side by
+[00:36:01] side. So let's step back and look at it.
+[00:36:03] They're very different businesses.
+[00:36:05] One is entertainment, where the cost of a bad answer
+[00:36:07] is a customer who gives a watching and closes the app.
+[00:36:10] And the other one is a healthcare, cost
+[00:36:12] of a bad answer can be a patient issue,
+[00:36:14] health and a regulatory issue.
+[00:36:16] So both started from a measurable pain
+[00:36:19] point. Again, very important. I'm going to
+[00:36:21] talk about it later in the slides as well.
+[00:36:23] Prime Video customers struggle to find something
+[00:36:26] to watch and pharmacy contacts are non
+[00:36:28] -clinical questions that shouldn't need a human.
+[00:36:31] And so both landed on this architecture on Amazon
+[00:36:35] bedrock with an orchestrating agent that calls
+[00:36:38] specialized tools and agents and both report
+[00:36:40] outcomes customers can feel. Watch list ads and
+[00:36:44] new title discovery on one side and end-to-end
+[00:36:46] resolution and positive sentiment on the other.
+[00:36:51] So there's one agentic pattern and two
+[00:36:53] implementations. So if you look past the services,
+[00:36:55] there's the same five -layer pattern across both
+[00:36:57] architectures, which is useful, a template,
+[00:36:59] if you're trying to build your
+[00:37:00] own agentic AI deployment.
+[00:37:02] So the first one is challenge and discovery.
+[00:37:04] Meet customers where they are. So it could be a TV
+[00:37:08] remote, phone call, and you have delivered results
+[00:37:11] asynchronously when the agents need more time.
+[00:37:14] Orchestration. One agent owns the conversation
+[00:37:18] and routes to specialists. We saw with like in
+[00:37:20] a pharmacy when Sujata was explaining earlier.
+[00:37:23] So both teams run their agent services on Amazon ECS.
+[00:37:27] So Prime Video's Agentic Search Orchestrator
+[00:37:30] while Pharmacist Orchestrator on ECS Fargate.
+[00:37:34] And then we have models.
+[00:37:36] Choose a model per job. So bigger models for
+[00:37:39] reasoning and then faster ones where latency matters.
+[00:37:42] and custom models where you have unique data.
+[00:37:46] And then brings us to like tools and memory. The agent
+[00:37:49] is only as good as the tools and data it can reach.
+[00:37:52] And whether that's agent core memory that you saw
+[00:37:55] with Prime Video and a Victor Indus Prime universe.
+[00:37:58] And with like pharmacy, you saw the MCP
+[00:38:00] tools and the DynamoDB that provide the
+[00:38:02] data information for the pharmacy system.
+[00:38:05] And lastly, trust and evaluation. I'm going to
+[00:38:07] talk about this later slides as well. Guardrails,
+[00:38:10] guardrails, guardrails. You want to be able
+[00:38:11] to provide the right guardrails so that the LLMs
+[00:38:14] and the agent provide you the right answers.
+[00:38:16] And so on the pharmacies, on the prime video side,
+[00:38:19] we had guardrails and 20 -plus eval judges, while
+[00:38:21] on pharmacy, guardrails and nitro LLM judges.
+[00:38:25] And so if you had to draw the pattern,
+[00:38:27] this is the pattern underneath both stories.
+[00:38:29] So it has a reference architecture.
+[00:38:31] It's not either Steam's exact diagram. It's the
+[00:38:35] shape both converged on. With the design
+[00:38:37] decisions called out, we'll have to make a choice.
+[00:38:40] So we have channels, and again, this is where
+[00:38:44] the request arrives through a channel. It could
+[00:38:46] be a voice on a TV remote, a web bar, a app
+[00:38:48] chat, or a phone call through Amazon Connect.
+[00:38:51] Next comes the decision of agent runtime. We're
+[00:38:54] going to deep dive into the next slide as well.
+[00:38:56] But this is where the agent runs. You have agent
+[00:38:59] co-run time, which is a more managed runtime.
+[00:39:01] You can run your own containers on ECS,
+[00:39:03] as you saw with Prime Video and Pharmacy.
+[00:39:07] Then comes models.
+[00:39:08] Models are chosen per job on Amazon Bedrock
+[00:39:11] with custom models on SageMaker where
+[00:39:13] you have unique data such as Prime Videos,
+[00:39:16] Rerankers, or Pharmacy's speech models.
+[00:39:20] Knowledge Bases, this is where you provide the extra
+[00:39:22] data and information to make those agents be
+[00:39:25] relevant to your domain or specific knowledge. And so
+[00:39:28] you can have like vector indices, you can have agent
+[00:39:31] core memory or DynamoDB table or Elastic Edge.
+[00:39:34] I'm going to look at it further in the next slides.
+[00:39:36] then comes trust layer very important and again
+[00:39:39] whatever you build has to be validated with ground truth
+[00:39:42] and that's where we have bedrock guard drills we
+[00:39:45] have you know pi which provides you like pi masking
+[00:39:48] deny topics with agent core as well as like you know
+[00:39:51] you can get the proper grounding out checks in the
+[00:39:53] output and custom domain judges and rules and so you
+[00:39:58] can serve block and escalate as needed to humans and
+[00:40:02] that's where the comes of humans if you have a hard
+[00:40:03] escalation where like Let's say the agent can only
+[00:40:07] perform to a certain extent, but if there's something
+[00:40:09] that's very critical and is a hard solution, the
+[00:40:11] human can step in. Because humans provide that expertise
+[00:40:14] and the deep knowledge of each domain to be able
+[00:40:16] to validate that it's right. And even if you're using
+[00:40:18] LLM as a judge, humans come in and actually validate
+[00:40:21] LLM as a judge before they are used on use cases.
+[00:40:26] And the last is evaluate and absorb.
+[00:40:28] Every step is traced. So you
+[00:40:30] can have your total traces.
+[00:40:31] You can evaluate it.
+[00:40:33] Offline evals, gate releases.
+[00:40:35] and human-calibrated judges. We're using LLM
+[00:40:37] as a judge or any other judge, a human
+[00:40:39] calibration, and online scoring and alarms. So
+[00:40:42] failures become your niche-based cases, and
+[00:40:44] you can keep on teaching your agents and LLM.
+[00:40:47] So that brings to decision one. Where does your
+[00:40:50] agent run? And we saw with both Pharmacy and
+[00:40:52] Prime Video, they use ECS. But let's take a
+[00:40:54] deep dive into what other options are available.
+[00:40:58] So we have Bedrock Agent Co. Runtime, which is a
+[00:41:01] managed runtime, and it's a purpose-built for agents.
+[00:41:04] Each user's session gets its own isolated micro VM.
+[00:41:08] And a session can stay alive for up to eight hours.
+[00:41:11] And so multi-turn, multi -step work keeps it constant.
+[00:41:14] It's serverless and consumption price, so
+[00:41:17] there's no cluster to size. And it composes
+[00:41:19] with the rest of agent code universe. You can
+[00:41:21] use identity for agent and user credentials,
+[00:41:24] gateway to turn existing APIs and Lambda
+[00:41:26] functions into MCP tools. You know, you have memory
+[00:41:29] and observability. And you don't have to
+[00:41:30] use all of them. You can pick and choose which
+[00:41:32] way you want for your particular use case.
+[00:41:34] And then there's containers on Amazon ECS with
+[00:41:36] Fargate, which makes sense when you need more control
+[00:41:39] than the managed runtime offers you. So let's
+[00:41:41] say you're already running a mature CI-CD platform,
+[00:41:44] you have a container platform and an all-con
+[00:41:46] tooling, and traffic is steady and high enough
+[00:41:49] that provision tasks are cheaper, and you need
+[00:41:51] custom networking. When you need something custom,
+[00:41:53] maybe like an Amazon ECS would
+[00:41:55] work better for your use case.
+[00:41:57] So the key takeaway is, like, agent core is
+[00:41:59] modular, and you don't have to adopt the runtime
+[00:42:02] to use the rest. For example, like for Prime
+[00:42:03] Video, they just use the agent core memory
+[00:42:06] to store their conversation memory out there.
+[00:42:09] And you can do the same. You can use gateway,
+[00:42:11] identity, observability, evaluations based on your
+[00:42:13] use case. So for a new agent without existing
+[00:42:16] container infrastructure, agent core runtime is the
+[00:42:19] fastest way to get started. And then if you
+[00:42:21] already run a mature container platform, as both
+[00:42:24] teams do, you can keep it and add agent core services
+[00:42:27] as needed, and you can run in your agent core
+[00:42:30] or your agents on like Amazon ECS.
+[00:42:33] So basically, as always, confirm quotas and compliance
+[00:42:37] eligibility for your own workload before you do it.
+[00:42:40] Then comes decision two. Agent core memory is a managed
+[00:42:44] memory designed for agents. So we have short-term
+[00:42:47] memory stores, the raw events of a session, and then the
+[00:42:50] long-term memory runs strategies that extract insights
+[00:42:53] asynchronously, semantic facts, and user preferences.
+[00:42:57] And then DynamoDB table, which is a write
+[00:43:00] -home for conversation history, and
+[00:43:02] it's a record. So you can own the schema,
+[00:43:04] you can use keys, TTL retention, and you get
+[00:43:07] single-digit millisecond reads at any scale.
+[00:43:10] And fine-grained IM access. So in a regulated
+[00:43:13] settings, when ownership matters, you can
+[00:43:16] use DynamoDB to have that fine-grained access.
+[00:43:19] And then ElastiCache, which is a hot ephemeral state,
+[00:43:24] like live call state, turn state, and like, you
+[00:43:26] know, caches. So based on what a use case is, for example,
+[00:43:29] a pharmacy keeps the chat history in DynamoDB
+[00:43:31] table. And so customers can ask follow-ups without
+[00:43:34] repeating themselves and keeps live state in the
+[00:43:37] ElastiCache. While Prime Video uses agent core memory for
+[00:43:40] conversational memory. So the key takeaway is decide
+[00:43:43] what to remember, what to forget, and who wants it.
+[00:43:45] It's not like you have to just use one. You can use
+[00:43:48] a combination of one, two, three, or however you
+[00:43:50] want to, or just stick to one, depending on your use
+[00:43:53] case and what kind of data you're trying to store.
+[00:43:56] this is in three so it's a guardrails very important
+[00:43:59] and the answer we saw in both the teams it's not either
+[00:44:03] or you can use a combination so both teams use
+[00:44:06] guardrails managed as well as custom so bedrock guardrails
+[00:44:09] gives you the horizontal safety content filters
+[00:44:12] with like prompted act detection denied topics and word
+[00:44:15] filters and sensitive information filters that detect
+[00:44:18] and mask PII and contextual grounding and automated
+[00:44:22] reasoning checks against hallucination While customer
+[00:44:25] guardrails, which are more domain-specific, can
+[00:44:26] define, you know, like LLM classifiers for brand
+[00:44:29] availability or suitability, and detecting domain intent,
+[00:44:32] such as clinical question or a customer in distress.
+[00:44:36] And if you had to layer the guardrails along the
+[00:44:39] request, this is how it works. Like, you check the input,
+[00:44:42] let the agent and tools work, check
+[00:44:45] the output for grounding and policy,
+[00:44:47] run your domain judges, then
+[00:44:49] surf, block, or escalate.
+[00:44:51] So for Prime Video, they use guardrails together
+[00:44:53] with trust and safety LLM judges, and every
+[00:44:56] generated prompt is vetted before it can be served.
+[00:44:59] And quality is monitored online. But for pharmacy,
+[00:45:03] they use bedrock guardrails for PIR protection,
+[00:45:06] separate LLM auditors on each request,
+[00:45:08] real-time hard escalation for clinical or regal
+[00:45:11] licks, and nitro enclaves to isolate voice. And again,
+[00:45:14] you can choose, manage, as well as custom, and you
+[00:45:17] just need to layer them across as you're doing it.
+[00:45:20] And that brings us to decision
+[00:45:22] four, evaluation as a lifecycle.
+[00:45:25] So it's, and it both streams,
+[00:45:28] treat it as a lifecycle and not a large gate.
+[00:45:30] So starting from left to right, one, define good.
+[00:45:33] Evaluat data sets are the spec.
+[00:45:36] So you have, and build two kinds. So you have like
+[00:45:38] a feature forward sets that check the system does
+[00:45:41] what it should, and a trust and safety check.
+[00:45:44] Basically, it doesn't do what it shouldn't. Very
+[00:45:46] important. And then two, evaluate offline before
+[00:45:49] every release. So use LLM judges for scale and
+[00:45:52] heuristic where you can to reduce reliance on judges.
+[00:45:57] Three, calibrate the judges against humans. So humans
+[00:46:00] provide that expertise, the domain knowledge, and
+[00:46:03] the deep knowledge that they can bring to calibrate
+[00:46:06] the LLM as a judge or whichever judge you're using
+[00:46:09] to make sure they're performing the way you want.
+[00:46:12] And then four, monitor online. Sample production
+[00:46:15] sessions, core the multi -turn, and alarm on drift.
+[00:46:18] And five, closing the loop.
+[00:46:21] Failures and anecdotes become your new test cases.
+[00:46:24] And AB pilots validate changes before broad rollout.
+[00:46:28] And on agent core evaluations, you can actually implement
+[00:46:30] step two to four on your open telemetry straces.
+[00:46:33] And you can have built-in and custom evaluators on
+[00:46:36] agent straces. You can have on-demand and CICD, as well
+[00:46:40] as online on live traffic. And you can watch all of
+[00:46:42] this on CloudWatch Observability with alarms as well.
+[00:46:47] So this is how each team runs their lifecycle.
+[00:46:50] So we have Prime Video, how do they define
+[00:46:54] good? They curate the data set for across
+[00:46:56] exports, prompts wise, while on Pharmacy, they
+[00:46:59] define resolution, system gaps, and sentiment.
+[00:47:02] Prime Video runs 20 plus judges
+[00:47:04] over tens of thousands of queries,
+[00:47:06] while Pharmacy Gates deploys with integration
+[00:47:09] test and UAT with Pharmacy experts.
+[00:47:12] Prime Video uses expert annotators. while pharmacy
+[00:47:15] uses licensed pharmacists for medical accuracy.
+[00:47:19] Prime Video scores production conversations daily.
+[00:47:23] Pharmacy traces every agent's step into its
+[00:47:26] data lake and tracks automation and sentiment.
+[00:47:28] And to close the loop out here,
+[00:47:30] Prime Video dives into individual cases
+[00:47:32] because aggregates can hide issues, while
+[00:47:35] pharmacy runs feedback loops to the agents.
+[00:47:39] So here's a reference of what to measure. The key idea
+[00:47:42] is to evaluate at more than one level because an
+[00:47:45] agent can give the perfect answer after calling the
+[00:47:48] wrong tool or get every step right and still not solve
+[00:47:51] the customer's problem, which probably is the worst.
+[00:47:53] So we have this five level, session level. Did
+[00:47:56] the conversation achieve the customer's goal?
+[00:47:58] So for pharmacy, it was end-to-end resolution
+[00:48:01] and a positive sentiment, but for prime video,
+[00:48:04] it was whether a session ended in a stream.
+[00:48:07] Tone level,
+[00:48:08] is each response correct?
+[00:48:11] faithful to the retrieved context. Then we
+[00:48:14] have tool call level. Did the agent pick the
+[00:48:17] right tool and pass the right parameters?
+[00:48:19] This is where most agent regression hides.
+[00:48:23] And then safety, harmfulness, appropriate refusals,
+[00:48:27] PIL leakage, and how often guardrails intervene.
+[00:48:30] In a regulated domain, you want to add precision
+[00:48:33] and recall on escalations. Then lastly, the system
+[00:48:37] Latency at P50, P99,
+[00:48:39] cost per resolved conversation, and tokens per turn.
+[00:48:43] This decides if it's effective to scale
+[00:48:46] or not, and if it's cost effective.
+[00:48:49] So overall, we have the AWS options on the right
+[00:48:52] listed as well that you can use. And as you
+[00:48:54] can see, agent core evaluations actually provide
+[00:48:57] you 13 of these already. So you can have built
+[00:48:59] -in correctness, faithfulness, helpfulness, and
+[00:49:01] you have tool selection and parameter accuracy.
+[00:49:03] And for safety, you have like harmfulness,
+[00:49:05] refusal, bedrock guardrails. As well as for the
+[00:49:08] system, you have CloudWatch and agent core
+[00:49:09] observability to see across all your system.
+[00:49:12] And so customer evaluators like Promptor
+[00:49:15] Lambda encode domain rules and very important,
+[00:49:18] anchor every LLM judge to a human expert.
+[00:49:22] I do want to cover Amazon Bedrock,
+[00:49:24] which is the common foundation for both
+[00:49:27] teams and used in different ways.
+[00:49:29] So for Prime Video, AgentX Search Service runs on
+[00:49:32] Amazon ECS And they use agent core memory to keep
+[00:49:36] conversational context across terms. And they also
+[00:49:39] use frontal elements on Bedrock to understand
+[00:49:42] queries and write responses and follow-up prompts.
+[00:49:44] While on pharmacy, they use model choice
+[00:49:47] for job, as Sujata listed earlier.
+[00:49:49] And so knowledge bases to ground answers in pharmacy
+[00:49:52] policy and guardrails to keep conversations safe.
+[00:49:55] So what made it work for both is picking the right
+[00:49:57] model for each job. managed building blocks instead of
+[00:50:01] custom infrastructure safety built-in and the freedom
+[00:50:04] to evaluate and swap models as new ones launch so
+[00:50:09] here if you had to like you know talk about the key
+[00:50:12] takeaways firstly anchor on a measurable customer problem
+[00:50:15] very important because it and in a prime video it
+[00:50:18] started with a session that ended without a stream well
+[00:50:21] for pharmacy it started from like non-clinical contacts
+[00:50:24] that shouldn't need a person and these numbers
+[00:50:26] become your scorecard. So no matter what use case or
+[00:50:29] what problem you're trying to solve, you need to anchor
+[00:50:31] on a measurable customer problem. What are you trying
+[00:50:32] to solve? Then make trust measurable from day one.
+[00:50:36] Guardians alone aren't enough. You need evals
+[00:50:39] and human ground truth to know they are working.
+[00:50:43] Thirdly,
+[00:50:44] agenting means orchestration, action, and handoff.
+[00:50:47] Specialized agents and tools, action that resolve
+[00:50:50] the problem, and a graceful path to humans. So
+[00:50:52] let's say you have to like escalate or for
+[00:50:54] further remediation, you need a human out there. And
+[00:50:56] so both teams are moving from informing to
+[00:50:58] acting, and that's where the next wave of value is.
+[00:51:03] So what Amazon had built, you can build it too.
+[00:51:06] Nothing you saw depends on
+[00:51:08] anything that only Amazon has.
+[00:51:10] Prime Video and Amazon Pharmacy built
+[00:51:13] these experiences on the same AWS services
+[00:51:15] that's available to every one of you.
+[00:51:17] Bedrock and agent core, connect, SageMaker,
+[00:51:21] compute data and security services underneath and
+[00:51:23] they're all available to you on AWS. So whether
+[00:51:26] your problem looks like a diverse catalog or
+[00:51:28] regulated healthcare context, the path is the same.
+[00:51:31] Start from a number your customers feel a measurable
+[00:51:34] outcome, compose the building blocks and earn
+[00:51:36] trust with evals before you scale. So what Amazon has
+[00:51:39] built today, you can build it to. And with that,
+[00:51:42] Let's hear how Andy Jassy frames his agentic future.
+[00:51:46] AI is the biggest technology,
+[00:51:48] transformation in our lifetimes.
+[00:51:50] It's going to reinvent every single customer experience
+[00:51:54] we know and altogether new ones we never imagined.
+[00:51:57] And with that, I'll end the
+[00:51:59] session here. Thank you for coming.
+[00:52:01] And please remember to complete the session
+[00:52:03] survey in the mobile app. And we have our LinkedIn
+[00:52:05] details out there. Feel free to add us and
+[00:52:07] we'll be available off stage to answer any
+[00:52:09] questions that you have. And thank you, everyone.

@@ -1,0 +1,788 @@
+# World Models & Physical AI: The next frontier in intelligent systems
+# URL: https://www.youtube.com/watch?v=ou0Za2gsQqc
+# Upload date: 20261212  Category: aws_session  Captions: manual (en-7jQRn4PZiBI)
+
+[00:00:00] All right.
+[00:00:01] We're going to get started.
+[00:00:03] Hey, everybody.
+[00:00:05] Nice to see everyone.
+[00:00:06] I guess you get to put on the headphones. The nice
+[00:00:09] thing about that is you don't hear the groans and
+[00:00:11] the boos in the silent stage, so that's good for
+[00:00:14] me. Eric Saleh, Senior Gen AI Specialist at AWS.
+[00:00:18] I focus on physical AI models, and I'm going
+[00:00:21] to be joined by Murtaza from the SageMaker
+[00:00:23] Service team after the panel discussion to talk
+[00:00:26] about the physical AI training stack on AWS.
+[00:00:29] But I get the privilege of being your
+[00:00:32] host and moderator for this panel
+[00:00:33] discussion of these esteemed guests.
+[00:00:37] And before we jump in and bring them on stage,
+[00:00:40] I wanted to get us calibrated quickly on the
+[00:00:43] topic of the discussion, which is world models
+[00:00:45] and physical AI systems. And I want to start
+[00:00:48] with a little bit of a calibration of, well,
+[00:00:51] what is a world model?
+[00:00:53] Well, in a simple sense, a world model will take
+[00:00:57] in two core inputs. First, there will be some sort
+[00:01:00] of a representation of the current state. This is
+[00:01:03] often in the form of video frames or some sort of
+[00:01:08] pixel space. In the example here, you can see that
+[00:01:12] there's this cup at the edge of the table, but
+[00:01:15] you'll pair that with a text prompt, often an action,
+[00:01:18] in this case push the cup, and what you do is
+[00:01:21] you feed those two things into the world model and
+[00:01:24] it'll output that next predicted state. In that case
+[00:01:29] it's the cup falling off of the table, maybe it
+[00:01:33] falls, cascades to the ground and breaks, and
+[00:01:36] that could feed in iteratively back into the
+[00:01:39] world model with an updated action text input and
+[00:01:43] you will start to roll out and unfold a scene.
+[00:01:47] So that's your high -level overview of a world
+[00:01:50] model. But I think it's also worth clarifying
+[00:01:52] that there are multiple types of world models.
+[00:01:56] There's the standard video world model where it's going
+[00:01:59] to be predicting future frames, and that's kind of a
+[00:02:02] common mechanism across these different types. But
+[00:02:04] there's also these exciting interactive world models where
+[00:02:07] you will have a real-time stream of frames and you
+[00:02:12] can actually modify that state mid-generation and alter
+[00:02:17] the scene so imagine you're in a video game world and
+[00:02:21] you're moving around maybe with your keyboard and that
+[00:02:25] scene is going to be adapting to your inputs in real
+[00:02:27] time there's also the popular world action model where
+[00:02:30] you're going to be jointly predicting future frames
+[00:02:32] alongside this action chunk for the robot to take and
+[00:02:35] do its thing, maybe pick up a cup or do whatever task.
+[00:02:38] And then it's worth kind of calling out that there
+[00:02:40] are these latent world models, that they're
+[00:02:41] not reconstructing that state into a pixel
+[00:02:44] representation, but it's going to be creating an abetting
+[00:02:49] representation and then working off of that.
+[00:02:53] So if that's a little bit about what world
+[00:02:56] models are and their different types,
+[00:02:59] I think it's also worth clarifying that there are many,
+[00:03:02] many emerging and very viable use cases for world
+[00:03:06] models. We talked about robotics, a world action model
+[00:03:09] acting as the robot brain, helping it to perceive,
+[00:03:13] act, and execute a certain task. But with autonomous
+[00:03:17] systems, we're seeing some use cases where you'll use
+[00:03:20] the world model as a simulator where it can generate
+[00:03:26] synthetic data to capture maybe a dangerous or uncommon
+[00:03:32] scenario that would otherwise be unobtainable with
+[00:03:35] real-world data. Maybe this is like some dangerous
+[00:03:37] scenario in driving or with drone fleet manipulation.
+[00:03:42] And then we talked about interactive media.
+[00:03:45] You could be playing a game, traversing
+[00:03:47] through this generated world and having the
+[00:03:51] characters interact with it in real time.
+[00:03:54] Anyways, that's just a little
+[00:03:55] bit of a Crash Course intro.
+[00:03:58] This just about brings us to bring on the panelists.
+[00:04:01] We're going to have today Jessica Inman,
+[00:04:04] the VP of Commercialization at Odyssey.
+[00:04:05] Odyssey has worked on and launched standout world
+[00:04:10] models such as Odyssey 3 recently. We also have Andy
+[00:04:13] Chen here, the head of robotics models at Runway.
+[00:04:17] They recently launched their world action model
+[00:04:20] Praxis One just a few weeks ago. We also will have
+[00:04:24] Sam Sinha, the head of world models at 1x Tech.
+[00:04:28] 1x is the creator of the awesome Neo robots.
+[00:04:33] And previously he was the founding researcher
+[00:04:36] at Luma AI. And then finally, we'll have
+[00:04:39] Andrew Day, the CEO of Alorian AI, and they
+[00:04:43] build native multimodal reasoning models.
+[00:04:45] And they debuted with Glimpse, which was
+[00:04:49] launched in just October of this year. So with
+[00:04:52] that, I will bring the panelists on stage
+[00:04:55] and we'll get the panel discussion going.
+[00:05:08] Oh, great. Okay. Those are the three. you're
+[00:05:21] the nice volunteer to take uh the uh the
+[00:05:24] whatever yeah exactly sam's very generous too hey
+[00:05:36] you're tempted to
+[00:05:40] all right
+[00:05:45] okay um you know I'd say like give him a round of
+[00:05:48] applause but it's kind of like the silent theater thing
+[00:05:50] and also this is like a game show status I feel like
+[00:05:53] with me here so there's no like scoring of uh answers
+[00:05:57] or anything I wish I could be sitting alongside you but
+[00:05:59] we have a little bit of a tight stage um but anyways
+[00:06:02] we'll start with just an introduction uh so uh jessica
+[00:06:05] starting with you just could you introduce yourself
+[00:06:07] and tell us what your company builds whether it's a
+[00:06:09] world model or something that works alongside one and
+[00:06:12] then we'll go down the panel okay this is very strange
+[00:06:16] when like it doesn't actually yeah you can't quite
+[00:06:20] tell it's working but I think we're Good. But my name
+[00:06:22] is Jessica Inman. I lead the business side of Odyssey.
+[00:06:25] Odyssey is a world model company.
+[00:06:29] Our premise is based on a general foundation world
+[00:06:35] model is the way in which we will unlock physical
+[00:06:40] AI embodiments across embodiments and form factors.
+[00:06:45] What we've seen so far is that that premise is holding
+[00:06:48] true as we've got about a dozen partnerships today and
+[00:06:53] they are across form factors we have humanoids we
+[00:06:56] have manufacturing arms we have quadrupeds and they're
+[00:07:01] all showing they're able to hill climb better on what
+[00:07:06] they care about with our world model as their backbone.
+[00:07:11] Excellent.
+[00:07:14] Hi, I'm Andrew, the co -founder and CEO of Elorian AI.
+[00:07:19] Previously, I was at DeepMind for the last
+[00:07:22] 12 years, leading the data area for Gemini.
+[00:07:26] Now, building Elorian, we're just under a year old.
+[00:07:31] We build visual reasoning frontier models so models
+[00:07:35] that understand the visual world and you know by follow
+[00:07:40] on the physical real world and what these are used
+[00:07:45] for is to understand like what's happening in a video
+[00:07:50] whether that video is might be recorded as a short
+[00:07:54] video or a generated video or video from a self car or
+[00:07:58] a robot so any of those kind of situations then our
+[00:08:03] model produces much more detailed much more accurate
+[00:08:06] descriptions and annotations of what's going on and we
+[00:08:10] just released our first model in october we're beating
+[00:08:15] astra soul and opus on a bunch of benchmarks and
+[00:08:19] it's available to try for our blog thank you guys for
+[00:08:24] being here my name is sam I lead the ai team at onex
+[00:08:28] So OneX is a fascinating company because
+[00:08:30] we are one of the very few fully
+[00:08:33] vertically integrated humanoid startups.
+[00:08:36] We're based in the Bay Area. But the origins
+[00:08:40] of OneX actually start a bit earlier.
+[00:08:42] We started in Norway with a vision or the dream to sell
+[00:08:46] motors and actuators, which are a very small part of
+[00:08:48] what we do now. So basically at every step of the way,
+[00:08:51] we were able to grow our ambition, basically see
+[00:08:54] where we can be increasingly more vertically integrated.
+[00:08:58] So instead of selling motors and actuators to
+[00:09:01] companies that sell robots, we were like, hey,
+[00:09:03] we could be the company that builds the robots.
+[00:09:05] More recently, seeing all the fascinating, amazing
+[00:09:08] stuff that people have done alongside my speakers here
+[00:09:11] on the AI side, on how if you win on the AI side,
+[00:09:16] you can build embodied AGI. So that is the next big
+[00:09:20] chapter of the company's future. It is how we can
+[00:09:23] build embodied AGI. And that is what my team is working
+[00:09:26] with, right? Pro models training all these models.
+[00:09:29] Yeah, so just be fully
+[00:09:31] vertically integrated, build AI,
+[00:09:33] get speedrun us to embodied AGI, which to me, it's the
+[00:09:37] coolest, coolest vision and mission to be a part of.
+[00:09:43] Hey, guys, I'm Andy from Runway.
+[00:09:47] I lead the robotics team here, everything from
+[00:09:50] research all the way to commercialization.
+[00:09:53] So Runway, you might best know it as
+[00:09:56] a company that makes state-of-the
+[00:09:58] -art video generation or world models.
+[00:10:01] And, you know, they have certainly many applications.
+[00:10:05] One of those applications, which is sort of our more
+[00:10:07] mature business line, is text-to-video for
+[00:10:10] performance marketing and ads and for creative use cases.
+[00:10:13] The other one, which we stumbled upon last year,
+[00:10:18] was robotics, using the same pre-training backbone,
+[00:10:21] the same compute, and the same research to
+[00:10:25] basically adapt world models into what we call
+[00:10:29] world action models, models that can actually
+[00:10:32] sort of power general robotics across
+[00:10:35] different embodiments, across different tasks.
+[00:10:39] We sort of go to market in two ways. First, by
+[00:10:43] licensing these models to other robotics companies.
+[00:10:47] And secondly, by actually deploying ourselves into
+[00:10:51] factories, into warehouses, and other places as well.
+[00:10:56] Yeah, excited to be here. And if you're
+[00:11:00] interested in one of our models or one of our
+[00:11:02] deployments, feel free to come up and talk to me.
+[00:11:04] All right.
+[00:11:05] Andy, we'll get the core discussion going with you.
+[00:11:10] So what problems do world models solve today?
+[00:11:13] And, you know, what role are they
+[00:11:15] playing specifically with robotics? Just
+[00:11:17] to say a little bit more on that.
+[00:11:19] Yeah. So world models right now, they're really
+[00:11:22] great at, you know, we think they're going to be
+[00:11:25] really, really great at predicting the future and
+[00:11:28] being a true world simulator. And that's sort
+[00:11:31] of part of Runway's thesis, where, you know, Whereas
+[00:11:34] traditional SIEM needs to be sort of hand
+[00:11:36] -coded, it's brittle, you need engineering time in
+[00:11:39] order to build a robust one, it can't easily handle
+[00:11:42] things like fluid dynamics or contact physics.
+[00:11:45] We think that world models, just through scaling
+[00:11:50] laws alone and that exponential, can get us there.
+[00:11:55] Now, that is Runway's North Star. I think, you
+[00:11:58] know, that we're working towards that. And I think
+[00:12:01] the first step in that path is actually trying to
+[00:12:05] see if we can predict the world one to two seconds
+[00:12:07] into the future in the form of sort of imagined
+[00:12:11] video that then translates into robot actions. And
+[00:12:15] that's why we're starting with robotics, right?
+[00:12:18] So by starting with, say, you know, a video model
+[00:12:22] that can predict one to two seconds into the future
+[00:12:25] of a robot performing a task and that robot
+[00:12:28] actually following that imagined video in the form
+[00:12:31] of generated robot actions, we can very easily
+[00:12:34] verify whether our sort of simulator, our world model,
+[00:12:38] turned into a world action model, is actually
+[00:12:40] accurately predicting robot state. is actually
+[00:12:44] accurately predicting where the robot should go. And
+[00:12:47] we have a very easily verifiable reward, right?
+[00:12:50] And a very easily verifiable objective for our
+[00:12:53] business, which is can our robots complete tasks,
+[00:12:56] not just in the lab, but in the real world.
+[00:13:00] Great, great.
+[00:13:01] Well, like building on that, Sam,
+[00:13:03] you know, so like 1X builds the robots,
+[00:13:07] the factory, the world models themselves now. So,
+[00:13:10] you know, why, What would your take be
+[00:13:12] on why radical integration is the right
+[00:13:15] bet for intelligence in this space?
+[00:13:18] Yeah, great question. I mean, it's
+[00:13:20] realistically a dangerous bet, right?
+[00:13:22] But to me, it's very much a winning bet because I
+[00:13:26] think a lot of the embodied AI companies and a lot
+[00:13:30] of the other companies in this field will realize
+[00:13:33] that cross-embodiment is fantastic, right? I think
+[00:13:35] it's really cool to see the same model be able to
+[00:13:39] work across so many different embodiments. But
+[00:13:43] eventually, there is a lot of value in having an
+[00:13:46] embodiment to hill climb on, right? We are blessed to
+[00:13:50] have NEO, which is our consumer safe, right? It's
+[00:13:53] a robot that is safe around people that, you know,
+[00:13:56] can coexist with us. It's a 60 to 80 pound robot.
+[00:13:59] And we have, you know, 25 tough hands. So the hands
+[00:14:03] biomimic the human hands as much as possible, right?
+[00:14:07] So we strongly believe that having this embodiment
+[00:14:11] with us, we can co-design the hardware and the
+[00:14:14] software. So each of the things that we need to do to make
+[00:14:18] our AI better, because we are radically vertically
+[00:14:20] integrated, similar to someone like Tesla, right?
+[00:14:23] I always look at Tesla as a model, where they are very
+[00:14:27] radically vertically integrated, and they have been
+[00:14:29] able to own the hardware, own the manufacturing,
+[00:14:31] the production, and now the software and AI and FSD.
+[00:14:35] We want to follow that.
+[00:14:36] Not to say that that is the exact path forward, but
+[00:14:40] I strongly believe that having the embodiment and then
+[00:14:44] being able to own the AI part as well is what is
+[00:14:47] going to unlock the next chapter in One Access feature.
+[00:14:52] And, you know, just owning the production,
+[00:14:55] you know, we can allocate ourselves to have the
+[00:14:57] next thousand set of bots, right? Because we want to
+[00:14:59] be able to do real-world reinforcement learning.
+[00:15:02] So just owning the whole supply chain, basically,
+[00:15:06] helps differentiate our product.
+[00:15:11] Very well said. Thank you.
+[00:15:14] Pivoting a bit, Jessica, to the
+[00:15:17] different use cases and how that has
+[00:15:19] implications on deployment. So, you know,
+[00:15:22] a one-world model can drive a
+[00:15:24] car, fly a drone, run a game.
+[00:15:26] How do those use cases for Odyssey kind of decide
+[00:15:30] where the inference runs, whether it's on the cloud,
+[00:15:33] on-device, split between them?
+[00:15:38] I think this is an interesting question
+[00:15:40] because I think the answer today is different
+[00:15:43] from the correct answer, meaning we believe,
+[00:15:47] and I think what you're seeing emerge,
+[00:15:49] is that physical AI inference needs to be running
+[00:15:53] from the cloud, which is a huge challenge, right?
+[00:15:56] And I think there's a multitude of reasons for that.
+[00:15:59] I think, let's just talk first, the model size.
+[00:16:03] What you're starting to see with world models
+[00:16:05] is that the scaling laws applied to LLMs are
+[00:16:09] proving true for world models as well. It's
+[00:16:11] going to make these models much, much larger.
+[00:16:14] Second is simply a constraint. I mean, Sam Altman
+[00:16:16] said this on, I think, Chinky Pint the other
+[00:16:19] day. It's like, we can't possibly have, like, compute
+[00:16:23] sitting idle on edge devices for some period
+[00:16:27] of time. Like, there's only going to be so much.
+[00:16:29] So we have to be thinking about the
+[00:16:32] answer to this question very different
+[00:16:36] than the constraints as they are today.
+[00:16:39] To answer your question more directly, like what
+[00:16:41] does the roadmap look like? I think it's going to
+[00:16:43] be more like system one and system two thinking
+[00:16:45] where you're able to do some decisions on device
+[00:16:48] and then you're able to do some on cloud. But
+[00:16:50] ultimately, when it comes to what the use case is
+[00:16:56] for world models, which we've all said is physical
+[00:16:58] AI, that's real-time actions with consequences.
+[00:17:04] And so you're going to need real-time,
+[00:17:06] low-latency, cloud -based inference.
+[00:17:10] yeah yeah and andrew following up on that and thinking
+[00:17:15] about what is cost efficient I mean you've made it
+[00:17:18] clear how your use cases can be wide ranging running from
+[00:17:21] floor plans self-driving you know where's visual
+[00:17:24] reasoning cost efficient enough to deploy today and and
+[00:17:28] where do you see blockers uh yeah so we people are using
+[00:17:34] our models today to um analyze and understand uh tens
+[00:17:39] of thousands, hundreds of thousands of hours of video.
+[00:17:42] So this wouldn't be possible with more cost efficient
+[00:17:46] models than the frontier models. And this is really
+[00:17:50] important for a lot of like real world applications.
+[00:17:53] So things like understanding what's happening
+[00:17:56] around a data center visually or looking at egocentric
+[00:18:02] recordings and labeling exactly what's happening
+[00:18:06] there so that you can then train some of these robotics
+[00:18:11] models on all the way through to generative video
+[00:18:16] where it's being used to look at some video and then
+[00:18:21] understand whether that's following some branding
+[00:18:22] guidelines, whether there might be some infringement.
+[00:18:26] So all of these things, they are complementary to
+[00:18:31] world models. So we're not building models that
+[00:18:34] act in the physical world, but they fill in the
+[00:18:37] other part, which is like really understanding, really
+[00:18:41] having a deep understanding of both the real
+[00:18:44] world and video more generally, video and images
+[00:18:49] more generally. And I think there are still some
+[00:18:52] blockers in terms of infrastructure in getting people's
+[00:18:57] data through to the cloud to process these
+[00:19:00] vast amounts of video, but the use cases are there.
+[00:19:05] Good explanation. Thank you. And now a little bit
+[00:19:09] of a pivot to something I find very interesting,
+[00:19:11] Sam, which is that we're seeing a little bit
+[00:19:14] about how robots are kind of converging on three
+[00:19:17] different layers. there's the reasoning layer that
+[00:19:20] plans, there's the world action model that acts,
+[00:19:23] and then the controller that moves and balances.
+[00:19:27] So which of these layers stands between
+[00:19:30] world models and production today?
+[00:19:33] And where might a Omni model fit
+[00:19:36] in and collapse some of that?
+[00:19:39] Yeah, no, I mean, that's a great question. uh to me I
+[00:19:44] think so having done research uh in generative models
+[00:19:48] for almost a decade I started in 2016 so it's 2026 so
+[00:19:51] it is a decade now um has given interesting insight
+[00:19:56] these generative models these generative models especially
+[00:19:59] the visual generative models like diffusion models
+[00:20:00] and GANs because that's where I started generating you
+[00:20:03] know small 28 by 28 patches of digits like Anyways,
+[00:20:08] it gives you insight that these models don't
+[00:20:11] necessarily share any strong intelligence backbone.
+[00:20:15] The LLMs, for example, right, like
+[00:20:16] they are fantastic at reasoning.
+[00:20:19] They, you know, you're able to do chain of thought.
+[00:20:21] They're able to solve real intelligence problems.
+[00:20:24] Diffusion models, on the other
+[00:20:25] hand, are glorified renderers.
+[00:20:28] That's not to diminish what they are capable of,
+[00:20:31] but that is to, you know, basically be able to leverage
+[00:20:34] what they can do the best. So where OmniModels
+[00:20:37] or where the systems that we're trying to build at
+[00:20:39] 1x right now is basically use WEMs or world action
+[00:20:43] models for what they're best for, which is visual
+[00:20:46] renders. They're able to represent high frequency
+[00:20:48] information extremely well. They're able to do
+[00:20:50] visual co-prediction as well as action co-prediction.
+[00:20:54] So the way I look at the planning part of how to do
+[00:20:58] a task, right? If the goal is to simply just fold the
+[00:21:02] cloth, it is more complicated than, you know, just
+[00:21:05] grab the towel and just do something with it and
+[00:21:10] just put it on the side, right? You have to be very
+[00:21:12] precise with your movements. You have to be very precise
+[00:21:13] with where you hold, where you grab the towel so
+[00:21:16] that you grab the edges. You're able to lay it flat,
+[00:21:19] grab the edges again to, you know, do the first fold
+[00:21:23] and then the second fold. and that amount of planning
+[00:21:26] being baked into the world action model is extremely
+[00:21:30] inefficient and we and we have found this repeatedly
+[00:21:33] right like um whenever you're trying to train these models
+[00:21:36] you need to tell them exactly what to do and they
+[00:21:39] are very good at doing what you tell them to do so the
+[00:21:42] visual planning that's what their system two which
+[00:21:44] jessica also mentioned previously that is where the system
+[00:21:47] two part comes in. And if the planning can happen by
+[00:21:50] some VLM or some reasoning model that is able to just
+[00:21:56] do reasoning and the actual execution is in the system
+[00:22:01] one, if we can merge these two models into a singular
+[00:22:03] omni model or some sort of unified multimodal model,
+[00:22:07] that is what allows a model to have a shared latent
+[00:22:10] representation between the model that's doing the
+[00:22:13] prediction and the model that's doing the planning and that
+[00:22:15] is the vision or that is what we are slowly hill
+[00:22:18] climbing towards at 1x it is to be able to train a singular
+[00:22:21] model that can that can both do planning as well as
+[00:22:24] do action video co-prediction system zero I think that
+[00:22:28] one might be a little bit harder to converge into
+[00:22:30] one thing but that's at least the vision of why we strongly
+[00:22:33] believe that an omni or omni type model is inevitably
+[00:22:37] the future for where robotics goes to merge this
+[00:22:40] planning and execution part. A single model will
+[00:22:43] eventually always win. And that is what, you know, that's
+[00:22:47] the next big breakthrough, in my opinion, in robotics.
+[00:22:50] That's a great layout of the layers.
+[00:22:52] Thank you. And then following up on that and thinking
+[00:22:56] about the layers, their compute implications.
+[00:22:59] Those three layers you talked about,
+[00:23:01] reasoning, world action, control.
+[00:23:03] So different demands on the compute.
+[00:23:06] Then what has to change in the hardware itself?
+[00:23:09] potentially for world models to
+[00:23:13] scale to just widespread adoption?
+[00:23:16] Yeah. I think, well, my first answer
+[00:23:20] was the hardware needs to be everywhere.
+[00:23:22] That's one answer. The other answer is the chips
+[00:23:28] today across the board, we're all very familiar
+[00:23:30] with the relationship between OpenAI and Anthropic
+[00:23:33] and AWS and how they have co-designed chips and
+[00:23:38] you have OpenAI making their own chips now today.
+[00:23:41] All of this has been optimized for an LLM
+[00:23:45] architecture. It has not been optimized for
+[00:23:47] world models, which we've just walked through
+[00:23:49] why they're different, how they're different,
+[00:23:51] and what their needs are, and that they're
+[00:23:54] predicting, you know, not just the next token, but
+[00:23:57] the real North Star is that they're predicting
+[00:24:01] all the possible outcomes and understanding entropy.
+[00:24:06] And Odyssey has CaliBench, which is, you know,
+[00:24:08] our measurement of how well a world model can not
+[00:24:10] just understand physics, but can understand the
+[00:24:12] entropy of the world, which is a really hard concept.
+[00:24:16] And you think about LLMs and like,
+[00:24:19] I saw recently someone was giving a talk on this,
+[00:24:23] but they're already structured. They're based on
+[00:24:27] millennia of schema of text, right? And a world model
+[00:24:31] is fundamentally a very different concept. It's trying
+[00:24:35] to understand low-level elements of the physical
+[00:24:39] world. And so you don't have to be, you know, a
+[00:24:44] research scientist to know that a chip optimized for
+[00:24:49] the former is not going to be the best for the latter.
+[00:24:52] And when we started our partnership with AWS, it
+[00:24:56] was very important to us to have a relationship with
+[00:25:00] Annapurna Labs as part of that partnership. And so
+[00:25:04] that's what we've been doing as it comes to Odyssey
+[00:25:06] 3 and releasing that and making it work on Tradium
+[00:25:08] and efficiency. But we have so much further to go.
+[00:25:12] Great.
+[00:25:13] Got lost in the answer there. That was great. And,
+[00:25:16] you know, Andrew, so kind of pivoting a little bit more
+[00:25:21] to double click on visual reasoning um so ai struggles
+[00:25:26] to reason adequately about what it sees you've
+[00:25:30] talked to us about the use cases of reading a floor plan
+[00:25:32] finding an evacuation route maybe putting a lego set
+[00:25:36] together so so could you tell us a little bit more
+[00:25:38] about like why video reasoning is so hard and then
+[00:25:43] kind of what opens up once models get it right yeah I
+[00:25:48] think people um a lot of people underestimate how
+[00:25:51] difficult or how capable humans are at visual reasoning.
+[00:25:55] I think one thing that hasn't been clear through some
+[00:26:00] of the research in computer vision is that actually
+[00:26:02] there is a huge gap between animal-level reasoning
+[00:26:06] and human-level reasoning. And the analogy I like to
+[00:26:10] put is that if an animal out there, almost any animal
+[00:26:14] today, couldn't do object recognition or object detection
+[00:26:17] or segmentation almost perfectly, then they would
+[00:26:21] be extinct by now, right? They would go hungry. They
+[00:26:23] would be eaten by predators around them. They wouldn't
+[00:26:26] be able to find mates. So those categories that
+[00:26:29] computer vision has excelled in so far are actually
+[00:26:32] fundamental to every living thing, essentially, right?
+[00:26:38] But humans, actually,
+[00:26:40] our visual systems operate at a different level. So
+[00:26:43] if you could show me any animal other than a person
+[00:26:47] that could assemble Lego, put together IKEA furniture,
+[00:26:51] or understand an x-ray or floor
+[00:26:54] plan, then I would be amazed.
+[00:26:56] And I think a lot of people here probably would
+[00:27:00] be too. And if you think about these problems, there
+[00:27:03] is no language in any of them. There's no language
+[00:27:05] on a Lego manual other than numbering the steps.
+[00:27:08] There's no language in an IKEA manual either,
+[00:27:12] or like, say, a metro map or just a map
+[00:27:14] of the world, right? You can have a
+[00:27:16] map perfectly fine without any language.
+[00:27:18] But humans are able to operate in all of these different
+[00:27:22] ways of representing information, representing the
+[00:27:25] real world, representing the physical world. And we can
+[00:27:28] seamlessly switch between any of them. And that's what
+[00:27:32] allows us to do the many things that we are capable
+[00:27:36] of doing. And so we are essentially building models that
+[00:27:40] can understand all these different representations.
+[00:27:43] Ultimately, they can be used to power
+[00:27:45] physical AI and power robots, the
+[00:27:49] understanding side, not the control side.
+[00:27:53] And that can unlock whole new use cases
+[00:27:56] and things like speeding up engineering,
+[00:27:58] making manufacturing processes better,
+[00:28:01] improving health care, and many other
+[00:28:05] opportunities in the physical world.
+[00:28:08] Great explanation. Thank you.
+[00:28:10] And Andy, following up on that, I know we've
+[00:28:13] iced you for a little bit here, but whether
+[00:28:16] it's happening within the WAM itself, like the
+[00:28:19] World Action Model, or in this separate reasoning
+[00:28:21] model that Andrew was just talking about,
+[00:28:25] I think there's interesting to think about
+[00:28:28] the long horizon task durability. So So
+[00:28:30] what has to happen for long horizon tasks to
+[00:28:34] hold together for robotics specifically?
+[00:28:38] Yeah, I think, you know, as we continue to scale up
+[00:28:43] world models, right, and in runway sense, world models,
+[00:28:47] our video generation models, we'll see more and
+[00:28:50] more long term consistency hold up over time, right?
+[00:28:55] So, for instance, if you predict the future with a
+[00:28:58] video model, right now you can autoregressively roll
+[00:29:02] things out and you might only have decent sort of
+[00:29:06] coherency within the first few seconds, especially when
+[00:29:11] it comes to object permanence or sort of physics.
+[00:29:17] As we continue to scale world models, I think world
+[00:29:22] models themselves and their derivative world action
+[00:29:26] models will become better at things like memory,
+[00:29:30] things like executing multi -step tasks, all within a
+[00:29:35] world model. That's not, though, to discount the
+[00:29:37] ability of an agentic harness. I do think that ultimately
+[00:29:41] large language models and the intelligence that
+[00:29:44] they provide are able to provide, you know, sort
+[00:29:48] of complementary sort of additions to world models.
+[00:29:54] first obviously as the harness or very long-term
+[00:29:59] horizon tasks that you wouldn't necessarily want to
+[00:30:01] load all into for context that you wouldn't want to
+[00:30:05] just load say hours of context that you wouldn't
+[00:30:08] want to load into a world action model but also for
+[00:30:12] the prompt enhancement that goes So, for instance,
+[00:30:16] you know, when someone says to a world action
+[00:30:20] model, hey, move this, you know, pen into this bag,
+[00:30:25] right, you might actually want a VLM or an LLM to
+[00:30:30] actually convert that prompt into something a lot more
+[00:30:33] precise, right? into something maybe multi-step,
+[00:30:35] pick it up, you know, lift it up, put it in the bag,
+[00:30:39] and other sort of, you know, more complex
+[00:30:41] instructions to leverage both power of large language
+[00:30:44] models alongside world action models as well.
+[00:30:51] I find that fascinating. There's like something to
+[00:30:53] the scaffolding and the application there, the
+[00:30:55] harness, that can help with long horizon alongside just
+[00:30:59] the proficiency of the world action model or the
+[00:31:02] reasoning model um so yeah thank you for the great
+[00:31:06] explanation um I think that takes us to uh really
+[00:31:10] where we wanted to close which is I guess we could
+[00:31:12] start with jessica and go down the the panel here
+[00:31:15] which is to say oh thank you guys for making this
+[00:31:18] time and and just to think about um just to tell tell
+[00:31:20] the audience like you know how has aws supported
+[00:31:22] you and your a world model or physical AI strategy?
+[00:31:26] Yeah.
+[00:31:29] I would say our relationship with AWS goes far beyond
+[00:31:33] compute. I've already mentioned our work together
+[00:31:36] with Annapurna Labs and optimizing to Tranium,
+[00:31:39] fitting Odyssey 3 on a single node. That was great.
+[00:31:44] But I think big picture, the market for AI right
+[00:31:49] now is incredible. You are being expected to move
+[00:31:52] from R&D to product market fit to enterprise
+[00:31:55] ready, scalable product in a matter of months,
+[00:31:59] right? Like as soon as you've got something, it's
+[00:32:02] off to the races. And that's a lot. And our
+[00:32:05] relationship with Amazon is about, or AWS is about go
+[00:32:09] to market. It's about that enterprise readiness.
+[00:32:12] It's a true partnership much further beyond the hardware
+[00:32:16] and the compute, which is obviously foundational.
+[00:32:19] But when we're thinking about moving into the
+[00:32:23] market at the rate that we believe is possible, having
+[00:32:27] the experience and the knowledge from AWS as
+[00:32:32] thought partners is what has been truly incredible.
+[00:32:37] Excellent.
+[00:32:40] Yeah,
+[00:32:42] our collaboration with AWS has really helped us
+[00:32:45] on three fronts the first is hyperpod so coming from
+[00:32:51] deep mind I've never used the cloud never even
+[00:32:55] used google cloud and it was like a completely new
+[00:32:59] world to me and google everything is like served
+[00:33:03] up to you on a plate you have great monitoring
+[00:33:06] for all the jobs you just one command line to to
+[00:33:09] launch a job and then coming into the real world it
+[00:33:12] was very different learning about accounts and
+[00:33:16] permissions and all these new things, new concepts.
+[00:33:22] But HyperPod made that much easier. So it essentially
+[00:33:26] gave us a frontier lab level system where we could
+[00:33:33] start training very quickly and get off the ground almost
+[00:33:37] immediately when we were building the earlier versions
+[00:33:40] of our model. And it's proved to be very stable.
+[00:33:45] The second part is that they have a
+[00:33:48] dedicated support team for us. Whenever something
+[00:33:52] goes down or a GPU needs replacing,
+[00:33:56] then AWS have been there on all kinds of hours,
+[00:34:02] like middle of the night, to get things
+[00:34:04] working so it doesn't disrupt our training runs.
+[00:34:07] And on the third part, they've been
+[00:34:11] really a valuable partner on go-to-market.
+[00:34:13] So they've helped us arrange
+[00:34:16] conversations with customers,
+[00:34:18] introduced us to companies, for example, at
+[00:34:21] Boston Tech Week and events like this one.
+[00:34:25] So they've been a really valuable
+[00:34:28] partner throughout our journey.
+[00:34:32] Our AWS journey is about to start.
+[00:34:34] So I am very excited for that.
+[00:34:38] So as everyone knows, right, the compute race in AI,
+[00:34:44] there is a clear moat that you can build
+[00:34:47] just with the number of chips you have.
+[00:34:50] And getting line of sight for compute and more and
+[00:34:53] more compute is going to be one of the key
+[00:34:56] differentiators between who can train frontier models
+[00:34:59] and who can just simply not, right? It is becoming
+[00:35:01] increasingly binary on who can train state-of-the
+[00:35:04] -art models with the folks that have the most capacity
+[00:35:09] to get the data, annotate the data, and feed
+[00:35:12] the data into whatever model that they're training.
+[00:35:15] And given the race to the top here, you don't
+[00:35:21] want to be the company or you don't want
+[00:35:22] to be the person that does not have adequate
+[00:35:25] chips. So that's why I'm very excited about
+[00:35:27] AWS gave us the line of sight for capacity.
+[00:35:30] We had used them in the past
+[00:35:32] when I was previously at Luma.
+[00:35:34] They were the most reliable
+[00:35:36] partner for our cloud needs.
+[00:35:39] You know, nodes go down because it's still
+[00:35:42] infrastructure, but they had the best replacement. It was
+[00:35:46] just very fantastic service. And I am super, super
+[00:35:48] excited to, you know, thank you to Kyle and team
+[00:35:50] for giving us the resources that we need to, you
+[00:35:53] know, really embark on the mission, right? If the
+[00:35:55] mission is so ambitious as solving this embodied
+[00:35:58] AGI, first figuring out what this embodied AGI thing
+[00:36:00] is and then solving it, we need a lot of chips.
+[00:36:04] And being here, talking to all the thought leaders
+[00:36:07] at AWS has really helped me feel very affirmed that
+[00:36:12] as our scale needs and ambition keep scaling up,
+[00:36:17] AWS will be the right person to grow
+[00:36:19] our relationship with and build a
+[00:36:22] deeper connection between AWS and 1X.
+[00:36:26] So, two answers to your question, Eric. So, one,
+[00:36:30] we also partner up with Tranium and our Praxis
+[00:36:35] One model, which is currently number one on
+[00:36:39] NVIDIA's RoboLab 120 benchmark for open source
+[00:36:45] world action models, currently runs on Tranium.
+[00:36:51] and, you know, because it's an open source
+[00:36:54] model, right, anyone can take it, run it on
+[00:36:56] Tranium themselves or run it on any sort of hardware
+[00:37:00] that you want. The code is all on GitHub.
+[00:37:03] The weights are on Hugging Face.
+[00:37:06] Secondly, I think AWS just has a lot
+[00:37:08] of reach for the deployments that really
+[00:37:11] matter, the folks that, you know,
+[00:37:14] aren't yet, you know, could benefit from things
+[00:37:16] like dexterous manipulation from a world action
+[00:37:18] model that, you know, but don't yet have access to
+[00:37:25] forward deployed engineers, to folks who can actually,
+[00:37:28] you know, help train these models for them.
+[00:37:31] So we've been enormously grateful for the support
+[00:37:35] that our AWS reps have been giving us, especially
+[00:37:39] at this conference and, you know, introducing us
+[00:37:41] to, you know, companies in, you know, in sort of
+[00:37:46] automotive manufacturing all the way to logistics.
+[00:37:51] Yeah, so that's it.
+[00:37:53] Thank you for the kind words, everybody. Seriously.
+[00:37:57] That wraps the panel parts. So we'll dismiss the
+[00:38:00] panelists and just give them a round of applause. Even
+[00:38:02] though we have the earbuds in, they can hear it. So, yeah,
+[00:38:07] we'll hand it over to Mertiza and you guys can just
+[00:38:11] leave a mic on the chair. and um we'll all head on
+[00:38:15] off thank you thank you thank you thanks thanks thanks
+[00:38:27] there you go and then uh one of these mics I
+[00:38:31] think you just have to take yeah okay thank
+[00:38:44] you Eric and our guests so you just heard our four
+[00:38:53] guests describe describe models that learn physics
+[00:38:58] from video well the model is is a hard one to
+[00:39:05] build but the The thing that helps that going is
+[00:39:11] running GPUs, thousands of GPUs, for a long time.
+[00:39:21] I'm here to talk about what it takes to train
+[00:39:26] world models at scale using SageMaker HyperPod.
+[00:39:29] I lead the product team for
+[00:39:31] SageMaker HyperPod at AWS.
+[00:39:44] The way to think about it is that you bring your
+[00:39:48] code, you bring your data, you bring your video
+[00:39:52] your frameworks and you give it to SageMaker hyperpod
+[00:39:55] and SageMaker hyperpod takes care of the rest
+[00:40:01] it runs the clusters it gives you the option of
+[00:40:04] running on slurm or EKS it does deep health checks to
+[00:40:09] provide you resiliency so that the GPUs keep running
+[00:40:12] if if there's a GPU fault it detects within a minute
+[00:40:18] and replaces it so that the training run keeps on
+[00:40:22] happening and it provides you observability if there's a
+[00:40:25] slowdown on a GPU you don't want to be spending time
+[00:40:29] digging through multiple logs which could which could
+[00:40:33] take a long time so SageMaker Hyperpot can offer that
+[00:40:36] you at your fingertips and what you get underneath
+[00:40:44] is a variety of accelerators and that can help you do
+[00:40:49] training that can help you do simulation and also CPUs
+[00:40:53] for data prep and it connects with all the storage
+[00:40:59] offerings that we have on AWS especially FSX for last
+[00:41:03] year S3 you can leverage GPU direct so that the data
+[00:41:08] can be fed directly into your GPU especially with
+[00:41:12] petabytes of data especially with video data that you're
+[00:41:15] using to train your models so the four things that
+[00:41:23] matter the most when you're building a large model where
+[00:41:27] you're training for a long time the first one is
+[00:41:30] resiliency when you're running training runs for a long
+[00:41:35] time, a node that goes bad at 2 a.m.
+[00:41:41] can set you back by weeks of work, and you
+[00:41:45] don't want that to happen. So where HyperPod
+[00:41:47] comes in, it detects and it re-queues it. It
+[00:41:51] detects within minutes and re-queues so that the
+[00:41:53] work keeps on happening and it keeps going.
+[00:41:56] Observability, if there is a slow node, a
+[00:42:00] slow job, it detects, it provides you
+[00:42:03] visibility so that you can take action on it.
+[00:42:06] And on the data path, you can feed data directly to
+[00:42:11] your GPU, with GPU Direct, with FSX for last year.
+[00:42:15] The other thing that SageMaker HyperPod offers
+[00:42:18] is the flexibility with the compute options.
+[00:42:24] Training runs happen in bursts.
+[00:42:27] Simulations happen in bursts. So you need
+[00:42:30] different types of compute at your fingertips.
+[00:42:35] accelerators, CPU, you get all of that.
+[00:42:37] And you can have that in your clusters.
+[00:42:40] So if you think of world models,
+[00:42:44] what it means is that customers typically
+[00:42:47] set up pipelines across prepping the video,
+[00:42:53] training the data, simulating, serving.
+[00:42:56] And typically it means that variety of clusters
+[00:43:00] have to be stitched together. What you get on
+[00:43:02] HyperPod is one cluster which can offer you that.
+[00:43:05] One cluster with the options of Slurm and
+[00:43:09] EKS as orchestrators with built-in resiliency,
+[00:43:12] built-in observability, flexibility with
+[00:43:15] your compute options, and your data path. I
+[00:43:29] want to talk about some of the new
+[00:43:30] launches that our team has been working on.
+[00:43:34] Our team strives to continuously innovate.
+[00:43:37] So one of the things that we have done is we have
+[00:43:39] simplified the cluster provisioning. so that when
+[00:43:42] you're creating a cluster, either Slurm or EKS, you
+[00:43:45] don't have to think about it too much. There are
+[00:43:48] smart defaults, and you can get the cluster up and
+[00:43:50] running, and then you can add add-ons on top of it,
+[00:43:54] whether you want observability,
+[00:43:56] user management, things like that.
+[00:43:58] On Slurm specifically, we have moved to a more managed
+[00:44:03] experience now. So we offer something called Managed
+[00:44:06] Extensions, where it's a single API and via console
+[00:44:11] where you can set up the cluster and it's almost
+[00:44:15] analogous to EKS add-ons, if you're familiar with that.
+[00:44:19] And on the EKS side, if you are in the Ray world,
+[00:44:23] you get managed Ray option
+[00:44:25] across Ray train, Ray serve,
+[00:44:28] and developer experience on SageMaker Studio.
+[00:44:32] We also have hung job detection across EKS
+[00:44:35] and across LERM clusters, so any slowdown
+[00:44:38] that's happening is detected within minutes,
+[00:44:41] and SageMaker HyperPod re-queuing it.
+[00:44:44] Imagine a 256-node slowdown one night.
+[00:44:49] That could translate to, even in a single day, it can
+[00:44:52] translate into around $16 ,000 to $20,000 of wastage.
+[00:44:57] So SageMaker HyperPod helps there by
+[00:45:00] helping you continuously running your training
+[00:45:02] jobs and providing that resiliency.
+[00:45:05] And if there is any outlier GPU that is
+[00:45:07] slowing down, you get that right on the
+[00:45:11] dashboard without having to sift through logs.
+[00:45:14] And all of this matters as your models grow bigger and
+[00:45:17] bigger and more and more GPUs you need. Especially in
+[00:45:21] large clusters where you are running thousands of GPUs
+[00:45:24] with a lot of data, this all matters more and more.
+[00:45:28] With that, I'd like to thank
+[00:45:32] you all for joining us today.
+[00:45:35] and please let us know if you take it for a spin
+[00:45:38] please let us know how you think about the product
+[00:45:41] thank you
