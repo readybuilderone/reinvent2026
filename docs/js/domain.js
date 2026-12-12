@@ -72,11 +72,15 @@ export const TYPES = {
   'Expo': { zh: '展区', rec: 'unlikely', learn: false },
 };
 
+// has is a fact (the AWS Events channel published the video); the other tiers are the guess from TYPES.
 export const REC = {
-  likely: { label: '往年惯例: 通常有录像', short: '通常有录像', rank: 0 },
-  unsure: { label: '往年惯例: 不一定有录像', short: '不一定有录像', rank: 1 },
-  unlikely: { label: '往年惯例: 通常无录像', short: '通常无录像', rank: 2 },
+  has: { label: '已有录像', short: '已有录像', rank: 0 },
+  likely: { label: '往年惯例: 通常有录像', short: '通常有录像', rank: 1 },
+  unsure: { label: '往年惯例: 不一定有录像', short: '不一定有录像', rank: 2 },
+  unlikely: { label: '往年惯例: 通常无录像', short: '通常无录像', rank: 3 },
 };
+// A session passes a recording filter when its tier ranks at or above the filter's tier.
+export const recAtLeast = (s, tier) => REC[s.rec].rank <= REC[tier].rank;
 
 export const LEVELS = {
   100: { zh: '入门', en: 'Foundational' },
@@ -118,10 +122,10 @@ const byName = (table, key) => (v) => table[v]?.[key] ?? table[v] ?? v;
 // One registry drives the filter sidebar, facet counts, chip labels, URL params and anchors.
 // values(s) always returns an array so single- and multi-valued fields share one code path.
 export const FACETS = [
+  { key: 'rec', label: '录像', values: (s) => [s.rec], display: (v) => REC[v].short, natural: Object.keys(REC) },
   { key: 'topic', label: '主题', values: (s) => s.topics, display: byName(TOPICS, 'zh'), en: true, anchor: true },
   { key: 'type', label: '形式', values: (s) => [s.type], display: byName(TYPES, 'zh'), en: true },
   { key: 'level', label: '级别', values: (s) => (s.level ? [String(s.level)] : []), display: (v) => levelLabel(v), natural: ['100', '200', '300', '400', '500'] },
-  { key: 'rec', label: '录像 (往年惯例推断)', values: (s) => [s.rec], display: (v) => REC[v].short, natural: ['likely', 'unsure', 'unlikely'] },
   { key: 'area', label: '方向', values: (s) => s.areas, display: (v) => AREA_ZH[v] ?? v, en: true, limit: 10, anchor: true },
   { key: 'service', label: 'AWS 服务', values: (s) => s.services, display: shortService, en: true, limit: 10, searchable: true, anchor: true },
   { key: 'role', label: '目标角色', values: (s) => s.roles, display: (v) => ROLE_ZH[v] ?? v, limit: 8 },

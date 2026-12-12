@@ -18,7 +18,7 @@ export function anchorStats(catalog, anchor) {
   const st = {
     anchor, sessions, count: sessions.length,
     newSessions: sessions.filter((s) => s.isNew),
-    recorded: sessions.filter((s) => s.rec === 'likely').length,
+    recorded: sessions.filter((s) => s.rec === 'has').length,
     levels: Object.keys(LEVELS).map((l) => ({ label: `${l}`, en: LEVELS[l].zh, count: sessions.filter((s) => String(s.level) === l).length, level: l })),
     rowsOf,
   };
@@ -126,7 +126,6 @@ function focusPanel(catalog, anchor) {
   const st = anchorStats(catalog, anchor);
   const f = FACET[anchor.facet];
   const zh = anchorLabel(anchor);
-  const pct = (n) => `${Math.round((100 * n) / Math.max(1, st.count))}%`;
   const subs = SUB_FACETS[anchor.facet].map((k) => {
     const rows = st.rowsOf(k).slice(0, 6);
     return rows.length ? `<div class="sub"><h4>${k === anchor.facet ? '常一起出现的服务' : SUB_TITLE[k]}</h4>${bars(rows, { max: st.count, link: (r) => href({ f: anchorKey(r.anchor) }), focus: (r) => anchorKey(r.anchor) })}</div>` : '';
@@ -138,7 +137,7 @@ function focusPanel(catalog, anchor) {
       <dl class="kpis">
         <div><dt>场次</dt><dd>${st.count}</dd></div>
         <div><dt>新发布</dt><dd>${st.newSessions.length}</dd></div>
-        <div><dt title="${esc(REC.likely.label)}">通常有录像</dt><dd>${pct(st.recorded)}</dd></div>
+        <div><dt title="AWS Events 频道已发布录像">已有录像</dt><dd><a href="${href({ view: 'search', [anchor.facet]: anchor.value, rec: 'has' })}">${st.recorded}</a></dd></div>
       </dl>
     </div>
     <div class="levels" role="img" aria-label="${esc(`级别分布: ${st.levels.map((l) => `${l.label} 级 ${l.count} 场`).join('，')}`)}">
@@ -172,6 +171,7 @@ export function renderMap(el, catalog, params, nav) {
   const svcRows = countBy(catalog.sessions, FACET.service.values);
   const newCount = catalog.sessions.filter((s) => s.isNew).length;
   const keynotes = catalog.sessions.filter((s) => s.type === 'Keynote');
+  const recorded = catalog.sessions.filter((s) => s.rec === 'has').length;
   const hotServices = svcRows.slice(0, 12).map(([v, count]) => ({
     anchor: { facet: 'service', value: v }, label: shortService(v), title: v, count,
     isNew: catalog.sessions.filter((s) => s.isNew && s.services.includes(v)).length,
@@ -188,7 +188,7 @@ export function renderMap(el, catalog, params, nav) {
       <div><dt>独立场次</dt><dd>${total}</dd><small>由 ${catalog.rawCount} 个时段合并 (重复场 / 转播 / 分流)</small></div>
       <div><dt>涉及服务</dt><dd>${svcRows.length}</dd><small>${FACET.area.label} ${countBy(catalog.sessions, FACET.area.values).length} 个</small></div>
       <div><dt>新发布场次</dt><dd>${newCount}</dd><small>标注 New launch</small></div>
-      <div><dt>通常有录像的形式</dt><dd>${catalog.sessions.filter((s) => s.rec === 'likely').length}</dd><small>往年惯例推断，非官方</small></div>
+      <div><dt>已有录像</dt><dd><a href="${href({ view: 'search', rec: 'has' })}">${recorded}</a></dd><small>AWS Events 频道已发布。另有 ${catalog.sessions.filter((s) => s.rec === 'likely').length} 场按往年惯例通常有录像</small></div>
     </dl>
   </section>
 
@@ -207,7 +207,7 @@ export function renderMap(el, catalog, params, nav) {
   </section>
 
   <section aria-labelledby="key-h">
-    <div class="sec-head"><div><h2 id="key-h">先看主题演讲</h2><p class="muted">${keynotes.length} 场主题演讲最能概括今年的方向。${keynotes.every((s) => s.talk) ? '都已有官方录像和中英字幕。' : `${esc(REC.likely.label)}。`}</p></div></div>
+    <div class="sec-head"><div><h2 id="key-h">先看主题演讲</h2><p class="muted">${keynotes.length} 场主题演讲最能概括今年的方向。${keynotes.every((s) => s.talk) ? '都已有官方录像和中英字幕。' : keynotes.every((s) => s.rec === 'has') ? '都已有官方录像。' : `${esc(REC.likely.label)}。`}</p></div></div>
     <div class="keynotes">${keynotes.map((s) => card(s, { abstract: true })).join('')}</div>
   </section>
 
@@ -220,6 +220,7 @@ export function renderMap(el, catalog, params, nav) {
       <h2>接下来</h2>
       <a class="step" href="${href({ view: 'foryou' })}"><strong>为你推荐</strong><span>填 4 项画像，得到带理由的排序清单</span></a>
       <a class="step" href="${href({ view: 'learn' })}"><strong>学习路径</strong><span>选一个主题或服务，按由浅入深排好，录像形式优先</span></a>
+      <a class="step" href="${href({ view: 'search', rec: 'has' })}"><strong>已有录像的场次</strong><span>${recorded} 场已在 AWS Events 频道发布，可以直接补课</span></a>
       <a class="step" href="${href({ view: 'search', tag: 'New launch' })}"><strong>全部新发布</strong><span>${newCount} 场 New launch 场次</span></a>
       <a class="step" href="${href({ view: 'search' })}"><strong>搜索与筛选</strong><span>按代码、标题、讲者或任意维度查找</span></a>
     </div>

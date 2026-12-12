@@ -1,5 +1,6 @@
-import { FACET, TOPICS, TYPES, REC, levelLabel, anchorLabel, shortService, youtubeSearch, ROLE_ZH } from './domain.js';
+import { FACET, TOPICS, TYPES, REC, recAtLeast, levelLabel, anchorLabel, shortService, youtubeSearch, ROLE_ZH } from './domain.js';
 import { matchesAnchor } from './catalog.js';
+import { ytWatch } from './talks.js';
 
 export const LEVEL_FIT = {
   new: { label: '刚接触', hint: '偏 100 到 200 级', ideal: [100, 200] },
@@ -9,7 +10,7 @@ export const LEVEL_FIT = {
 };
 
 // Weights are a lookup table so the reason text and the score never disagree.
-const W = { service: 4, area: 3, topic: 2, role: 2, levelFit: 2, levelNear: 0.5, levelFar: -3, recYes: 2, recNo: -2, isNew: 1, sponsored: -1, focused: 1 };
+const W = { service: 4, area: 3, topic: 2, role: 2, levelFit: 2, levelNear: 0.5, levelFar: -3, recHas: 3, recYes: 2, recNo: -2, isNew: 1, sponsored: -1, focused: 1 };
 const INTEREST_KIND = { service: '服务', area: '方向', topic: '主题' };
 
 export const PRESETS = [
@@ -48,6 +49,7 @@ export function recommend(catalog, profile) {
     const lv = levelReason(s.level, profile.level);
     if (lv) add(lv.w, lv.text, 'level');
     if (profile.recorded) {
+      if (s.rec === 'has') add(W.recHas, REC.has.label, 'rec');
       if (s.rec === 'likely') add(W.recYes, REC.likely.label, 'rec');
       if (s.rec === 'unlikely') add(W.recNo, null);
     }
@@ -82,10 +84,11 @@ function keynoteMentions(s, a) {
 
 const focus = (s, a) => 1 / Math.max(1, FACET[a.facet].values(s).length);
 
-export function buildPath(catalog, anchor, { recordedOnly = false } = {}) {
+// rec is a REC tier: keep only sessions at that tier or better.
+export function buildPath(catalog, anchor, { rec = null } = {}) {
   const pool = catalog.sessions.filter((s) => s.learn
     && (matchesAnchor(s, anchor) || (s.type === 'Keynote' && keynoteMentions(s, anchor)))
-    && (!recordedOnly || s.rec !== 'unlikely'));
+    && (!rec || recAtLeast(s, rec)));
   const stages = STAGES.map((st) => ({ ...st, items: [] }));
   for (const s of pool) stages.find((st) => st.take(s))?.items.push(s);
   for (const st of stages) {
@@ -105,10 +108,10 @@ const mdEscape = (t) => t.replace(/([[\]*_`])/g, '\\$1');
 
 function mdLine(s, status) {
   const want = status === 'want' ? ' · 想看' : '';
-  return `- ${STATUS_BOX[status]} **${s.id}** ${mdEscape(s.title)} · ${TYPES[s.type]?.zh ?? s.type} · ${levelLabel(s.level)} · ${REC[s.rec].label}${want} · [YouTube 搜索](${youtubeSearch(s.id)})`;
+  return `- ${STATUS_BOX[status]} **${s.id}** ${mdEscape(s.title)} · ${TYPES[s.type]?.zh ?? s.type} · ${levelLabel(s.level)} · ${REC[s.rec].label}${want} · ${s.video ? `[看录像](${ytWatch(s.video.id)})` : `[YouTube 搜索](${youtubeSearch(s.id)})`}`;
 }
 
-const MD_FOOTER = '\n---\n录像标注依据往年 AWS 发布惯例推断，不代表 2026 年的实际情况。YouTube 链接为搜索页，不是具体视频。\n';
+const MD_FOOTER = '\n---\n「已有录像」链接到 AWS Events 频道发布的录像。其余场次的录像标注依据往年 AWS 发布惯例推断，不代表 2026 年的实际情况，链接为 YouTube 搜索页。\n';
 
 export function pathMarkdown(path, statusOf, today) {
   const done = path.stages.flatMap((st) => st.items).filter((s) => statusOf(s.id) === 'watched').length;

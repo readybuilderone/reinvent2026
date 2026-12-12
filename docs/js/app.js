@@ -4,7 +4,7 @@ import { recommend, buildPath, pathMarkdown, listMarkdown, LEVEL_FIT, PRESETS } 
 import { store, STATUS } from './store.js';
 import { esc, href, anchorHref, card, detail, refreshStatus, pagedList, download, toast } from './ui.js';
 import { renderMap, anchorStats } from './map.js';
-import { loadIndex, attachTalks } from './talks.js';
+import { loadIndex } from './talks.js';
 import { renderTalks, renderTalk } from './talkview.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -54,6 +54,7 @@ function renderForYou(root, catalog, _params, nav) {
   const quickAreas = countBy(catalog.sessions, FACET.area.values).slice(0, 14).map(([v]) => ({ facet: 'area', value: v }));
   const has = (a) => profile.interests.some((x) => anchorKey(x) === anchorKey(a));
   let hideWatched = true;
+  let onlyRecorded = false;
 
   root.innerHTML = `
     <section class="page-head"><h1>为你推荐</h1>
@@ -107,13 +108,18 @@ function renderForYou(root, catalog, _params, nav) {
       recsEl.innerHTML = `<div class="empty-state"><h2>先选一个快速开始</h2><p>或者至少选择角色或一个兴趣，推荐会立即出现在这里。</p></div>`;
       return;
     }
-    const all = recommend(catalog, profile);
+    const matched = recommend(catalog, profile);
+    const nRecorded = matched.filter((r) => r.s.rec === 'has').length;
+    const all = onlyRecorded ? matched.filter((r) => r.s.rec === 'has') : matched;
     const items = (hideWatched ? all.filter((r) => store.status(r.s.id) !== 'watched') : all).map((r, i) => ({ ...r, rank: i + 1 }));
     recsEl.innerHTML = `<div class="recs-head">
         <h2>为你找到 ${all.length} 场</h2>
-        <label class="check"><input type="checkbox" id="hide-watched" ${hideWatched ? 'checked' : ''}> 隐藏已看</label>
+        <div class="recs-filters">
+          <label class="check"><input type="checkbox" id="only-recorded" ${onlyRecorded ? 'checked' : ''}> 只看已有录像 (${nRecorded})</label>
+          <label class="check"><input type="checkbox" id="hide-watched" ${hideWatched ? 'checked' : ''}> 隐藏已看</label>
+        </div>
       </div>
-      <p class="muted small">按匹配度排序。服务匹配权重最高，其次是方向、主题、角色和级别${profile.recorded ? '，通常有录像的形式加分' : ''}。录像判断依据往年惯例，非官方。</p>
+      <p class="muted small">按匹配度排序。服务匹配权重最高，其次是方向、主题、角色和级别${profile.recorded ? '，已有录像和通常有录像的形式加分' : ''}。「已有录像」指 AWS Events 频道已发布，其余的录像判断依据往年惯例，非官方。</p>
       <div id="rec-list"></div>`;
     pagedList($('#rec-list', recsEl), items, (r) => card(r.s, { reasons: r.reasons, rank: r.rank }), { page: 20, empty: '没有符合画像的场次，试着减少兴趣或放宽水平。' });
   }
@@ -148,7 +154,10 @@ function renderForYou(root, catalog, _params, nav) {
     }
   });
   form.addEventListener('submit', (e) => e.preventDefault());
-  recsEl.addEventListener('change', (e) => { if (e.target.id === 'hide-watched') { hideWatched = e.target.checked; drawRecs(); } });
+  recsEl.addEventListener('change', (e) => {
+    if (e.target.id === 'hide-watched') { hideWatched = e.target.checked; drawRecs(); }
+    if (e.target.id === 'only-recorded') { onlyRecorded = e.target.checked; drawRecs(); }
+  });
 
   if (store.profile && matchMedia('(max-width: 860px)').matches) $('#pf-wrap', root).open = false;
   drawForm();
@@ -158,11 +167,13 @@ function renderForYou(root, catalog, _params, nav) {
 
 
 const POPULAR_LABEL = { topic: '热门主题', area: '热门方向', service: '热门 AWS 服务' };
+// URL value of ?rec= on a learning path -> the REC tier it keeps. 1 predates the has tier and stays for old links.
+const PATH_REC = { 1: { tier: 'unsure', label: '只看可能有录像的' }, has: { tier: 'has', label: '只看已有录像' } };
 const RELATED = { topic: 'area', area: 'service', service: 'service' };
 
 function renderLearn(root, catalog, params, nav) {
   const anchor = parseAnchor(params.get('a'));
-  const recOnly = params.get('rec') === '1';
+  const recKey = PATH_REC[params.get('rec')] ? params.get('rec') : null;
   const popular = ['topic', 'area', 'service'].map((k) => ({
     k, items: countBy(catalog.sessions, FACET[k].values).slice(0, k === 'topic' ? 8 : 10).map(([v, n]) => ({ a: { facet: k, value: v }, n })),
   }));
@@ -181,23 +192,26 @@ function renderLearn(root, catalog, params, nav) {
 
   if (!anchor) {
     root.innerHTML = `<section class="page-head"><h1>学习路径</h1>
-      <p class="lede">选一个主题或服务，我们把相关场次按 <strong>全景、打基础、进阶、深入、专家</strong> 排好顺序。每个阶段里通常有录像的形式排在前面，方便会后补课。可以标记想看、已看，并导出 Markdown。</p></section>${picker}`;
+      <p class="lede">选一个主题或服务，我们把相关场次按 <strong>全景、打基础、进阶、深入、专家</strong> 排好顺序。每个阶段里已有录像的场次和通常有录像的形式排在前面，方便会后补课。可以标记想看、已看，并导出 Markdown。</p></section>${picker}`;
     return {};
   }
 
-  const path = buildPath(catalog, anchor, { recordedOnly: recOnly });
+  const path = buildPath(catalog, anchor, { rec: PATH_REC[recKey]?.tier });
   const items = path.stages.flatMap((st) => st.items);
-  const recorded = items.filter((s) => s.rec === 'likely').length;
+  const has = items.filter((s) => s.rec === 'has').length;
+  const likely = items.filter((s) => s.rec === 'likely').length;
+  const recParts = [has && `${has} 场已有录像`, likely && `${likely} 场属于通常有录像的形式 (往年惯例推断)`].filter(Boolean);
+  const recNote = recParts.length ? `，其中 ${recParts.join('，')}` : '';
   const related = anchorStats(catalog, anchor).rowsOf(RELATED[anchor.facet]).slice(0, 6);
   root.innerHTML = `<section class="page-head"><p class="eyebrow"><a href="${href({ view: 'learn' })}">学习路径</a> › ${esc(FACET[anchor.facet].label)}</p>
       <h1>${esc(anchorLabel(anchor))} ${anchorLabel(anchor) !== anchor.value ? `<small>${esc(anchor.value)}</small>` : ''}</h1>
-      <p class="lede">共 ${path.total} 场，分 ${path.stages.length} 个阶段，其中 ${recorded} 场属于通常有录像的形式 (往年惯例推断)。每个阶段里，可能有录像的在前，赞助场次靠后，越聚焦于此的越靠前。</p></section>
+      <p class="lede">共 ${path.total} 场，分 ${path.stages.length} 个阶段${recNote}。每个阶段里，已有录像和可能有录像的在前，赞助场次靠后，越聚焦于此的越靠前。</p></section>
     <div class="path-layout">
       <aside class="path-side panel">
         <div id="path-progress"></div>
         <ol class="toc">${path.stages.map((st, i) => `<li><a href="#stage-${st.key}"><span class="toc-n">${i + 1}</span><span class="toc-l">${esc(st.label)}</span><span class="toc-c" data-stage-done="${st.key}"></span></a></li>`).join('')}</ol>
         <div class="path-tools">
-          <a class="btn ghost" href="${href({ view: 'learn', a: anchorKey(anchor), rec: recOnly ? null : '1' })}" aria-pressed="${recOnly}">${recOnly ? '✓ ' : ''}只看可能有录像的</a>
+          ${Object.entries(PATH_REC).map(([k, f]) => `<a class="btn ghost" data-rec="${k}" href="${href({ view: 'learn', a: anchorKey(anchor), rec: recKey === k ? null : k })}" aria-pressed="${recKey === k}">${recKey === k ? '✓ ' : ''}${f.label}</a>`).join('')}
           <button type="button" class="btn" data-export="download">导出 Markdown</button>
           <button type="button" class="btn ghost" data-export="copy">复制</button>
         </div>
@@ -209,7 +223,7 @@ function renderLearn(root, catalog, params, nav) {
               <div><h2>${esc(st.label)} <small>${st.items.length} 场</small></h2><p class="muted small">${esc(st.hint)}</p></div></div>
             <div class="stage-items" id="items-${st.key}"></div>
           </li>`).join('')}</ol>
-        ${path.total ? '' : '<p class="empty">这个范围下没有可学习的场次。</p>'}
+        ${path.total ? '' : `<p class="empty">${recKey ? '这个范围下还没有符合录像筛选的场次，可以取消左侧的录像筛选。' : '这个范围下没有可学习的场次。'}</p>`}
         <details class="panel repick"><summary>换一个主题或服务</summary>${picker}</details>
       </div>
     </div>`;
@@ -481,11 +495,13 @@ function boot(catalog) {
 
 async function main() {
   try {
+    // A missing recordings.json (before find_recordings.mjs first runs) is a normal state, like a missing talk index.
+    const recordings = fetch('data/recordings.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [res, talks] = await Promise.all([fetch('data/sessions.json'), loadIndex()]);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const catalog = buildCatalog(await res.json());
-    attachTalks(catalog, talks);
-    $('#data-note').textContent = `数据: ${catalog.rawCount} 条目录记录，合并为 ${catalog.sessions.length} 场 · 抓取于 ${catalog.generatedAt.slice(0, 10)}`;
+    const catalog = buildCatalog(await res.json(), { recordings: await recordings, talks });
+    const recorded = catalog.sessions.filter((s) => s.rec === 'has').length;
+    $('#data-note').textContent = `数据: ${catalog.rawCount} 条目录记录，合并为 ${catalog.sessions.length} 场 · 抓取于 ${catalog.generatedAt.slice(0, 10)}${catalog.recordingsAt ? ` · ${recorded} 场已有录像，查找于 ${catalog.recordingsAt.slice(0, 10)}` : ''}`;
     boot(catalog);
   } catch (err) {
     $('#view').innerHTML = `<div class="empty-state"><h2>数据加载失败</h2><p>${esc(err.message)}。请通过 HTTP 服务访问本页面，而不是直接打开文件。</p></div>`;

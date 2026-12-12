@@ -31,8 +31,8 @@ export function refreshStatus(root, id) {
 
 const talkHref = (s) => href({ view: 'talk', v: s.talk.video });
 
-export const recBadge = (s) => (s.talk
-  ? '<span class="rec rec-has" title="官方录像已发布，有中英对照字幕">已有录像</span>'
+export const recBadge = (s) => (s.rec === 'has'
+  ? `<span class="rec rec-has" title="${s.talk ? '官方录像已发布，有中英对照字幕' : 'AWS Events 频道已发布录像'}">${REC.has.label}</span>`
   : `<span class="rec rec-${s.rec}" title="依据往年 AWS 发布录像的惯例推断，并非官方信息">${REC[s.rec].label}</span>`);
 
 export function metaLine(s) {
@@ -54,7 +54,9 @@ export function card(s, { reasons, rank, abstract = true, compact = false } = {}
       ${reasons?.length ? `<ul class="reasons" aria-label="推荐理由">${reasons.map((r) => `<li class="why why-${r.kind}">${esc(r.text)}</li>`).join('')}</ul>` : ''}
       <div class="card-foot">
         ${statusButtons(s.id)}
-        ${s.talk ? `<a class="yt" href="${talkHref(s)}">看录像 + 中英字幕</a>` : `<a class="yt" href="${youtubeSearch(s.id)}" target="_blank" rel="noopener">在 YouTube 搜索录像</a>`}
+        ${s.talk ? `<a class="yt" href="${talkHref(s)}">看录像 + 中英字幕</a>`
+          : s.video ? `<a class="yt" href="${ytWatch(s.video.id)}" target="_blank" rel="noopener">看录像</a>`
+          : `<a class="yt" href="${youtubeSearch(s.id)}" target="_blank" rel="noopener">在 YouTube 搜索录像</a>`}
       </div>
     </div>
   </article>`;
@@ -96,6 +98,10 @@ export function detail(s) {
         <strong>已有录像</strong>
         <p>官方录像已发布。我们整理了 ${s.talk.cues.toLocaleString('zh-CN')} 句中英对照字幕，还有章节和发布清单，点任意一句就从那一刻开始播放。</p>
         <div class="btns"><a class="btn primary" href="${talkHref(s)}">看录像 + 中英字幕</a><a class="btn ghost" href="${ytWatch(s.talk.video)}" target="_blank" rel="noopener">在 YouTube 打开</a></div>
+      </section>` : s.video ? `<section class="rec-note rec-has">
+        <strong>已有录像</strong>
+        <p>AWS Events 频道已发布这场的录像${s.video.duration ? `，时长 ${Math.round(s.video.duration / 60)} 分钟` : ''}。${s.video.match === 'fuzzy' ? `录像标题「${esc(s.video.title)}」与目录略有不同，是按标题相近匹配的。` : ''}</p>
+        <a class="btn primary" href="${ytWatch(s.video.id)}" target="_blank" rel="noopener">看录像</a>
       </section>` : `<section class="rec-note rec-${s.rec}">
         <strong>${REC[s.rec].label}</strong>
         <p>这是依据往年 AWS 在 YouTube (AWS Events 频道) 发布录像的惯例做出的推断，不是官方信息。录像标题通常包含场次代码 ${esc(s.id)}。</p>

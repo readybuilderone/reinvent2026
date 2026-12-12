@@ -542,6 +542,94 @@ async function talkChecks() {
   await layoutChecks('mobile', 14);
 }
 
+async function recordingChecks() {
+  const recs = (await getJson('data/recordings.json'))?.recordings ?? [];
+  const talkSessions = ((await getJson('data/talks.json'))?.talks ?? []).map((t) => t.session);
+  const { sessions } = await getJson('data/sessions.json');
+  const recorded = new Set([...recs.map((r) => r.session), ...talkSessions]);
+  if (!recs.length) { console.log('  no data/recordings.json served: skipping recording checks'); return; }
+  const watch = (v) => `https://www.youtube.com/watch?v=${v}`;
+  const pickRec = recs.find((r) => r.match === 'exact' && !talkSessions.includes(r.session));
+  const unrec = sessions.find((s) => s.type === 'Breakout session' && !recorded.has(s.id));
+  console.log(`  recordings: ${recs.length} in data, ${recorded.size} recorded sessions; probe ${pickRec.session} -> ${pickRec.video}, unrecorded ${unrec.id}`);
+
+  await go(`?s=${pickRec.session}`, '#dlg[open]');
+  const btn = await evaluate(`(() => { const a = document.querySelector('#dlg .rec-note.rec-has .btn.primary'); return a && { text: a.textContent.trim(), href: a.href, target: a.target }; })()`);
+  check(btn?.text === '看录像' && btn.href === watch(pickRec.video) && btn.target === '_blank' && (await text('#dlg .dlg-head .rec')) === '已有录像',
+    'a matched session dialog says 已有录像 and offers 看录像 to its YouTube video', JSON.stringify(btn));
+  check(!(await evaluate(`document.querySelector('#dlg a[href*="search_query"]')`)), 'a matched session no longer offers the YouTube search');
+  await shot('desktop-21-dialog-recording');
+  await evaluate(`document.querySelector('#dlg').close()`);
+
+  await go(`?s=${unrec.id}`, '#dlg[open]');
+  check((await evaluate(`document.querySelector('#dlg .rec-note a.btn').href`)).includes(`search_query=AWS+re%3AInvent+2026+${unrec.id}`) && (await text('#dlg .dlg-head .rec')) === '往年惯例: 通常有录像',
+    'an unrecorded breakout keeps the YouTube search link and the guessed tier', unrec.id);
+  await evaluate(`document.querySelector('#dlg').close()`);
+
+  await go('?view=search&rec=has', '#count strong');
+  check((await count()) === recorded.size && await evaluate(`document.querySelector('input[data-facet="rec"][value="has"]').checked`),
+    'the 已有录像 filter in the URL returns exactly the recorded sessions', `${await count()} shown, ${recorded.size} expected`);
+  const ids = await evaluate(`(async () => { while (!document.querySelector('#results .more').hidden) { document.querySelector('#results .more').click(); await new Promise(r => setTimeout(r)); } return [...document.querySelectorAll('#results .card')].map(c => c.dataset.id); })()`);
+  check(ids.length === recorded.size && ids.every((id) => recorded.has(id)), 'every listed card under 已有录像 is a recorded session', `${ids.length} cards`);
+  const cardLink = await evaluate(`(() => { const a = document.querySelector('#results .card[data-id="${pickRec.session}"] .card-foot .yt'); return a && { text: a.textContent.trim(), href: a.href }; })()`);
+  check(cardLink?.text === '看录像' && cardLink.href === watch(pickRec.video), 'a recorded card links 看录像 to its video', JSON.stringify(cardLink));
+  await evaluate('scrollTo(0, 0)');
+  await shot('desktop-22-search-recorded');
+  await click('input[data-facet="rec"][value="has"]');
+  await sleep(50);
+  check((await count()) === sessions.length && (await param('rec')) === null, 'unchecking 已有录像 clears it from the URL', `${await count()}`);
+  await click('input[data-facet="rec"][value="has"]');
+  await sleep(50);
+  const url = await evaluate('location.search');
+  check((await param('rec')) === 'has' && (await count()) === recorded.size, 'checking 已有录像 writes rec=has to the URL', url);
+  await go(url, '#count strong');
+  check((await count()) === recorded.size, 'reloading the 已有录像 URL restores the same results');
+
+  await go('', '.tile');
+  const stat = await evaluate(`(() => { const d = [...document.querySelectorAll('.stats > div')].find(x => x.querySelector('dt').textContent === '已有录像'); const a = d?.querySelector('dd a'); return a && { n: Number(a.textContent), rec: new URL(a.href).searchParams.get('rec') }; })()`);
+  check(stat?.n === recorded.size && stat.rec === 'has', 'the map counts recorded sessions and links them to the 已有录像 search', JSON.stringify(stat));
+
+  await go('?view=foryou', '#pf');
+  await click('[data-preset="0"]');
+  await waitFor(`document.querySelector('#rec-list .card')`, 'recommendations');
+  await click('#hide-watched');
+  const allRecs = Number((await text('#recs h2')).match(/\d+/)[0]);
+  await click('#only-recorded');
+  await sleep(100);
+  const label = Number((await text('label:has(#only-recorded)')).match(/\((\d+)\)/)[1]);
+  const shownRecs = Number((await text('#recs h2')).match(/\d+/)[0]);
+  const recCards = await evaluate(`(async () => { while (!document.querySelector('#rec-list .more').hidden) { document.querySelector('#rec-list .more').click(); await new Promise(r => setTimeout(r)); } return [...document.querySelectorAll('#rec-list .card')].map(c => c.dataset.id); })()`);
+  check(shownRecs > 0 && shownRecs === label && shownRecs < allRecs && recCards.length === shownRecs && recCards.every((id) => recorded.has(id)),
+    '为你推荐 只看已有录像 keeps only recorded recommendations', `${shownRecs} of ${allRecs}, label ${label}, ${recCards.length} cards`);
+  await evaluate('scrollTo(0, 0)');
+  await shot('desktop-23-foryou-recorded');
+  await click('#only-recorded');
+  await click('#hide-watched');
+
+  await go('?view=learn&a=topic%3AArtificial%20Intelligence', '.stage');
+  const fullPath = await evaluate(`document.querySelectorAll('.stage .stage-items .card').length`);
+  await click('[data-rec="has"]');
+  await waitFor(`new URLSearchParams(location.search).get('rec') === 'has' && document.querySelector('.stage')`, 'recorded path');
+  await evaluate(`(async () => { for (const b of document.querySelectorAll('[data-expand]')) b.click(); for (const l of document.querySelectorAll('.stage-items')) while (l.querySelector('.more') && !l.querySelector('.more').hidden) { l.querySelector('.more').click(); await new Promise(r => setTimeout(r)); } })()`);
+  const pathIds = await evaluate(`[...document.querySelectorAll('.stage-items .card')].map(c => c.dataset.id)`);
+  const lede = await text('.page-head .lede');
+  check(pathIds.length > 0 && pathIds.every((id) => recorded.has(id)) && lede.startsWith(`共 ${pathIds.length} 场`) && await evaluate(`document.querySelector('[data-rec="has"]').getAttribute('aria-pressed') === 'true'`),
+    '学习路径 只看已有录像 lists only recorded sessions and marks the toggle', `${pathIds.length} sessions; ${lede.slice(0, 40)}`);
+  await evaluate(`window.__blobs = []; const o = URL.createObjectURL; URL.createObjectURL = (b) => { window.__blobs.push(b); return o(b); }; HTMLAnchorElement.prototype.click = function () { window.__dl = this.download; };`);
+  await click('[data-export="download"]');
+  const md = await evaluate(`window.__blobs[0].text()`);
+  const line = md.split('\n').find((l) => l.includes(`**${pathIds[0]}**`));
+  const vid = recs.find((r) => r.session === pathIds[0])?.video;
+  check(!!vid && line?.includes(`[看录像](${watch(vid)})`) && !md.includes('search_query'), 'the recorded path exports Markdown with real video links', line);
+  writeFileSync(join(SHOTS, 'export-ai-recorded-path.md'), md);
+  await evaluate('scrollTo(0, 0)');
+  await shot('desktop-24-learn-recorded');
+  await go('?view=learn&a=topic%3AArtificial%20Intelligence&rec=has', '.stage');
+  await click('[data-rec="has"]');
+  await waitFor(`new URLSearchParams(location.search).get('rec') === null && document.querySelector('.stage')`, 'full path again');
+  check(await evaluate(`document.querySelectorAll('.stage .stage-items .card').length`) === fullPath, 'clicking 只看已有录像 again restores the full path');
+}
+
 await send('Page.enable');
 await send('Runtime.enable');
 await send('Log.enable');
@@ -597,8 +685,8 @@ try {
   const levelsInOrder = await evaluate(`[...document.querySelectorAll('.stage')].map(st => [...st.querySelectorAll('.lvl')].map(l => parseInt(l.textContent) || 0))`);
   const flat = levelsInOrder.map((a) => Math.max(...a));
   check(flat.every((v, i) => i === 0 || v >= flat[i - 1]), 'stages run from foundational to expert', JSON.stringify(levelsInOrder));
-  const recOrder = await evaluate(`[...document.querySelectorAll('.stage')].every(st => { const r = [...st.querySelectorAll('.stage-items > .card .rec')].map(x => ['rec-likely','rec-unsure','rec-unlikely'].findIndex(c => x.classList.contains(c))); return r.every((v,i) => i === 0 || v >= r[i-1]); })`);
-  check(recOrder, 'within each stage, likely-recorded formats come first');
+  const recOrder = await evaluate(`[...document.querySelectorAll('.stage')].every(st => { const r = [...st.querySelectorAll('.stage-items > .card')].filter(c => !c.querySelector('.pill')?.textContent.includes('主题演讲')).map(c => ['rec-has','rec-likely','rec-unsure','rec-unlikely'].findIndex(k => c.querySelector('.rec').classList.contains(k))); return r.every((v,i) => i === 0 || v >= r[i-1]); })`);
+  check(recOrder, 'within each stage, recorded sessions come first, then likely-recorded formats');
   await click('.stage .card [data-act="watched"]');
   await sleep(50);
   check((await text('.progress-label strong'))?.startsWith('已看 1'), 'marking 已看 advances path progress', await text('.progress-label strong'));
@@ -638,10 +726,10 @@ try {
   await sleep(50);
   check((await count()) > 0, 'Chinese label search finds sessions', String(await count()));
 
-  await click('#results .card [data-open]');
+  await click('#results .card:not(:has(.rec-has)) [data-open]');
   await waitFor(`document.querySelector('#dlg').open`, 'dialog');
   const yt = await evaluate(`document.querySelector('#dlg .rec-note a').href`);
-  check(/^https:\/\/www\.youtube\.com\/results\?search_query=AWS\+re%3AInvent\+2026\+[A-Z0-9-]+$/.test(yt), 'detail links to a YouTube search, not a video', yt);
+  check(/^https:\/\/www\.youtube\.com\/results\?search_query=AWS\+re%3AInvent\+2026\+[A-Z0-9-]+$/.test(yt), 'an unrecorded session links to a YouTube search, not a video', yt);
   check((await evaluate('location.search')).includes('s='), 'open session is in the URL');
   await shot('desktop-6-detail');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
@@ -649,6 +737,8 @@ try {
   check(!(await evaluate(`document.querySelector('#dlg').open`)) && !(await evaluate('location.search')).includes('s='), 'Escape closes the dialog and clears it from the URL');
   await go('?s=KEY003-OF10', '#dlg[open]');
   check((await text('#dlg-title')) === 'Data & AI Keynote' && await evaluate(`[...document.querySelectorAll('#dlg .slots .pill')].some(p => p.textContent === '分流场')`), 'a mirror code opens its source session with overflow slots folded in');
+
+  await recordingChecks();
 
   await go('?view=list', '.list-group');
   check(await evaluate(`document.querySelectorAll('.list-group .card').length === Object.keys(JSON.parse(localStorage.getItem('reinvent2026:v1')).progress).length`), 'my list shows every marked session', await text('.path-tools > span'));

@@ -37,14 +37,6 @@ function buildIndex(raw) {
   };
 }
 
-export function attachTalks(catalog, index) {
-  catalog.talks = index;
-  for (const t of index?.talks ?? []) {
-    const s = catalog.byId.get(t.session);
-    if (s && !s.talk) s.talk = t;
-  }
-}
-
 function prepare(raw) {
   return {
     ...raw,

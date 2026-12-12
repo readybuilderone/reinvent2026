@@ -1,6 +1,7 @@
-import { FACETS, FACET, TYPES, TOPICS, AREA_ZH, ROLE_ZH, TAG_ZH, LEVELS } from './domain.js';
+import { FACETS, FACET, TYPES, TOPICS, AREA_ZH, ROLE_ZH, TAG_ZH, LEVELS, REC } from './domain.js';
 
 function recordingTier(s) {
+  if (s.video) return 'has';
   if (s.tags.includes('Livestream')) return 'likely';
   return TYPES[s.type]?.rec ?? 'unlikely';
 }
@@ -17,8 +18,17 @@ function haystack(s) {
   ].filter(Boolean).join(' \u0001 ').toLowerCase();
 }
 
-export function buildCatalog(raw) {
-  const sessions = raw.sessions.map((s) => ({
+// recordings is recordings.json and talks the talk index; either may be null when its file is missing.
+export function buildCatalog(raw, { recordings = null, talks = null } = {}) {
+  const videoOf = new Map((recordings?.recordings ?? []).map((r) => [r.session, { id: r.video, title: r.title, duration: r.duration, match: r.match }]));
+  const talkOf = new Map();
+  for (const t of talks?.talks ?? []) {
+    if (talkOf.has(t.session)) continue;
+    talkOf.set(t.session, t);
+    // The transcribed video wins so 看录像 and the talk page always play the same video.
+    videoOf.set(t.session, { id: t.video, title: t.title, duration: t.duration, match: 'listed' });
+  }
+  const sessions = raw.sessions.map((x) => ({ ...x, video: videoOf.get(x.id) ?? null, talk: talkOf.get(x.id) ?? null })).map((s) => ({
     ...s,
     rec: recordingTier(s),
     learn: TYPES[s.type]?.learn ?? false,
@@ -30,7 +40,7 @@ export function buildCatalog(raw) {
     hay: haystack(s),
   }));
   const byId = new Map(sessions.flatMap((s) => [[s.id, s], ...s.slots.map((x) => [x.code, s])]));
-  return { event: raw.event, generatedAt: raw.generatedAt, rawCount: raw.rows, sessions, byId };
+  return { event: raw.event, generatedAt: raw.generatedAt, rawCount: raw.rows, sessions, byId, talks, recordingsAt: recordings?.generatedAt ?? null };
 }
 
 export function countBy(sessions, values) {
@@ -55,11 +65,9 @@ function textScore(s, tokens) {
 export const SORTS = {
   relevance: { label: '相关度', cmp: (a, b) => b.score - a.score || a.s.id.localeCompare(b.s.id) },
   level: { label: '级别由浅到深', cmp: (a, b) => (a.s.level ?? 999) - (b.s.level ?? 999) || a.s.id.localeCompare(b.s.id) },
-  recorded: { label: '可能有录像优先', cmp: (a, b) => recRank(a.s) - recRank(b.s) || b.score - a.score || a.s.id.localeCompare(b.s.id) },
+  recorded: { label: '有录像优先', cmp: (a, b) => REC[a.s.rec].rank - REC[b.s.rec].rank || b.score - a.score || a.s.id.localeCompare(b.s.id) },
   time: { label: '时间', cmp: (a, b) => (a.s.slots[0]?.start ?? '').localeCompare(b.s.slots[0]?.start ?? '') },
 };
-const REC_RANK = { likely: 0, unsure: 1, unlikely: 2 };
-const recRank = (s) => REC_RANK[s.rec];
 
 // Disjunctive faceting. OR within a facet, AND across facets, and each facet's counts
 // ignore its own selection so picking one value never zeroes out its siblings.
