@@ -26,7 +26,7 @@ node scripts/sync.mjs --offline  # 复用 .cache/raw.json，只重新生成
 
 需要 Node 22 或更高版本，没有其他依赖。
 
-`scripts/find_recordings.mjs` 从新到旧翻 AWS Events 频道 (https://www.youtube.com/@AWSEventsChannel/videos) 的上传列表，翻到比大会开幕早一周以上的视频为止，按标题对上场次 (先比规范化后的完整标题，再比相近标题，相近匹配还要求时长符合场次形式、赞助商一致)，并入 `transcripts/videos.json` 里登记的录像，写出 `docs/data/recordings.json`。可以随时重跑，已找到的录像会保留，只增加新上传的。相近匹配、冲突和没对上的视频列在 `.cache/recordings-review.txt`，建议每次重跑后看一眼。
+`scripts/find_recordings.mjs` 从新到旧翻 AWS Events 频道 (https://www.youtube.com/@AWSEventsChannel/videos) 的上传列表，翻到比大会开幕早一周以上的视频为止，按标题对上场次 (先比规范化后的完整标题，再比相近标题，相近匹配还要求时长符合场次形式、赞助商一致)，并入 `transcripts/videos.json` 里登记的录像，写出 `docs/data/recordings.json`。可以随时重跑，已找到的录像会保留，只增加新上传的；这次没抓到的旧录像会用 oEmbed 查一下，已删除或设为私享的会去掉。相近匹配、冲突和没对上的视频列在 `.cache/recordings-review.txt`，建议每次重跑后看一眼。
 
 ```sh
 node scripts/find_recordings.mjs            # 抓取频道列表并更新录像

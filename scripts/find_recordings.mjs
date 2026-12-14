@@ -119,8 +119,12 @@ function normalize(title, codes) {
   const sp = /\s*\(sponsored by\s+([^()]+?)\)?\s*$/.exec(t) ?? /\s*\(([^()]+)\)\s*$/.exec(t);
   if (sp) { sponsor = sp[1].trim(); t = t.slice(0, sp.index); }
   const body = t.replace(/[\s.!:;,-]+$/, '').trim();
-  const key = sponsor ? `${body} (${sponsor})` : body;
-  return { key, sponsor, code, tokens: new Set(key.split(/[^\p{L}\p{N}]+/u).filter(Boolean)) };
+  const withSponsor = (x) => (sponsor ? `${x} (${sponsor})` : x);
+  const key = withSponsor(body);
+  // Some uploads keep only the part of the title before the colon; three words or fewer is too generic to match on.
+  const lead = body.split(':')[0].trim();
+  const head = body.includes(':') && lead.split(' ').length > 3 ? withSponsor(lead) : null;
+  return { key, head, sponsor, code, tokens: new Set(key.split(/[^\p{L}\p{N}]+/u).filter(Boolean)) };
 }
 
 const fits = (type, duration) => {
@@ -157,6 +161,8 @@ function matchUploads(uploads, sessions, codeOwner) {
       else ambiguous.push({ ...u, why: `title shared by ${same.map((s) => `${s.id} (${s.type})`).join(', ')}; ${fit.length} fit the duration` });
       continue;
     }
+    const heads = sessions.filter((s) => norm.get(s.id).head === n.key && fits(s.type, u.duration));
+    if (heads.length === 1) { hit(heads[0], 'fuzzy', jaccard(n.tokens, norm.get(heads[0].id).tokens)); continue; }
     const cands = sessions
       .map((s) => ({ s, score: jaccard(n.tokens, norm.get(s.id).tokens) }))
       .filter(({ s, score }) => score >= FUZZY_MIN && fits(s.type, u.duration) && sponsorOk(s, n.sponsor))
@@ -217,7 +223,18 @@ const previousKey = new Set(previous.map((r) => `${r.session} ${r.video}`));
 
 const { found, ambiguous, unmatched } = matchUploads(crawled.uploads, sessions, codeOwner);
 const crawledIds = new Set(crawled.uploads.map((u) => u.video));
-const carried = previous.filter((r) => r.match !== 'listed' && !crawledIds.has(r.video) && sessionById.has(r.session));
+const missing = previous.filter((r) => r.match !== 'listed' && !crawledIds.has(r.video) && sessionById.has(r.session));
+// A recording this crawl did not see is either older than where the crawl stopped or gone from YouTube.
+// oEmbed answers 401, 403 or 404 for a deleted, private or unembeddable video; any other answer keeps it.
+const gone = async (video) => {
+  try {
+    const res = await fetch(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${video}`, { headers: HEADERS });
+    return [401, 403, 404].includes(res.status);
+  } catch { return false; }
+};
+const goneFlags = offline ? missing.map(() => false) : await Promise.all(missing.map((r) => gone(r.video)));
+const removed = missing.filter((_, i) => goneFlags[i]);
+const carried = missing.filter((_, i) => !goneFlags[i]);
 const candidates = [...listed, ...found, ...carried].map((c) => ({ ...c, previous: previousKey.has(`${c.session} ${c.video}`) }));
 const { kept, conflicts } = resolve(candidates);
 
@@ -240,7 +257,7 @@ const lines = [
   `Recordings review, ${new Date().toISOString()}`,
   `Crawl ${crawled.crawledAt}${offline ? ' (cached)' : ''}: ${crawled.uploads.length} uploads, oldest "${crawled.uploads.at(-1)?.age ?? '-'}"`,
   `Matches this crawl: ${found.length} (${Object.entries(Object.groupBy(found, (f) => f.match)).map(([k, v]) => `${k} ${v.length}`).join(', ')}), ambiguous ${ambiguous.length}, unmatched ${unmatched.length}, conflicts ${conflicts.length}`,
-  `Written: ${recordings.length} recordings (${Object.entries(byMatch).map(([k, v]) => `${k} ${v.length}`).join(', ')}); ${carried.length} carried over from earlier crawls; ${added.length} new since the last run`,
+  `Written: ${recordings.length} recordings (${Object.entries(byMatch).map(([k, v]) => `${k} ${v.length}`).join(', ')}); ${carried.length} carried over from earlier crawls; ${removed.length} removed from YouTube; ${added.length} new since the last run`,
   `By type: ${byType}`,
   '',
   `== Fuzzy matches (${fuzzy.length}), weakest first`,
@@ -251,6 +268,9 @@ const lines = [
   '',
   `== Ambiguous, left unmatched (${ambiguous.length})`,
   ...ambiguous.map((a) => `${a.video} ${mins(a.duration)} "${a.title}": ${a.why}`),
+  '',
+  `== Gone from YouTube, dropped (${removed.length})`,
+  ...removed.map((r) => `${r.session} ${r.video} "${r.title}"`),
   '',
   `== Exact or code matches outside the duration range for their format (${outOfRange.length})`,
   ...outOfRange.map((f) => `${f.session} ${f.type} ${mins(f.duration)} ${f.video} "${f.title}"`),
